@@ -1,0 +1,104 @@
+import java.util.Properties
+
+plugins {
+    alias(libs.plugins.android.application)
+    alias(libs.plugins.kotlin.compose)
+    alias(libs.plugins.ksp)
+}
+
+// Release signing comes from the git-ignored keystore.properties (storeFile, storePassword, keyAlias, keyPassword).
+val keystoreProps = Properties().apply {
+    val f = rootProject.file("keystore.properties")
+    if (f.exists()) f.inputStream().use { load(it) }
+}
+
+android {
+    namespace = "com.team1032.sehat5"
+    compileSdk {
+        version = release(37) { minorApiLevel = 2 }  // Compose BOM 2026.12 needs 37.1+
+    }
+
+    defaultConfig {
+        applicationId = "com.team1032.sehat5"
+        minSdk = 28  // MediaPipe tasks-vision 1.4 needs 28 (Android 9)
+        targetSdk = 37
+        versionCode = 1
+        versionName = "0.1.0"
+        ndk { abiFilters += listOf("arm64-v8a") }
+    }
+
+    signingConfigs {
+        if (keystoreProps.isNotEmpty()) {
+            create("release") {
+                storeFile = rootProject.file(keystoreProps.getProperty("storeFile"))
+                storePassword = keystoreProps.getProperty("storePassword")
+                keyAlias = keystoreProps.getProperty("keyAlias")
+                keyPassword = keystoreProps.getProperty("keyPassword")
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            // Rule 11: R8 can strip classes MediaPipe, Vosk/JNA and SQLCipher reach through JNI.
+            isMinifyEnabled = false
+            isShrinkResources = false
+            signingConfigs.findByName("release")?.let { signingConfig = it }
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+
+    buildFeatures { compose = true }
+
+    // Models (pose, Vosk) are large and already compressed; keep them stored as-is.
+    androidResources { noCompress += listOf("task", "tflite") }
+
+    packaging {
+        jniLibs { useLegacyPackaging = false }  // 16 KB page alignment (TECH_STACK §9)
+    }
+}
+
+
+ksp { arg("room.schemaLocation", "$projectDir/schemas") }
+
+dependencies {
+    implementation(libs.androidx.core.ktx)
+    implementation(libs.androidx.appcompat)  // per-app language (Hindi default) on Android 8 to 12
+    implementation(libs.androidx.activity.compose)
+    implementation(libs.androidx.lifecycle.runtime.compose)
+    implementation(libs.androidx.lifecycle.viewmodel.compose)
+    implementation(libs.androidx.navigation.compose)
+
+    implementation(platform(libs.compose.bom))
+    implementation(libs.compose.ui)
+    implementation(libs.compose.ui.tooling.preview)
+    implementation(libs.compose.material3)
+    debugImplementation(libs.compose.ui.tooling)
+
+    implementation(libs.camerax.core)
+    implementation(libs.camerax.camera2)
+    implementation(libs.camerax.lifecycle)
+    implementation(libs.camerax.view)
+    implementation(libs.mediapipe.tasks.vision)
+
+    // Vosk pulls the desktop JNA jar; Android needs the JNA aar (it carries the .so files).
+    implementation(libs.vosk.android) { exclude(group = "net.java.dev.jna") }
+    implementation("net.java.dev.jna:jna:${libs.versions.jna.get()}@aar")
+
+    implementation(libs.room.runtime)
+    implementation(libs.room.ktx)
+    ksp(libs.room.compiler)
+    implementation(libs.sqlcipher.android)
+    implementation(libs.androidx.sqlite)
+    implementation(libs.datastore.preferences)
+    implementation(libs.work.runtime.ktx)
+
+    implementation(libs.coroutines.android)
+
+    testImplementation(libs.junit)
+    testImplementation(libs.coroutines.test)
+}

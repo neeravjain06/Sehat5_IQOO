@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Sehat5</string>
+    <string name="home_title">Sehat5</string>
+    <string name="home_tagline">Catch the decline, not the fall.</string>
+    <string name="screening_disclaimer">Screening aid, not a diagnosis.</string>
+</resources>

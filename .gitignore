@@ -1,0 +1,25 @@
+# Gradle / Android Studio
+.gradle/
+build/
+/app/build/
+local.properties
+.idea/
+*.iml
+.kotlin/
+captures/
+.externalNativeBuild/
+.cxx/
+
+# Secrets: release signing
+keystore.properties
+*.jks
+*.keystore
+
+# Models are downloaded by scripts/fetch_models.sh, never committed
+app/src/main/assets/models/
+
+# SYNC.md worktree of main (see scripts/sync.sh)
+.sync/
+
+# OS
+.DS_Store
