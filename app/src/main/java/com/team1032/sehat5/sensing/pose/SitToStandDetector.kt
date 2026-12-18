@@ -24,6 +24,7 @@ data class DetectorConfig(
     val trackingLostMs: Long = 10_000,   // ...this long -> NOT_DONE (tracking)
     val stallMs: Long = 10_000,          // no stand/sit change this long -> stop
     val targetRises: Int = 5,
+    val peakTol: Double = 0.05,          // t_stand5 = first frame within this (thigh lengths) of the 5th stand's peak
 )
 
 sealed interface StsEvent {
@@ -36,7 +37,7 @@ sealed interface StsEvent {
 
 /**
  * [tStand5S]: time from start to the 5th full stand (WHO flag). [tFull5S]: to the sit after it (leg power).
- * [completed] = 5 stands seen. [trackingLost] = NOT_DONE (tracking); otherwise not completed is an ICOPE flag.
+ * [completed] = 5 stands seen. [trackingLost] / [stopped] = NOT_DONE; otherwise not completed is an ICOPE flag.
  */
 data class StsResult(
     val rises: Int,
@@ -44,6 +45,7 @@ data class StsResult(
     val tFull5S: Double?,
     val completed: Boolean,
     val trackingLost: Boolean = false,
+    val stopped: Boolean = false,
 )
 
 /**
@@ -69,6 +71,7 @@ class SitToStandDetector(private val cfg: DetectorConfig = DetectorConfig()) {
     var rises = 0
         private set
     private var tStand5: Long? = null
+    private val fifthStand = mutableListOf<Pair<Long, Double>>() // (t, smoothed rise) during the 5th stand
     private var stallMs = 0L
     private var lowMs = 0L
     private var paused = false
@@ -118,7 +121,7 @@ class SitToStandDetector(private val cfg: DetectorConfig = DetectorConfig()) {
             stallMs = 0
             if (standing) {
                 rises++
-                if (rises == cfg.targetRises) tStand5 = f.tMs
+                if (rises == cfg.targetRises) tStand5 = f.tMs // refined to "fully up" in finish()
                 event = StsEvent.Rise(rises)
             } else if (rises >= cfg.targetRises) {
                 return finish(fullMs = f.tMs)
@@ -127,14 +130,21 @@ class SitToStandDetector(private val cfg: DetectorConfig = DetectorConfig()) {
             stallMs += dt
             if (stallMs > cfg.stallMs) return finish()
         }
+        if (standing && rises == cfg.targetRises) fifthStand += f.tMs to rise!!
         return event
     }
 
-    /** STOP pressed: the caller records NOT_DONE (stop); nothing here is a result. */
-    fun cancel() { result = StsResult(rises, null, null, completed = false) }
+    /** STOP pressed: becomes NOT_DONE (stop) in toMeasurements, never a "not completed" WHO flag. */
+    fun cancel() { result = StsResult(rises, null, null, completed = false, stopped = true) }
 
     private fun finish(fullMs: Long? = null, trackingLost: Boolean = false): StsEvent {
         val sec = { t: Long? -> t?.let { (it - startMs) / 1000.0 } }
+        // The rise is counted at the threshold crossing, but a stopwatch stops when the person is fully up.
+        // Crossing time runs early by a fixed fraction of each rep, so it under-flags slow (WHO-relevant) elders.
+        if (fifthStand.isNotEmpty()) {
+            val peak = fifthStand.maxOf { it.second }
+            tStand5 = fifthStand.first { it.second >= peak - cfg.peakTol }.first
+        }
         val r = StsResult(
             rises = rises,
             tStand5S = sec(tStand5),

@@ -99,6 +99,15 @@ class SitToStandDetectorTest {
         assertEquals(5 * period, r.tFull5S!!, 0.5)
     }
 
+    @Test fun accurateAtTheWhoCutoffSpeed() {
+        // 3.11 s per rep puts the true 5th stand at 14.0 s: the error here decides who gets flagged.
+        for (period in listOf(2.0, 3.11, 3.5)) {
+            val (frames, start) = Synth.session(five, period)
+            val r = runDetector(frames, start).first.result!!
+            assertEquals("period $period", 4.5 * period, r.tStand5S!!, 0.25)
+        }
+    }
+
     @Test fun slowRisesAreTimedForTheWhoFlag() {
         val (frames, start) = Synth.session(five, periodS = 3.4)
         val r = runDetector(frames, start).first.result!!
@@ -222,6 +231,17 @@ class SitToStandDetectorTest {
         assertEquals(5, r.rises)
         // The 5th real stand peaks 2 s (wait) + 4.5 periods after the cue; a counted early stand ends a rep sooner.
         assertEquals(2.0 + 4.5 * 2.4, r.tStand5S!!, 0.5)
+    }
+
+    @Test fun stopIsNotDoneNeverAWhoFlag() {
+        val (frames, start) = Synth.session(five)
+        val d = runDetector(frames.take(frames.size / 3), start).first
+        d.cancel()
+        val amma = Person(1, "Amma", 72, "F", 160, 60.0, consentAt = 0)
+        val m = d.result!!.toMeasurements(amma, 7, 1f).single()
+        assertTrue(m.notDone)
+        assertEquals(NotDoneReasons.STOP, m.notDoneReason)
+        assertNull(m.whoFlag)
     }
 
     @Test fun startBeforeCalibrationIsRejected() {

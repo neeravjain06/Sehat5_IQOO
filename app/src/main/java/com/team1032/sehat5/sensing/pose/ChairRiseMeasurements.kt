@@ -23,7 +23,7 @@ fun legPowerW(weightKg: Double?, heightCm: Int?, chairCm: Int, tFull5S: Double?)
 /**
  * Detector result -> Measurements, per the 12-18 conventions in SYNC.md:
  * completed -> sts_time_s (WHO flag > 14 s) + rises + full time + power if known;
- * not completed -> sts_rises = n with whoFlag = true, no time; tracking lost -> NOT_DONE (tracking).
+ * not completed -> sts_rises = n with whoFlag = true, no time; STOP / tracking lost -> NOT_DONE.
  * sessionId = 0: the orchestrator stamps the real one.
  */
 fun StsResult.toMeasurements(person: Person, takenAt: Long, quality: Float): List<Measurement> {
@@ -31,6 +31,7 @@ fun StsResult.toMeasurements(person: Person, takenAt: Long, quality: Float): Lis
         personId = person.id, sessionId = 0, capacity = Capacity.MOBILITY, metric = metric, value = value,
         unit = unit, whoFlag = who, quality = quality, takenAt = takenAt,
     )
+    if (stopped) return listOf(notDone(person, takenAt, NotDoneReasons.STOP))
     if (trackingLost) return listOf(notDone(person, takenAt, NotDoneReasons.TRACKING))
     if (!completed || tStand5S == null) return listOf(m(Metrics.STS_RISES, rises.toDouble(), "rises", true))
 
