@@ -46,3 +46,22 @@ interface CheckDao {
     @Query("SELECT * FROM alert_log WHERE personId = :personId ORDER BY at")
     suspend fun alertsFor(personId: Long): List<AlertLogEntity>
 }
+
+@Dao
+interface MedicineDao {
+    @Insert suspend fun insert(m: MedicineEntity): Long
+    @Update suspend fun update(m: MedicineEntity)
+    @Query("DELETE FROM medicine WHERE id = :id") suspend fun delete(id: Long)
+    @Query("SELECT * FROM medicine WHERE personId = :personId AND active = 1 ORDER BY createdAt")
+    fun observeFor(personId: Long): Flow<List<MedicineEntity>>
+    @Query("SELECT * FROM medicine WHERE personId = :personId AND active = 1 ORDER BY createdAt")
+    suspend fun activeFor(personId: Long): List<MedicineEntity>
+    @Query("SELECT * FROM medicine WHERE personId = :personId ORDER BY createdAt")
+    suspend fun allFor(personId: Long): List<MedicineEntity>
+
+    @Insert suspend fun logDose(d: DoseLogEntity): Long
+    @Query("SELECT d.* FROM dose_log d JOIN medicine m ON m.id = d.medicineId WHERE m.personId = :personId AND d.day >= :fromDay")
+    fun observeDoses(personId: Long, fromDay: Int): Flow<List<DoseLogEntity>>
+    @Query("SELECT d.* FROM dose_log d JOIN medicine m ON m.id = d.medicineId WHERE m.personId = :personId AND d.day >= :fromDay")
+    suspend fun dosesSince(personId: Long, fromDay: Int): List<DoseLogEntity>
+}

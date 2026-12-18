@@ -4,6 +4,7 @@ import com.team1032.sehat5.core.data.db.AlertLogEntity
 import com.team1032.sehat5.core.data.db.CheckSessionEntity
 import com.team1032.sehat5.core.data.db.ContactEntity
 import com.team1032.sehat5.core.data.db.MeasurementEntity
+import com.team1032.sehat5.core.data.db.MedicineEntity
 import com.team1032.sehat5.core.data.db.PersonEntity
 
 /** Everything held about one person, for "Export my data" (DPDP right of access). */
@@ -13,6 +14,7 @@ data class PersonExport(
     val sessions: List<CheckSessionEntity>,
     val measurements: List<MeasurementEntity>,
     val alerts: List<AlertLogEntity>,
+    val medicines: List<MedicineEntity> = emptyList(),
 )
 
 /**
@@ -48,6 +50,10 @@ object ExportJson {
                             field("notDoneReason", m.notDoneReason)
                         }
                     }
+                    arr("medicines", p.medicines) { m ->
+                        obj { field("name", m.name); field("slots", m.slots); field("active", m.active); field("expiryYyyymm", m.expiry) }
+                    }
+                    field("medicinesCountBand", e.medsCountBand)
                     arr("alertsShared", p.alerts) { a ->
                         obj { field("at", a.at); field("kind", a.kind); field("capacities", a.capacities); field("text", a.text) }
                     }

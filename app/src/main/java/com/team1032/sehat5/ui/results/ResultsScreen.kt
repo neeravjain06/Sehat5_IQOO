@@ -84,11 +84,13 @@ fun ResultsScreen(vm: ResultsViewModel, onBack: () -> Unit) {
         speak = if (s.loaded) "$title. $summary" else null,
         onBack = onBack,
         primary = if (shouldShare) stringResource(if (asha) R.string.results_share_asha else R.string.results_share_family) to {
-            preview = AlertComposer(ctx).compose(vm.person.name, d!!, asha, isDemo = vm.person.isDemo)
+            preview = AlertComposer(ctx).compose(vm.person.name, d!!, asha, isDemo = vm.person.isDemo, medsReview = s.medsReview, medicines = s.medicineNames)
         } else null,
     ) {
         Para(summary)
         shown.forEach { cap -> Tile(cap, s.assessments.firstOrNull { it.capacity == cap }, s.history) }
+        if (s.medsReview) com.team1032.sehat5.ui.meds.ReviewCard()
+        s.medsWeek?.let { (taken, expected) -> Para(stringResource(R.string.meds_week, taken, expected)) }
         Para(stringResource(R.string.screening_disclaimer))
     }
 

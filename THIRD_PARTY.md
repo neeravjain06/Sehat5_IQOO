@@ -9,6 +9,7 @@ All app code is written by Team 1032 during the iQOO Builders Cup. The libraries
 | Jetpack Compose + Material 3 | UI | Apache 2.0 |
 | CameraX | Camera frames for the chair-rise test (frames are never stored) | Apache 2.0 |
 | MediaPipe Tasks Vision (`PoseLandmarker`) | On-device pose landmarks | Apache 2.0 |
+| Google ML Kit Text Recognition (bundled, Latin) | Reading the expiry date on medicine strips and prescription text, offline; frames never stored | ML Kit Terms of Service |
 | Vosk Android | Offline, grammar-limited speech recognition | Apache 2.0 |
 | JNA | Native bridge used by Vosk | Apache 2.0 / LGPL 2.1 (dual) |
 | SQLCipher for Android (`net.zetetic:sqlcipher-android`) | Encrypted database | BSD-style (Zetetic community licence) |

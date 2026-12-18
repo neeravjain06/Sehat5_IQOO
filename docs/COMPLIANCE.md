@@ -26,6 +26,7 @@ The rules were notified on 14 Nov 2025, with obligations phasing in over 18 mont
 - **Write instead:** "screening check", "needs attention", "below your usual", "see a doctor".
 - Credit WHO in the About screen and README: "based on WHO ICOPE Step 1 screening (adapted)".
 - Research-stage parts (grip index, leg power from pose) are labelled "Experimental", with sources in the README.
+- **Medicines (added 18 Dec):** Sehat5 stores only the names and times the family enters, reminds at those times, and reads the printed expiry date off a strip. It does not check doses, interactions or suitability, and never tells anyone to start, stop or change a medicine. With 5 or more medicines a day it suggests asking the doctor for a medicine review (an ICOPE follow-up, falls-risk context). Camera frames of strips or prescriptions are read in memory and never stored.
 - A commercial launch would need a regulatory review before making any claim beyond wellness and screening.
 
 ## 3. Physical safety

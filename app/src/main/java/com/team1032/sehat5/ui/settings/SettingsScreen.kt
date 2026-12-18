@@ -27,6 +27,7 @@ fun SettingsScreen(
     onMode: (Boolean) -> Unit,
     onResetBaseline: () -> Unit,
     onContact: () -> Unit,
+    onMedicines: () -> Unit = {},
     onBack: () -> Unit,
     onExport: () -> Unit,
     onWithdraw: () -> Unit,
@@ -47,6 +48,7 @@ fun SettingsScreen(
         Para(stringResource(if (asha) R.string.settings_mode_asha else R.string.settings_mode_family))
         BigButton(stringResource(if (asha) R.string.settings_switch_family else R.string.settings_switch_asha), { onMode(!asha) }, outlined = true)
         BigButton(stringResource(R.string.settings_contact), onContact, outlined = true)
+        BigButton(stringResource(R.string.home_medicines), onMedicines, outlined = true)
         BigButton(stringResource(R.string.settings_export), onExport, outlined = true)
         BigButton(stringResource(R.string.settings_reset_baseline), { confirm = "reset" }, outlined = true)
         BigButton(stringResource(R.string.settings_withdraw), { confirm = "withdraw" }, outlined = true)

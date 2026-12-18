@@ -1,6 +1,9 @@
 package com.team1032.sehat5
 
+import android.content.Intent
 import android.os.Bundle
+import androidx.compose.runtime.mutableStateOf
+import com.team1032.sehat5.meds.Reminders
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
@@ -16,6 +19,18 @@ import com.team1032.sehat5.ui.theme.Sehat5Theme
 // also applies on Android 8 to 12.
 class MainActivity : AppCompatActivity() {
     private lateinit var speaker: Speaker
+    /** (slot, day) when opened from a medicine reminder. */
+    private val pendingMed = mutableStateOf<Pair<Int, Int>?>(null)
+
+    private fun readMed(i: Intent?) {
+        val slot = i?.getIntExtra(Reminders.EXTRA_SLOT, 0) ?: 0
+        if (slot != 0) pendingMed.value = slot to i!!.getIntExtra(Reminders.EXTRA_DAY, 0)
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        readMed(intent)
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -27,9 +42,10 @@ class MainActivity : AppCompatActivity() {
         }
         enableEdgeToEdge()
         speaker = Speaker(this)
+        readMed(intent)
         setContent {
             CompositionLocalProvider(LocalSpeaker provides speaker) {
-                Sehat5Theme { AppNav() }
+                Sehat5Theme { AppNav(pendingMed.value, onMedHandled = { pendingMed.value = null }) }
             }
         }
     }

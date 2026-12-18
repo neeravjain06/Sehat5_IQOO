@@ -83,7 +83,9 @@ Recommended cadence: a full check **weekly** in family mode, and at **each visit
 - Tamil; NPU or GPU tuning; profiling for HackTracker; optional ABHA linking with consent.
 
 ### Out of scope
-Cloud accounts, doctor dashboards, medicine reminders, wearables, iOS, diagnosing any condition.
+Cloud accounts, doctor dashboards, wearables, iOS, diagnosing any condition, and any medicine advice (doses, interactions, suitability).
+
+**Moved into Round 2 (Sahil, 18 Dec):** medicines — list (names + times), polypharmacy review nudge (5+ a day), spoken reminders with "taken", strip expiry check by camera, prescription reading (experimental). See COMPLIANCE §2.
 
 ## 5. Functional requirements and acceptance criteria
 

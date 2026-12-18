@@ -24,6 +24,10 @@ data class AppSettings(
     val prevPersonId: Long? = null,
     /** Language picked during onboarding: "hi" or "en". */
     val language: String = "hi",
+    /** Medicine reminders switched on by the family (Family mode only). */
+    val remindersOn: Boolean = false,
+    /** Reminder time per slot, "HH:MM,HH:MM,HH:MM,HH:MM" (morning, noon, evening, night). */
+    val slotTimes: String = "08:00,13:00,19:00,21:00",
 )
 
 class SettingsRepo(private val context: Context) {
@@ -34,6 +38,8 @@ class SettingsRepo(private val context: Context) {
         val demo = booleanPreferencesKey("demo_mode")
         val prevPerson = longPreferencesKey("prev_person")
         val language = stringPreferencesKey("language")
+        val reminders = booleanPreferencesKey("reminders_on")
+        val slotTimes = stringPreferencesKey("slot_times")
     }
 
     val settings: Flow<AppSettings> = context.store.data.map { it.toSettings() }
@@ -49,6 +55,8 @@ class SettingsRepo(private val context: Context) {
             p[K.demo] = s.demoMode
             if (s.prevPersonId != null) p[K.prevPerson] = s.prevPersonId else p.remove(K.prevPerson)
             p[K.language] = s.language
+            p[K.reminders] = s.remindersOn
+            p[K.slotTimes] = s.slotTimes
         }
     }
 
@@ -63,5 +71,7 @@ class SettingsRepo(private val context: Context) {
         demoMode = this[K.demo] ?: false,
         prevPersonId = this[K.prevPerson],
         language = this[K.language] ?: "hi",
+        remindersOn = this[K.reminders] ?: false,
+        slotTimes = this[K.slotTimes] ?: "08:00,13:00,19:00,21:00",
     )
 }

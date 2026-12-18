@@ -88,6 +88,8 @@ dependencies {
     implementation(libs.camerax.lifecycle)
     implementation(libs.camerax.view)
     implementation(libs.mediapipe.tasks.vision)
+    // Medicine strip / prescription text, bundled model (works offline; not the play-services variant)
+    implementation(libs.mlkit.text)
 
     // Vosk pulls the desktop JNA jar; Android needs the JNA aar (it carries the .so files).
     implementation(libs.vosk.android) { exclude(group = "net.java.dev.jna") }

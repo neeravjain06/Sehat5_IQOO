@@ -22,11 +22,13 @@ Team 1032, iQOO Builders Cup 2026, HealthTech. Round 2 prototype.
 
 Results are compared with WHO ICOPE cut-offs and with the person's own baseline (the median of their first 3 valid checks). Status per capacity is OK, Watch, Needs attention or Not done (PRD §6).
 
+**Medicines.** Family or the ASHA lists the medicine names and times once. The elder then hears a spoken reminder and taps "ले ली" or says हां. Holding the back of a strip to the camera reads its printed expiry date aloud (expired → "ask the chemist"). With 5 or more medicines a day, Sehat5 suggests a medicine review with the doctor. It never gives medicine advice.
+
 **Two modes.** Family mode alerts a relative only on a sustained decline, through a message the user previews and sends (SMS to the saved contact, or any app). ASHA mode holds many elders on one phone, each with their own consent, and puts anyone with a WHO flag on the referral list straight away, because ASHA visits are infrequent.
 
 ## Privacy and safety
 Built to India's Digital Personal Data Protection Act 2023 and DPDP Rules 2025 (details in [`docs/COMPLIANCE.md`](docs/COMPLIANCE.md)).
-- **No internet.** The app removes the `INTERNET` permission, so nothing can leave the phone except a message the user sends themselves. Its full permission list is: camera, microphone, vibration, high-rate motion sensors (grip, P1) and notifications.
+- **No internet.** The app removes the `INTERNET` permission, so nothing can leave the phone except a message the user sends themselves. Its full permission list is: camera, microphone, vibration, high-rate motion sensors (grip, P1), notifications, and "run at startup" (so medicine reminders survive a phone restart).
 - **Notice before consent, before any data.** A spoken and written notice lists each item kept and why, what is never kept, and the user's rights. Agreeing is a clear tap; sharing alerts is a separate, unticked choice. If someone else is helping, only a legally appointed guardian can agree on the elder's behalf.
 - **Never stored:** camera frames, audio, location, the contact list. Only derived numbers and answers.
 - **Encrypted:** SQLCipher database whose key is wrapped by the Android Keystore. Cloud backup and device transfer are turned off.

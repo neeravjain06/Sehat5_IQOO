@@ -28,6 +28,10 @@ data class PersonEntity(
     /** Set when the person withdraws consent: collection stops until they agree again. */
     val withdrawnAt: Long? = null,
     val createdAt: Long,
+    /** DB v2: agreed to the medicines notice (names and times entered by the family; no doses checked). */
+    val medsConsentAt: Long? = null,
+    /** DB v2: quick count instead of a list: 0, 1 (1-2), 3 (3-4) or 5 (5+). Null = not given. */
+    val medsCountBand: Int? = null,
 )
 
 @Entity(
@@ -113,3 +117,46 @@ data class AlertLogEntity(
     val capacities: String,
     val text: String,
 )
+
+/**
+ * DB v2. A medicine the family entered: a name and the times of day it is taken. Sehat5 never stores
+ * a dose or gives advice on it (COMPLIANCE §2). [slots] is a bitmask of [Slots].
+ */
+@Entity(
+    tableName = "medicine",
+    foreignKeys = [ForeignKey(PersonEntity::class, ["id"], ["personId"], onDelete = ForeignKey.CASCADE)],
+    indices = [Index("personId")],
+)
+data class MedicineEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val personId: Long,
+    val name: String,
+    val slots: Int,
+    val active: Boolean = true,
+    val createdAt: Long,
+    /** Last expiry read from the strip, as yyyymm (Phase 3), else null. */
+    val expiry: Int? = null,
+)
+
+/** DB v2. One reminder slot marked as taken on one day (yyyymmdd). Information only, never scored. */
+@Entity(
+    tableName = "dose_log",
+    foreignKeys = [ForeignKey(MedicineEntity::class, ["id"], ["medicineId"], onDelete = ForeignKey.CASCADE)],
+    indices = [Index("medicineId"), Index(value = ["day", "slot"])],
+)
+data class DoseLogEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val medicineId: Long,
+    val day: Int,
+    val slot: Int,
+    val takenAt: Long,
+)
+
+/** Reminder slots as bits, in the order they happen in the day. */
+object Slots {
+    const val MORNING = 1
+    const val NOON = 2
+    const val EVENING = 4
+    const val NIGHT = 8
+    val ALL = listOf(MORNING, NOON, EVENING, NIGHT)
+}

@@ -3,6 +3,8 @@ package com.team1032.sehat5.core.data
 import com.team1032.sehat5.core.data.db.AlertLogEntity
 import com.team1032.sehat5.core.data.db.BaselineResetEntity
 import com.team1032.sehat5.core.data.db.CheckSessionEntity
+import com.team1032.sehat5.core.data.db.DoseLogEntity
+import com.team1032.sehat5.core.data.db.MedicineEntity
 import com.team1032.sehat5.core.data.db.ContactEntity
 import com.team1032.sehat5.core.data.db.PersonEntity
 import com.team1032.sehat5.core.data.db.Sehat5Database
@@ -51,6 +53,16 @@ class HealthRepo(private val db: Sehat5Database) {
 
     suspend fun deleteDemoData() = db.persons().deleteDemo()
 
+    // Medicines (DB v2). Names and times only; Sehat5 never stores doses or gives advice.
+    fun observeMedicines(personId: Long) = db.meds().observeFor(personId)
+    suspend fun medicines(personId: Long) = db.meds().activeFor(personId)
+    suspend fun addMedicine(m: MedicineEntity) = db.meds().insert(m)
+    suspend fun updateMedicine(m: MedicineEntity) = db.meds().update(m)
+    suspend fun removeMedicine(id: Long) = db.meds().delete(id)
+    suspend fun logDose(d: DoseLogEntity) = db.meds().logDose(d)
+    fun observeDoses(personId: Long, fromDay: Int) = db.meds().observeDoses(personId, fromDay)
+    suspend fun dosesSince(personId: Long, fromDay: Int) = db.meds().dosesSince(personId, fromDay)
+
     suspend fun exportAll(): List<PersonExport> = db.persons().all().map { p ->
         PersonExport(
             person = p,
@@ -58,6 +70,7 @@ class HealthRepo(private val db: Sehat5Database) {
             sessions = db.checks().sessionsFor(p.id),
             measurements = db.checks().measurementsFor(p.id),
             alerts = db.checks().alertsFor(p.id),
+            medicines = db.meds().allFor(p.id),
         )
     }
 }

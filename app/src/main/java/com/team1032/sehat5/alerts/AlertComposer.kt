@@ -14,7 +14,10 @@ import com.team1032.sehat5.core.model.Capacity
 class AlertComposer(private val context: Context) {
 
     /** [isDemo]: demo data is labelled in the message itself too, so a forwarded demo alert never reads as real (COMPLIANCE §4). */
-    fun compose(personName: String, decision: AlertDecision, asha: Boolean, isDemo: Boolean = false): String {
+    /**
+     * [medsReview]: 5+ medicines a day (adds the medicine-review line). [medicines]: names to show the doctor (referrals only).
+     */
+    fun compose(personName: String, decision: AlertDecision, asha: Boolean, isDemo: Boolean = false, medsReview: Boolean = false, medicines: List<String> = emptyList()): String {
         val r = context.resources
         val first = personName.trim().substringBefore(' ')
         // A referral fires on one WHO flag (PRD §6), so it must not claim "for more than a week".
@@ -24,6 +27,8 @@ class AlertComposer(private val context: Context) {
             add(r.getString(if (asha) R.string.alert_head_asha else R.string.alert_head_family, first))
             changes.forEach { add("• $it") }
             add(r.getString(if (asha) R.string.alert_next_asha else R.string.alert_next_family, first))
+            if (medsReview) add(r.getString(R.string.meds_review))
+            if (asha && medicines.isNotEmpty()) add(r.getString(R.string.alert_meds_list, medicines.joinToString(", ")))
             add(r.getString(R.string.alert_footer))
         }
         return lines.joinToString("\n")

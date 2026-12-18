@@ -13,6 +13,7 @@ import com.team1032.sehat5.core.model.MeasurementTest
 import com.team1032.sehat5.core.model.ScoringEngine
 import com.team1032.sehat5.core.voice.VoskAsr
 import com.team1032.sehat5.demo.DemoSeeder
+import com.team1032.sehat5.meds.Reminders
 import com.team1032.sehat5.perf.PerfLogger
 import com.team1032.sehat5.perf.androidDeviceStats
 import com.team1032.sehat5.scoring.RulesScoringEngine
@@ -44,6 +45,7 @@ class AppContainer(val context: Context) {
     val health: HealthRepo by lazy { HealthRepo(db) }
     val dataRights = DataRights(context, keyStore, settings, closeDb = { db.close() })
     val demo: DemoSeeder by lazy { DemoSeeder(health, settings) }
+    val reminders = Reminders(context, { health }, settings)  // Sahil: medicine reminders
 
     /** The check's steps by id (order lives in check/CheckPlan). Swap your PendingTest for the real step. */
     val stepTests: Map<String, MeasurementTest> = mapOf(

@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -38,7 +39,15 @@ import com.team1032.sehat5.core.model.Mode
 import com.team1032.sehat5.ui.asha.PeopleScreen
 import com.team1032.sehat5.ui.asha.ReferralScreen
 import com.team1032.sehat5.ui.asha.ReferralViewModel
+import com.team1032.sehat5.core.data.db.MedicineEntity
 import com.team1032.sehat5.ui.home.HomeScreen
+import com.team1032.sehat5.ui.meds.MedicineTimeScreen
+import com.team1032.sehat5.ui.meds.MedicinesScreen
+import com.team1032.sehat5.ui.meds.MedsViewModel
+import com.team1032.sehat5.ui.meds.ReminderTimesScreen
+import com.team1032.sehat5.ui.meds.ScanScreen
+import com.team1032.sehat5.ui.meds.StripCheckScreen
+import com.team1032.sehat5.ui.meds.TodayMeds
 import com.team1032.sehat5.ui.results.ResultsScreen
 import com.team1032.sehat5.ui.results.ResultsViewModel
 import com.team1032.sehat5.ui.onboarding.OnboardingFlow
@@ -52,7 +61,8 @@ import kotlin.system.exitProcess
 fun container(): AppContainer = (LocalContext.current.applicationContext as App).container
 
 @Composable
-fun AppNav() {
+/** [pendingMed]: (slot, day) from a tapped medicine reminder; opens the medicine-time screen once. */
+fun AppNav(pendingMed: Pair<Int, Int>? = null, onMedHandled: () -> Unit = {}) {
     val c = container()
     val app: AppViewModel = viewModel { AppViewModel(c) }
     val settings by app.settings.collectAsState()
@@ -76,6 +86,9 @@ fun AppNav() {
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
     val demo = s.demoMode || p.isDemo
+    LaunchedEffect(pendingMed) {
+        pendingMed?.let { (slot, day) -> nav.navigate("medtime/$slot/$day"); onMedHandled() }
+    }
     // COMPLIANCE §4: while demo data is on, every screen carries the banner, including the check.
     Column(Modifier.fillMaxSize()) {
     if (demo) DemoBanner(Modifier.statusBarsPadding())
@@ -87,6 +100,8 @@ fun AppNav() {
                 asha = s.mode == Mode.ASHA,
                 onReferrals = { nav.navigate("referrals") },
                 onPeople = { nav.navigate("people") },
+                onMedicines = { nav.navigate("meds") },
+                today = { if (s.mode != Mode.ASHA) TodayMeds(c, p.id) },
                 onStart = { nav.navigate("check") },
                 onResults = { nav.navigate("results") },
                 onSettings = { nav.navigate("settings") },
@@ -100,6 +115,7 @@ fun AppNav() {
                 onMode = { asha -> app.setMode(asha) },
                 onResetBaseline = { app.resetBaseline() },
                 onContact = { nav.navigate("contact") },
+                onMedicines = { nav.navigate("meds") },
                 onBack = { nav.popBackStack() },
                 onExport = { scope.launch { ctx.startActivity(c.dataRights.exportIntent(c.health, System.currentTimeMillis())) } },
                 onWithdraw = { app.withdraw() },
@@ -117,6 +133,30 @@ fun AppNav() {
             CheckScreen(vm, onExit = { nav.popBackStack() }, onDone = {
                 nav.navigate("results") { popUpTo("home") }
             })
+        }
+        composable("meds") {
+            val vm: MedsViewModel = viewModel { MedsViewModel(c, p.id) }
+            MedicinesScreen(vm, onBack = { nav.popBackStack() }, onScan = { nav.navigate("meds_scan") },
+                onStrip = { nav.navigate("meds_strip") }, onTimes = { nav.navigate("meds_times") })
+        }
+        composable("meds_times") { ReminderTimesScreen(c, onBack = { nav.popBackStack() }) }
+        composable("meds_strip") {
+            val meds by c.health.observeMedicines(p.id).collectAsState(initial = emptyList())
+            StripCheckScreen(meds, onBack = { nav.popBackStack() })
+        }
+        composable("meds_scan") {
+            ScanScreen(onAdd = { names, slots ->
+                scope.launch {
+                    names.forEach { n -> c.health.addMedicine(MedicineEntity(personId = p.id, name = n.trim(), slots = slots, createdAt = System.currentTimeMillis())) }
+                    c.reminders.reschedule()
+                }
+                nav.popBackStack()
+            }, onBack = { nav.popBackStack() })
+        }
+        composable("medtime/{slot}/{day}") { e ->
+            val slot = e.arguments?.getString("slot")?.toIntOrNull() ?: 0
+            val day = e.arguments?.getString("day")?.toIntOrNull() ?: 0
+            MedicineTimeScreen(c, p.id, p.name, slot, day, onDone = { nav.popBackStack("home", inclusive = false) })
         }
         composable("people") {
             PeopleScreen(c, p.id, onPick = { id -> app.setActive(id); nav.popBackStack() }, onAdd = { nav.navigate("add_person") }, onBack = { nav.popBackStack() })

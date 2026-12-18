@@ -20,3 +20,9 @@
 
 # Our own model and data classes (Room entities are kept by Room's rules; this is belt and braces)
 -keep class com.team1032.sehat5.core.** { *; }
+
+# ML Kit text recognition (bundled model, JNI)
+-keep class com.google.mlkit.** { *; }
+-keep class com.google.android.gms.internal.mlkit_vision_text_common.** { *; }
+-keep class com.google.android.gms.internal.mlkit_vision_common.** { *; }
+-dontwarn com.google.mlkit.**
