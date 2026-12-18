@@ -28,9 +28,18 @@ else
   fi
 fi
 
+# Bring main up to date without ever flattening merge commits (a plain `pull --rebase` replays
+# merged branches commit by commit; that broke on 18 Dec). Already ahead of origin: nothing to do.
+# Both moved (e.g. the other side pushed a SYNC line): rebase with merges preserved.
+update() {
+  $GIT -C "$DIR" fetch -q origin main
+  if $GIT -C "$DIR" merge-base --is-ancestor origin/main HEAD; then return; fi
+  $GIT -C "$DIR" pull -q --rebase=merges --autostash origin main
+}
+
 case "${1:-pull}" in
   pull)
-    $GIT -C "$DIR" pull -q --rebase --autostash origin main
+    update
     cat "$DIR/SYNC.md"
     echo; echo "(edit: $DIR/SYNC.md)"
     ;;
@@ -39,7 +48,7 @@ case "${1:-pull}" in
     ;;
   push)
     msg="${2:?usage: scripts/sync.sh push \"what changed\"}"
-    $GIT -C "$DIR" pull -q --rebase --autostash origin main
+    update
     if $GIT -C "$DIR" diff --quiet -- SYNC.md && $GIT -C "$DIR" diff --cached --quiet -- SYNC.md; then
       echo "SYNC.md has no changes"; exit 0
     fi
