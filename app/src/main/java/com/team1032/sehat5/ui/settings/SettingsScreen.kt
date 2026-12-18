@@ -25,6 +25,8 @@ fun SettingsScreen(
     onDemo: (Boolean) -> Unit,
     asha: Boolean,
     onMode: (Boolean) -> Unit,
+    onResetBaseline: () -> Unit,
+    onContact: () -> Unit,
     onBack: () -> Unit,
     onExport: () -> Unit,
     onWithdraw: () -> Unit,
@@ -44,7 +46,9 @@ fun SettingsScreen(
         }, outlined = true)
         Para(stringResource(if (asha) R.string.settings_mode_asha else R.string.settings_mode_family))
         BigButton(stringResource(if (asha) R.string.settings_switch_family else R.string.settings_switch_asha), { onMode(!asha) }, outlined = true)
+        BigButton(stringResource(R.string.settings_contact), onContact, outlined = true)
         BigButton(stringResource(R.string.settings_export), onExport, outlined = true)
+        BigButton(stringResource(R.string.settings_reset_baseline), { confirm = "reset" }, outlined = true)
         BigButton(stringResource(R.string.settings_withdraw), { confirm = "withdraw" }, outlined = true)
         BigButton(stringResource(R.string.settings_delete), { confirm = "delete" })
         BigButton(stringResource(if (demoOn) R.string.settings_demo_off else R.string.settings_demo_on), { onDemo(!demoOn) }, outlined = true)
@@ -54,6 +58,7 @@ fun SettingsScreen(
 
     val withdrawBody = stringResource(R.string.settings_withdraw_body)
     val deleteBody = stringResource(R.string.settings_delete_body)
+    val resetBody = stringResource(R.string.settings_reset_body)
     when (confirm) {
         "withdraw" -> Confirm(
             body = withdrawBody,
@@ -61,6 +66,13 @@ fun SettingsScreen(
             onConfirm = { confirm = null; onWithdraw() },
             onDismiss = { confirm = null },
             onShow = { speaker?.say(withdrawBody) },
+        )
+        "reset" -> Confirm(
+            body = resetBody,
+            confirmLabel = stringResource(R.string.settings_reset_confirm),
+            onConfirm = { confirm = null; onResetBaseline() },
+            onDismiss = { confirm = null },
+            onShow = { speaker?.say(resetBody) },
         )
         "delete" -> Confirm(
             body = deleteBody,

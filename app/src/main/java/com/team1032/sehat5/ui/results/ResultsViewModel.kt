@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.team1032.sehat5.AppContainer
 import com.team1032.sehat5.core.data.db.AlertLogEntity
+import com.team1032.sehat5.core.data.db.ContactEntity
 import com.team1032.sehat5.core.model.AlertDecision
 import com.team1032.sehat5.core.model.CapacityAssessment
 import com.team1032.sehat5.core.model.Measurement
@@ -21,6 +22,8 @@ data class ResultsState(
     val assessments: List<CapacityAssessment> = emptyList(),
     val decision: AlertDecision? = null,
     val loaded: Boolean = false,
+    /** Who an alert goes to by SMS: the family contact (Family mode) or the ASHA (ASHA mode), if saved. */
+    val contact: ContactEntity? = null,
 )
 
 /** Runs the ScoringEngine (Neerav) over the stored history and exposes it for the results tiles. */
@@ -35,7 +38,9 @@ class ResultsViewModel(
         // Baseline resets from Settings: the latest reset per metric (convention 12-18 (3), Neerav).
         val resets = c.health.baselineResets(person.id).groupBy { it.metric }.mapValues { (_, r) -> r.maxOf { it.at } }
         val h = applyResets(all, resets)
-        ResultsState(h, c.scoring.assess(h, t), c.scoring.decide(h, mode, t), loaded = true)
+        val role = if (mode == Mode.ASHA) "asha" else "family"
+        val contact = c.health.contacts(person.id).let { cs -> cs.firstOrNull { it.role == role } ?: cs.firstOrNull() }
+        ResultsState(h, c.scoring.assess(h, t), c.scoring.decide(h, mode, t), loaded = true, contact = contact)
     }.stateIn(viewModelScope, SharingStarted.Eagerly, ResultsState())
 
     /** Called after the user picked an app in the share sheet: keeps a record for "Export my data". */

@@ -31,6 +31,7 @@ Read the relevant section before writing code:
 - Fetch models (first time): `./scripts/fetch_models.sh` (pose model and Vosk Hindi into `app/src/main/assets/models/`)
 - Build and install: `./gradlew assembleDebug` · `./gradlew installDebug`
 - Release APK: `./gradlew assembleRelease` (signing in the git-ignored `keystore.properties`)
+- Smaller release APK (opt-in): `./gradlew assembleRelease -Psehat5.shrink=true` (R8 with keep rules in `app/proguard-rules.pro`; 115 MB → 82 MB on 18 Dec). Run a full check on a phone, chair rise included, before shipping it.
 - Tests and lint: `./gradlew testDebugUnitTest` · `./gradlew lintDebug`
 - Logs: `adb logcat -s Sehat5`
 

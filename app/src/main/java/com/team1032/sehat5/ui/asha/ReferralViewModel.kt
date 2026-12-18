@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.team1032.sehat5.AppContainer
 import com.team1032.sehat5.core.data.db.AlertLogEntity
+import com.team1032.sehat5.core.data.db.ContactEntity
 import com.team1032.sehat5.core.model.AlertDecision
 import com.team1032.sehat5.core.model.Mode
 import com.team1032.sehat5.core.model.Person
@@ -17,7 +18,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 /** One row of the referral list. [sentAt] is set once a referral was shared after the latest check. */
-data class Referral(val person: Person, val decision: AlertDecision, val lastCheckAt: Long, val sentAt: Long?)
+data class Referral(val person: Person, val decision: AlertDecision, val lastCheckAt: Long, val sentAt: Long?, val contact: ContactEntity? = null)
 
 data class ReferralState(val loaded: Boolean = false, val rows: List<Referral> = emptyList())
 
@@ -38,7 +39,8 @@ class ReferralViewModel(private val c: AppContainer, private val now: () -> Long
             if (!d.ashaReferral) return@mapNotNull null
             val last = all.maxOf { it.takenAt }
             val sent = c.health.alerts(p.id).filter { it.kind == "asha_referral" && it.at >= last }.maxOfOrNull { it.at }
-            Referral(p, d, last, sent)
+            val contact = c.health.contacts(p.id).let { cs -> cs.firstOrNull { it.role == "asha" } ?: cs.firstOrNull() }
+            Referral(p, d, last, sent, contact)
         }.sortedWith(compareBy<Referral> { it.sentAt != null }.thenByDescending { it.lastCheckAt })
         ReferralState(loaded = true, rows = rows)
     }.stateIn(viewModelScope, SharingStarted.Eagerly, ReferralState())

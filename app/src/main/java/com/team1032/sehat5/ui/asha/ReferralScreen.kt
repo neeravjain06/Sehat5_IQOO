@@ -26,6 +26,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.team1032.sehat5.R
 import com.team1032.sehat5.alerts.AlertComposer
+import com.team1032.sehat5.alerts.SendAlertDialog
 import com.team1032.sehat5.ui.components.BigButton
 import com.team1032.sehat5.ui.components.ElderScreen
 import com.team1032.sehat5.ui.components.Para
@@ -80,18 +81,11 @@ fun ReferralScreen(vm: ReferralViewModel, onBack: () -> Unit) {
     }
 
     preview?.let { (r, text) ->
-        AlertDialog(
-            onDismissRequest = { preview = null },
-            title = { Text(stringResource(R.string.results_preview_title), style = MaterialTheme.typography.titleLarge) },
-            text = { Text(text, style = MaterialTheme.typography.bodyLarge) },
-            confirmButton = {
-                TextButton({
-                    ctx.startActivity(AlertComposer(ctx).shareIntent(text))
-                    vm.logSent(r, text)
-                    preview = null
-                }) { Text(stringResource(R.string.results_send), style = MaterialTheme.typography.titleMedium) }
-            },
-            dismissButton = { TextButton({ preview = null }) { Text(stringResource(R.string.cancel), style = MaterialTheme.typography.titleMedium) } },
+        SendAlertDialog(
+            text = text,
+            contact = r.contact,
+            onSent = { vm.logSent(r, text); preview = null },
+            onDismiss = { preview = null },
         )
     }
 }

@@ -111,7 +111,8 @@ fun BigButton(label: String, onClick: () -> Unit, modifier: Modifier = Modifier,
     val pad = if (compact) androidx.compose.foundation.layout.PaddingValues(horizontal = 4.dp, vertical = 8.dp) else ButtonDefaults.ContentPadding
     if (outlined) {
         OutlinedButton(onClick, m, enabled = enabled, shape = shape, border = BorderStroke(2.dp, Brand.Steel), contentPadding = pad) {
-            Text(label, style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center, maxLines = 1)
+            // One line only for compact rows (short labels like "−½"); normal buttons wrap so long Hindi labels are never cut.
+            Text(label, style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center, maxLines = if (compact) 1 else Int.MAX_VALUE)
         }
     } else {
         Button(onClick, m, enabled = enabled, shape = shape, colors = ButtonDefaults.buttonColors(containerColor = Brand.Navy), contentPadding = pad) {

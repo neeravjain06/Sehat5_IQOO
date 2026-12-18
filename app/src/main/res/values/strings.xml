@@ -252,4 +252,14 @@
     <string name="weight_value">%1$s kg</string>
     <string name="weight_confirm">That\'s my weight</string>
     <string name="weight_skip">No scale today</string>
+    <string name="send_sms_to">SMS to %1$s</string>
+    <string name="send_other_app">Other app (WhatsApp…)</string>
+    <string name="settings_reset_baseline">Reset my usual level</string>
+    <string name="settings_reset_body">Use this after treatment, once you are feeling better, or after another big change. Sehat5 will learn your usual level again from the next 3 checks. Until then it only compares with the general healthy range.</string>
+    <string name="settings_reset_confirm">Reset</string>
+    <string name="no_hindi_voice">This phone has no Hindi voice, so the check will show captions but stay silent. To hear the guide, install the Hindi voice.</string>
+    <string name="no_hindi_voice_fix">Open voice settings</string>
+    <string name="settings_contact">Who gets alerts</string>
+    <string name="contact_save">Save</string>
+    <string name="contact_remove">Remove this number</string>
 </resources>

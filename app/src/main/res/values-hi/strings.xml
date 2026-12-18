@@ -234,4 +234,14 @@
     <string name="weight_value">%1$s किलो</string>
     <string name="weight_confirm">यही मेरा वज़न है</string>
     <string name="weight_skip">आज तराज़ू नहीं है</string>
+    <string name="send_sms_to">%1$s को SMS भेजें</string>
+    <string name="send_other_app">दूसरा ऐप (WhatsApp…)</string>
+    <string name="settings_reset_baseline">मेरा सामान्य स्तर फिर से तय करें</string>
+    <string name="settings_reset_body">इलाज के बाद तबीयत ठीक होने पर, या कोई और बड़ा बदलाव होने पर इसका इस्तेमाल करें। सेहत5 अगली 3 जाँचों से आपका सामान्य स्तर फिर से सीखेगा। तब तक यह सिर्फ़ सामान्य स्वस्थ दायरे से तुलना करेगा।</string>
+    <string name="settings_reset_confirm">फिर से तय करें</string>
+    <string name="no_hindi_voice">इस फ़ोन में हिंदी आवाज़ नहीं है, इसलिए जाँच में लिखा हुआ दिखेगा पर आवाज़ नहीं आएगी। आवाज़ सुनने के लिए हिंदी आवाज़ इंस्टॉल करें।</string>
+    <string name="no_hindi_voice_fix">आवाज़ की सेटिंग खोलें</string>
+    <string name="settings_contact">अलर्ट किसे जाए</string>
+    <string name="contact_save">सेव करें</string>
+    <string name="contact_remove">यह नंबर हटाएँ</string>
 </resources>

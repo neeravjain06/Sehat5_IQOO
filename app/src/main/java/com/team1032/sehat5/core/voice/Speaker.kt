@@ -22,6 +22,9 @@ class Speaker(context: Context) {
     private var tts: TextToSpeech? = null
 
     private val waiting = ConcurrentHashMap<String, Continuation<Unit>>()
+
+    /** null until the engine has started; then whether this phone can speak Hindi (else captions only). */
+    val hindiVoice = kotlinx.coroutines.flow.MutableStateFlow<Boolean?>(null)
     private var seq = 0
 
     init {
@@ -35,6 +38,7 @@ class Speaker(context: Context) {
                 override fun onStop(id: String?, interrupted: Boolean) { id?.let { waiting.remove(it)?.resume(Unit) } }
             })
             if (!ready) Log.w(TAG, "voice: TTS unavailable ($status), captions only")
+            hindiVoice.value = ready && tts?.isLanguageAvailable(Locale("hi", "IN"))?.let { it >= TextToSpeech.LANG_AVAILABLE } == true
             pending?.let { (t, l) -> say(t, l) }
             pending = null
         }

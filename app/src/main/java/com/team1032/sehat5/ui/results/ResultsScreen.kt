@@ -37,6 +37,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.team1032.sehat5.R
 import com.team1032.sehat5.alerts.AlertComposer
+import com.team1032.sehat5.alerts.SendAlertDialog
 import com.team1032.sehat5.core.model.Capacity
 import com.team1032.sehat5.core.model.CapacityAssessment
 import com.team1032.sehat5.core.model.Mode
@@ -92,18 +93,11 @@ fun ResultsScreen(vm: ResultsViewModel, onBack: () -> Unit) {
     }
 
     preview?.let { text ->
-        AlertDialog(
-            onDismissRequest = { preview = null },
-            title = { Text(stringResource(R.string.results_preview_title), style = MaterialTheme.typography.titleLarge) },
-            text = { Text(text, style = MaterialTheme.typography.bodyLarge) },
-            confirmButton = {
-                TextButton({
-                    ctx.startActivity(AlertComposer(ctx).shareIntent(text))
-                    vm.logShared(text, d!!)
-                    preview = null
-                }) { Text(stringResource(R.string.results_send), style = MaterialTheme.typography.titleMedium) }
-            },
-            dismissButton = { TextButton({ preview = null }) { Text(stringResource(R.string.cancel), style = MaterialTheme.typography.titleMedium) } },
+        SendAlertDialog(
+            text = text,
+            contact = s.contact,
+            onSent = { vm.logShared(text, d!!); preview = null },
+            onDismiss = { preview = null },
         )
     }
 }

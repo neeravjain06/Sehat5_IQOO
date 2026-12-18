@@ -41,6 +41,16 @@ class AppViewModel(private val c: AppContainer, private val now: () -> Long = Sy
         person.value?.let { c.health.updatePerson(it.copy(withdrawnAt = null, consentAt = now(), alertsOptIn = alertsOptIn)) }
     }
 
+    /**
+     * PRD §6: reset the usual level, e.g. after an illness is treated. Every metric this person has
+     * gets a logged reset now; until 3 new valid checks exist only WHO flags apply.
+     */
+    fun resetBaseline() = viewModelScope.launch {
+        val p = person.value ?: return@launch
+        val t = now()
+        c.health.history(p.id).map { it.metric }.distinct().forEach { c.health.resetBaseline(p.id, it, t) }
+    }
+
     fun setMode(asha: Boolean) = viewModelScope.launch { c.settings.update { it.copy(mode = if (asha) Mode.ASHA else Mode.FAMILY) } }
 
     fun setDemo(on: Boolean) = viewModelScope.launch { if (on) c.demo.enable(now()) else c.demo.disable() }

@@ -80,7 +80,15 @@ fun CheckScreen(vm: CheckViewModel, onExit: () -> Unit, onDone: () -> Unit) {
                     if (ContextCompat.checkSelfPermission(ctx, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) vm.start()
                     else ask.launch(Manifest.permission.RECORD_AUDIO)
                 },
-            ) { Para(body); Para(mic) }
+            ) {
+                Para(body)
+                Para(mic)
+                // A phone without a Hindi voice would run the whole check in silence (captions only).
+                val hindi by (speaker?.hindiVoice ?: kotlinx.coroutines.flow.MutableStateFlow(true)).collectAsState()
+                if (hindi == false && !androidx.appcompat.app.AppCompatDelegate.getApplicationLocales().toLanguageTags().startsWith("en")) {
+                    NoVoiceNote()
+                }
+            }
         }
         RunPhase.RUNNING -> {
             BackHandler { vm.stopPressed() }  // system back acts like STOP: recorded, never lost
@@ -180,5 +188,19 @@ private fun PauseWhenBackgrounded(onStop: () -> Unit) {
         val obs = LifecycleEventObserver { _, e -> if (e == Lifecycle.Event.ON_STOP) onStop() }
         owner.lifecycle.addObserver(obs)
         onDispose { owner.lifecycle.removeObserver(obs) }
+    }
+}
+
+/** Shown before the check when the phone has no Hindi text-to-speech voice. */
+@Composable
+private fun NoVoiceNote() {
+    val ctx = LocalContext.current
+    Surface(color = Brand.Lemon, contentColor = Brand.Navy, shape = RoundedCornerShape(16.dp)) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Text(stringResource(R.string.no_hindi_voice), style = MaterialTheme.typography.bodyLarge)
+            com.team1032.sehat5.ui.components.BigButton(stringResource(R.string.no_hindi_voice_fix), {
+                runCatching { ctx.startActivity(android.content.Intent("com.android.settings.TTS_SETTINGS")) }
+            }, outlined = true)
+        }
     }
 }

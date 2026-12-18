@@ -40,9 +40,13 @@ android {
 
     buildTypes {
         release {
-            // Rule 11: R8 can strip classes MediaPipe, Vosk/JNA and SQLCipher reach through JNI.
-            isMinifyEnabled = false
-            isShrinkResources = false
+            // Rule 11: R8 can strip classes MediaPipe, Vosk/JNA and SQLCipher reach through JNI, so shrinking
+            // is OFF by default. `-Psehat5.shrink=true` turns it on with keep rules for all of them
+            // (app/proguard-rules.pro) to measure the APK size option; full-test on a phone before using it.
+            val shrink = providers.gradleProperty("sehat5.shrink").orNull == "true"
+            isMinifyEnabled = shrink
+            isShrinkResources = shrink
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             signingConfigs.findByName("release")?.let { signingConfig = it }
         }
     }

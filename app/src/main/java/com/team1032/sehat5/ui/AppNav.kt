@@ -42,6 +42,7 @@ import com.team1032.sehat5.ui.results.ResultsScreen
 import com.team1032.sehat5.ui.results.ResultsViewModel
 import com.team1032.sehat5.ui.onboarding.OnboardingFlow
 import com.team1032.sehat5.ui.onboarding.OnboardingViewModel
+import com.team1032.sehat5.ui.settings.ContactScreen
 import com.team1032.sehat5.ui.settings.SettingsScreen
 import kotlinx.coroutines.launch
 import kotlin.system.exitProcess
@@ -95,6 +96,8 @@ fun AppNav() {
                 onDemo = { on -> app.setDemo(on); nav.popBackStack() },
                 asha = s.mode == Mode.ASHA,
                 onMode = { asha -> app.setMode(asha) },
+                onResetBaseline = { app.resetBaseline() },
+                onContact = { nav.navigate("contact") },
                 onBack = { nav.popBackStack() },
                 onExport = { scope.launch { ctx.startActivity(c.dataRights.exportIntent(c.health, System.currentTimeMillis())) } },
                 onWithdraw = { app.withdraw() },
@@ -112,6 +115,9 @@ fun AppNav() {
             CheckScreen(vm, onExit = { nav.popBackStack() }, onDone = {
                 nav.navigate("results") { popUpTo("home") }
             })
+        }
+        composable("contact") {
+            ContactScreen(c, p.id, asha = s.mode == Mode.ASHA, onDone = { nav.popBackStack() })
         }
         composable("referrals") {
             val vm: ReferralViewModel = viewModel { ReferralViewModel(c) }
