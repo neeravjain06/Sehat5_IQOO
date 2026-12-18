@@ -104,15 +104,17 @@ fun ElderScreen(
 }
 
 @Composable
-fun BigButton(label: String, onClick: () -> Unit, modifier: Modifier = Modifier, outlined: Boolean = false, enabled: Boolean = true) {
+/** [compact]: less side padding, for rows of several short buttons (e.g. the weight picker), so labels stay on one line. */
+fun BigButton(label: String, onClick: () -> Unit, modifier: Modifier = Modifier, outlined: Boolean = false, enabled: Boolean = true, compact: Boolean = false) {
     val m = modifier.fillMaxWidth().heightIn(min = 72.dp)
     val shape = RoundedCornerShape(20.dp)
+    val pad = if (compact) androidx.compose.foundation.layout.PaddingValues(horizontal = 4.dp, vertical = 8.dp) else ButtonDefaults.ContentPadding
     if (outlined) {
-        OutlinedButton(onClick, m, enabled = enabled, shape = shape, border = BorderStroke(2.dp, Brand.Steel)) {
-            Text(label, style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center)
+        OutlinedButton(onClick, m, enabled = enabled, shape = shape, border = BorderStroke(2.dp, Brand.Steel), contentPadding = pad) {
+            Text(label, style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center, maxLines = 1)
         }
     } else {
-        Button(onClick, m, enabled = enabled, shape = shape, colors = ButtonDefaults.buttonColors(containerColor = Brand.Navy)) {
+        Button(onClick, m, enabled = enabled, shape = shape, colors = ButtonDefaults.buttonColors(containerColor = Brand.Navy), contentPadding = pad) {
             Text(label, style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center)
         }
     }

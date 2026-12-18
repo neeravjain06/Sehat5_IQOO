@@ -229,4 +229,9 @@
     <string name="referral_flag_vision">जाँच में नज़र चिह्नित हुई।</string>
     <string name="referral_flag_mood">जाँच में मन चिह्नित हुआ।</string>
     <string name="referral_flag_vitality">जाँच में भूख या वज़न चिह्नित हुआ।</string>
+
+    <string name="weight_prompt">इस हफ़्ते का वज़न। तराज़ू पर खड़े होकर देखें, फिर बटन से वही अंक यहाँ सेट करें।</string>
+    <string name="weight_value">%1$s किलो</string>
+    <string name="weight_confirm">यही मेरा वज़न है</string>
+    <string name="weight_skip">आज तराज़ू नहीं है</string>
 </resources>

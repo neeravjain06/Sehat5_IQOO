@@ -32,6 +32,8 @@ import com.team1032.sehat5.core.model.Metrics
 import com.team1032.sehat5.core.model.PerfSink
 import com.team1032.sehat5.core.model.Person
 import com.team1032.sehat5.core.voice.Grammars
+import com.team1032.sehat5.core.voice.VoiceQuality
+import com.team1032.sehat5.sensing.room.RoomNoise
 import com.team1032.sehat5.ui.components.BigButton
 import com.team1032.sehat5.ui.components.Para
 import com.team1032.sehat5.ui.theme.Brand
@@ -83,6 +85,7 @@ class MemoryRecallTest(private val asr: Asr? = null, private val now: () -> Long
         var picked by remember { mutableStateOf(setOf<Int>()) }
         var month by remember { mutableIntStateOf(0) }
         var weekday by remember { mutableIntStateOf(0) }
+        var byVoice by remember { mutableStateOf(false) }
         val order = remember { MemoryScoring.gridOrder(now()) }
         val words = stringArrayResource(R.array.memory_words)
         val months = stringArrayResource(R.array.months)
@@ -100,9 +103,9 @@ class MemoryRecallTest(private val asr: Asr? = null, private val now: () -> Long
             onResult(
                 listOf(
                     Measurement(person.id, 0, Capacity.COGNITION, Metrics.RECALL_WORDS, recalled.toDouble(), "words",
-                        whoFlag = MemoryScoring.recallFlag(recalled), quality = 1f, takenAt = t),
+                        whoFlag = MemoryScoring.recallFlag(recalled), quality = VoiceQuality.of(byVoice, RoomNoise.penalised), takenAt = t),
                     Measurement(person.id, 0, Capacity.COGNITION, Metrics.ORIENTATION_CORRECT, oriented.toDouble(), "of_3",
-                        whoFlag = MemoryScoring.orientationFlag(oriented), quality = 1f, takenAt = t),
+                        whoFlag = MemoryScoring.orientationFlag(oriented), quality = VoiceQuality.of(byVoice, RoomNoise.penalised), takenAt = t),
                 ),
             )
         }
@@ -113,10 +116,10 @@ class MemoryRecallTest(private val asr: Asr? = null, private val now: () -> Long
             speaker?.sayAndWait(prompt)
             val a = asr ?: return@LaunchedEffect
             when (part) {
-                0 -> picked = picked + Grammars.recall(a.listen(Grammars.RECALL, RECALL_MS).text)
-                1 -> Grammars.month(a.listen(Grammars.MONTH, ANSWER_MS).text)?.let { month = it; part = 2 }
-                2 -> Grammars.weekday(a.listen(Grammars.WEEKDAY, ANSWER_MS).text)?.let { weekday = it; part = 3 }
-                else -> Grammars.place(a.listen(Grammars.PLACE, ANSWER_MS).text)?.let { finish(it) }
+                0 -> Grammars.recall(a.listen(Grammars.RECALL, RECALL_MS).text).takeIf { it.isNotEmpty() }?.let { byVoice = true; picked = picked + it }
+                1 -> Grammars.month(a.listen(Grammars.MONTH, ANSWER_MS).text)?.let { byVoice = true; month = it; part = 2 }
+                2 -> Grammars.weekday(a.listen(Grammars.WEEKDAY, ANSWER_MS).text)?.let { byVoice = true; weekday = it; part = 3 }
+                else -> Grammars.place(a.listen(Grammars.PLACE, ANSWER_MS).text)?.let { byVoice = true; finish(it) }
             }
         }
         Para(prompt)

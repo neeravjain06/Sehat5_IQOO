@@ -27,6 +27,8 @@ import com.team1032.sehat5.core.model.Metrics
 import com.team1032.sehat5.core.model.PerfSink
 import com.team1032.sehat5.core.model.Person
 import com.team1032.sehat5.core.voice.Grammars
+import com.team1032.sehat5.core.voice.VoiceQuality
+import com.team1032.sehat5.sensing.room.RoomNoise
 import com.team1032.sehat5.ui.components.BigButton
 import com.team1032.sehat5.ui.components.Para
 import com.team1032.sehat5.ui.theme.Brand
@@ -53,6 +55,7 @@ class QuestionsTest(
         var i by remember { mutableIntStateOf(0) }
         val answers = remember { mutableStateListOf<Boolean>() }
         var showSupport by remember { mutableStateOf(false) }
+        var byVoice by remember { mutableStateOf(false) }
         val speaker = LocalSpeaker.current
 
         fun finish() {
@@ -62,7 +65,8 @@ class QuestionsTest(
                 listOf(
                     Measurement(
                         personId = person.id, sessionId = 0, capacity = capacity, metric = metric,
-                        value = yes.toDouble(), unit = "yes_count", whoFlag = yes > 0, quality = 1f, takenAt = now(),
+                        value = yes.toDouble(), unit = "yes_count", whoFlag = yes > 0,
+                        quality = VoiceQuality.of(byVoice, RoomNoise.penalised), takenAt = now(),
                     ),
                 ),
             )
@@ -96,7 +100,7 @@ class QuestionsTest(
             repeat(2) { attempt ->
                 if (attempt == 1) speaker?.sayAndWait(retry)
                 val heard = Grammars.yesNo(asr.listen(Grammars.YES_NO, LISTEN_MS).text)
-                if (heard != null) { answer(heard); return@LaunchedEffect }
+                if (heard != null) { byVoice = true; answer(heard); return@LaunchedEffect }
             }
         }
         Para(q)

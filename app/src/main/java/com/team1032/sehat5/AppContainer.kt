@@ -22,6 +22,7 @@ import com.team1032.sehat5.sensing.room.RoomTest
 import com.team1032.sehat5.steps.memory.MemoryLearnTest
 import com.team1032.sehat5.steps.memory.MemoryRecallTest
 import com.team1032.sehat5.steps.questions.QuestionsTest
+import com.team1032.sehat5.steps.questions.VitalityTest
 
 /**
  * Manual DI: one instance per app, created in [App]. No Hilt.
@@ -47,11 +48,15 @@ class AppContainer(val context: Context) {
     /** The check's steps by id (order lives in check/CheckPlan). Swap your PendingTest for the real step. */
     val stepTests: Map<String, MeasurementTest> = mapOf(
         "room" to RoomTest(),                                // Neerav: sensing/room
-        "memory_learn" to MemoryLearnTest(),                 // Sahil
+        "memory_learn" to MemoryLearnTest(asr),              // Sahil
         "chair_rise" to ChairRiseTest(),                     // Neerav: sensing/pose
         "hearing" to HearingTest(),                          // Neerav: sensing/hearing
         "mood" to QuestionsTest.mood(asr),                   // Sahil
-        "vitality" to QuestionsTest.vitality(asr),           // Sahil
+        "vitality" to VitalityTest(                          // Sahil: weekly weight + ICOPE questions
+            asr,
+            history = { id -> health.history(id) },
+            saveProfileWeight = { id, kg -> health.person(id)?.let { health.updatePerson(it.copy(weightKg = kg)) } },
+        ),
         "memory_recall" to MemoryRecallTest(asr),            // Sahil
     )
 }

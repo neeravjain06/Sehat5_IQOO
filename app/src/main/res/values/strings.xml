@@ -246,4 +246,10 @@
     <string name="referral_flag_vision">Eyesight was flagged on the screen.</string>
     <string name="referral_flag_mood">Mood was flagged on the screen.</string>
     <string name="referral_flag_vitality">Appetite or weight was flagged on the screen.</string>
+
+    <!-- weekly weight (vitality) -->
+    <string name="weight_prompt">Time for this week\'s weight. Stand on a weighing scale, then set the same number here with the buttons.</string>
+    <string name="weight_value">%1$s kg</string>
+    <string name="weight_confirm">That\'s my weight</string>
+    <string name="weight_skip">No scale today</string>
 </resources>
