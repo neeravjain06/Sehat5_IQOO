@@ -91,11 +91,13 @@ object Din {
                 "fmt " -> { ch = bb.getShort(body + 2).toInt(); rate = bb.getInt(body + 4); bits = bb.getShort(body + 14).toInt() }
                 "data" -> {
                     if (bits != 16 || rate <= 0 || ch < 1) return null
-                    val end = minOf(bytes.size, body + size)
+                    // TTS engines writing a stream may leave the size at 0 or 0xFFFFFFFF: read to the end.
+                    val end = if (size <= 0) bytes.size else minOf(bytes.size, body + size)
                     val frames = (end - body) / (2 * ch)
                     return rate to FloatArray(frames) { bb.getShort(body + it * 2 * ch) / 32768f }
                 }
             }
+            if (size < 0) return null
             pos = body + size + (size and 1)
         }
         return null

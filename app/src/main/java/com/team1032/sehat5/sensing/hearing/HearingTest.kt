@@ -78,7 +78,7 @@ class HearingTest(private val now: () -> Long = System::currentTimeMillis) : Mea
         LaunchedEffect(Unit) {
             val tag = AppCompatDelegate.getApplicationLocales().toLanguageTags()
             val locale = if (tag.startsWith("en")) Locale("en", "IN") else Locale("hi", "IN")
-            bank = loadDigits(ctx, locale, words)
+            bank = runCatching { loadDigits(ctx, locale, words) }.getOrNull()
             if (bank == null) phase = Phase.FAILED
             else noise = Din.speechShapedNoise(bank!!.digits.values.toList(), bank!!.rate * 6, rnd)
         }

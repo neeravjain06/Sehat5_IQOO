@@ -61,12 +61,16 @@ fun PoseCamera(front: Boolean, modifier: Modifier, onFrame: (PoseFrame, Long) ->
     val ctx = LocalContext.current
     val owner = LocalLifecycleOwner.current
     var latest by remember { mutableStateOf<List<Landmark>>(emptyList()) }
-    val previewView = remember { PreviewView(ctx).apply { scaleType = PreviewView.ScaleType.FIT_CENTER } }
+    val previewView = remember { PreviewView(ctx).apply {
+        scaleType = PreviewView.ScaleType.FIT_CENTER
+        implementationMode = PreviewView.ImplementationMode.COMPATIBLE  // a TextureView clips; a SurfaceView can draw over STOP
+    } }
 
     DisposableEffect(front) {
         val exec = Executors.newSingleThreadExecutor()
         val main = ContextCompat.getMainExecutor(ctx)
         var landmarker: PoseLandmarker? = null
+        var modelFailed = false
         var lastMs = 0L
         val ratio = ResolutionSelector.Builder().setAspectRatioStrategy(AspectRatioStrategy.RATIO_4_3_FALLBACK_AUTO_STRATEGY).build()
         val preview = Preview.Builder().setResolutionSelector(ratio).build().also { it.surfaceProvider = previewView.surfaceProvider }
@@ -85,8 +89,9 @@ fun PoseCamera(front: Boolean, modifier: Modifier, onFrame: (PoseFrame, Long) ->
                 val t = SystemClock.elapsedRealtime()
                 if (t - lastMs < MIN_FRAME_MS) return@setAnalyzer
                 lastMs = t
+                if (modelFailed) return@setAnalyzer
                 val lm = landmarker ?: createLandmarker(ctx).also { landmarker = it } ?: run {
-                    main.execute { onError("model") }; return@setAnalyzer
+                    modelFailed = true; main.execute { onError("model") }; return@setAnalyzer
                 }
                 val bmp = upright(it)
                 val t0 = SystemClock.elapsedRealtime()

@@ -97,6 +97,7 @@ private class CamRun(val det: SitToStandDetector, val rec: FixtureRecorder, val 
     var frames = 0
     var windowStart = 0L
     var inferSum = 0L
+    var windows = 0
 }
 
 @Composable
@@ -144,7 +145,8 @@ private fun CameraRun(perf: PerfSink, onTap: () -> Unit, onDone: (StsResult) -> 
             if (run.frames == 15) {
                 val fps = 15_000.0 / (f.tMs - run.windowStart).coerceAtLeast(1)
                 perf.mark("chair_rise", mapOf("fps" to fps, "inferMs" to run.inferSum / 15.0))
-                if (fps < 8 && !run.started) main.execute { offerTap = true }
+                // The first window includes model start-up (GPU init), so it would always look slow.
+                if (run.windows++ > 0 && fps < 8 && !run.started) main.execute { offerTap = true }
                 run.frames = 0; run.inferSum = 0; run.windowStart = f.tMs
             }
             if (!run.det.calibrated && f.tMs - run.t0 > 20_000) main.execute { offerTap = true }
