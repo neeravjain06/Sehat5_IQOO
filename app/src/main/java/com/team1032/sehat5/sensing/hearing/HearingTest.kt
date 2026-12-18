@@ -117,7 +117,10 @@ class HearingTest(private val now: () -> Long = System::currentTimeMillis) : Mea
             Phase.INTRO -> {
                 val intro = stringResource(R.string.din_intro)
                 val ear = stringResource(if (earphones) R.string.din_earphones_yes else R.string.din_earphones_no)
-                LaunchedEffect(Unit) { speaker?.say("$intro $ear") }
+                // Speak only once the digits are rendered: the TTS engine is shared, and speaking the intro while
+                // rendering made the digits queue behind it and time out (phone run 1).
+                val ready = bank != null
+                LaunchedEffect(ready, earphones) { if (ready) speaker?.say("$intro $ear") }
                 Para(intro)
                 Para(ear)
                 if (!earphones) BigButton(stringResource(R.string.din_check_again), { earphones = hasEarphones(ctx) }, outlined = true)

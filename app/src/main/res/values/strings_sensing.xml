@@ -12,7 +12,7 @@
     <string name="cr_gate_intro">Before we start, please check each of these and tap to tick it.</string>
     <string name="cr_gate_chair">An armless chair is pushed against a wall</string>
     <string name="cr_gate_floor">The floor is clear and not slippery</string>
-    <string name="cr_gate_helper">If possible, someone stands beside you</string>
+    <string name="cr_gate_helper">Optional: someone stands beside you</string>
     <string name="cr_gate_question">Can you stand up from a chair without using your arms?</string>
     <string name="cr_gate_no">That\'s okay. We will skip this one. It never counts against you.</string>
 
@@ -36,10 +36,10 @@
     <string name="cr_tracking_lost">We could not see you clearly, so this step is saved as not done. It never counts against you.</string>
 
     <!-- Hearing (digits in noise). A trend, never a grade. -->
-    <string name="din_intro">Pick up the phone and put on your earphones. You will hear three numbers with some noise. Tap the numbers you hear. If you are not sure, take a guess.</string>
+    <string name="din_intro">Pick up the phone. Earphones are best if you have them; if not, hold the phone close to your ear. You will hear three numbers with some noise. Tap the numbers you hear. If you are not sure, take a guess.</string>
     <string name="din_earphones_yes">Earphones are connected. Good.</string>
-    <string name="din_earphones_no">No earphones found. You can carry on with the phone speaker, held close to your ear.</string>
-    <string name="din_check_again">I have put them on</string>
+    <string name="din_earphones_no">No earphones. That is fine: hold the phone close to your ear.</string>
+    <string name="din_check_again">I have put earphones on</string>
     <string name="din_preparing">Getting ready…</string>
     <string name="din_start">Start listening</string>
     <string name="din_progress">%1$d of %2$d</string>

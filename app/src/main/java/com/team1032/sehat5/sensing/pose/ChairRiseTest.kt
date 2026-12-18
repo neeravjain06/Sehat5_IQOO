@@ -70,7 +70,9 @@ class ChairRiseTest(private val now: () -> Long = System::currentTimeMillis) : M
     }
 }
 
-/** Spoken checklist; every tick and a "yes" before the physical test starts (rule 3). */
+private val REQUIRED = setOf(0, 1)
+
+/** Spoken checklist: chair and floor ticked and a "yes" before the physical test starts (rule 3). */
 @Composable
 private fun SafetyGate(onGo: () -> Unit, onNo: () -> Unit) {
     val items = listOf(stringResource(R.string.cr_gate_chair), stringResource(R.string.cr_gate_floor), stringResource(R.string.cr_gate_helper))
@@ -87,7 +89,8 @@ private fun SafetyGate(onGo: () -> Unit, onNo: () -> Unit) {
     Para(question)
     ChoiceTile(stringResource(R.string.yes), canStand == true, { canStand = true })
     ChoiceTile(stringResource(R.string.no), canStand == false, { canStand = false; onNo() })
-    BigButton(stringResource(R.string.next), onGo, enabled = ticked.size == items.size && canStand == true)
+    // Chair and floor are required; a helper beside them is recommended, not required (many elders live alone).
+    BigButton(stringResource(R.string.next), onGo, enabled = ticked.containsAll(REQUIRED) && canStand == true)
 }
 
 /** Holder for state touched on the camera thread; recreated when the camera is switched. */

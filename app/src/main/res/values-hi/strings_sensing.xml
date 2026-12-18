@@ -12,7 +12,7 @@
     <string name="cr_gate_intro">शुरू करने से पहले, कृपया इनमें से हर एक को देखिए और टिक करने के लिए दबाइए।</string>
     <string name="cr_gate_chair">बिना हत्थे वाली कुर्सी दीवार से सटी है</string>
     <string name="cr_gate_floor">फ़र्श खाली है और फिसलन वाला नहीं है</string>
-    <string name="cr_gate_helper">हो सके तो कोई आपके पास खड़ा है</string>
+    <string name="cr_gate_helper">ज़रूरी नहीं: कोई आपके पास खड़ा है</string>
     <string name="cr_gate_question">क्या आप हाथों का सहारा लिए बिना कुर्सी से उठ सकते हैं?</string>
     <string name="cr_gate_no">कोई बात नहीं। इसे छोड़ देते हैं। इससे आपका कोई नुकसान नहीं होगा।</string>
 
@@ -36,10 +36,10 @@
     <string name="cr_tracking_lost">हम आपको साफ़ नहीं देख पाए, इसलिए यह कदम "नहीं हुआ" के रूप में सहेजा गया है। इससे आपका कोई नुकसान नहीं होगा।</string>
 
     <!-- Hearing (digits in noise) -->
-    <string name="din_intro">फ़ोन उठाइए और इयरफ़ोन लगाइए। आपको कुछ शोर के साथ तीन अंक सुनाई देंगे। जो अंक सुनें, उन्हें दबाइए। पक्का न हो तो अंदाज़ा लगाइए।</string>
+    <string name="din_intro">फ़ोन उठाइए। इयरफ़ोन हों तो लगा लीजिए, नहीं तो फ़ोन को कान के पास रखिए। आपको कुछ शोर के साथ तीन अंक सुनाई देंगे। जो अंक सुनें, उन्हें दबाइए। पक्का न हो तो अंदाज़ा लगाइए।</string>
     <string name="din_earphones_yes">इयरफ़ोन जुड़े हैं। बढ़िया।</string>
-    <string name="din_earphones_no">इयरफ़ोन नहीं मिले। आप फ़ोन के स्पीकर को कान के पास रखकर जारी रख सकते हैं।</string>
-    <string name="din_check_again">मैंने लगा लिए हैं</string>
+    <string name="din_earphones_no">इयरफ़ोन नहीं हैं, कोई बात नहीं। फ़ोन को कान के पास रखिए।</string>
+    <string name="din_check_again">मैंने इयरफ़ोन लगा लिए हैं</string>
     <string name="din_preparing">तैयारी हो रही है…</string>
     <string name="din_start">सुनना शुरू करें</string>
     <string name="din_progress">%2$d में से %1$d</string>
