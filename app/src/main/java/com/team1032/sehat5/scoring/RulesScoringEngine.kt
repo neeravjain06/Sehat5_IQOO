@@ -124,7 +124,9 @@ class RulesScoringEngine : ScoringEngine {
 }
 
 private const val DAY_MS = 86_400_000.0
-private fun days(from: Long, to: Long) = (to - from) / DAY_MS
+// Whole days, so Mon 10:00 -> Thu 09:00 still counts as 3. ponytail: rounding, not calendar dates;
+// use LocalDate in the person's zone if a check near midnight ever matters.
+private fun days(from: Long, to: Long) = Math.round((to - from) / DAY_MS).toDouble()
 
 private fun median(xs: List<Double>): Double = xs.sorted().let { s ->
     if (s.size % 2 == 1) s[s.size / 2] else (s[s.size / 2 - 1] + s[s.size / 2]) / 2.0

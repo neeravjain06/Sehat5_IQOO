@@ -14,9 +14,9 @@ import org.junit.Test
 class DemoSeedTriggersAlertTest {
     private val engine = RulesScoringEngine()
 
-    /** 3 weeks, every 2 to 4 days: 3 baseline checks around 10.5 s, then the last 3 slower by 25 to 30 %. */
+    /** 3 weeks, every 2 to 4 days: 3 baseline checks around 10.5 s, then the last 3 slower by 25 to 30 %, spanning 9 days. */
     private fun referenceSeed(): List<Measurement> =
-        listOf(0 to 10.4, 3 to 10.6, 6 to 10.5, 9 to 10.8, 12 to 10.7, 14 to 13.1, 17 to 13.4, 21 to 13.6)
+        listOf(0 to 10.4, 3 to 10.6, 6 to 10.5, 9 to 10.8, 12 to 13.1, 16 to 13.4, 21 to 13.6)
             .map { (day, s) -> sts(day, s) }
 
     @Test fun seedAloneAlerts() {

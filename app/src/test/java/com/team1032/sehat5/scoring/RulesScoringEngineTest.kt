@@ -75,6 +75,15 @@ class RulesScoringEngineTest {
         assertEquals(Status.WATCH, mobility(h).status)
     }
 
+    @Test fun timeOfDayDoesNotBreakDaySpans() {
+        val h = 3_600_000L
+        // WHO repeat: day 0 10:00 -> day 3 09:00 is 2.96 d, counts as 3.
+        assertEquals(Status.NEEDS_ATTENTION, mobility(listOf(sts(0, 15.0).copy(takenAt = 10 * h), sts(3, 16.0).copy(takenAt = 3 * DAY + 9 * h))).status)
+        // Sustained: hits day 9 11:00 -> day 16 09:00 is 6.9 d, counts as 7.
+        val s = baseline + sts(9, 12.5).copy(takenAt = 9 * DAY + 11 * h) + sts(12, 12.5) + sts(16, 12.5).copy(takenAt = 16 * DAY + 9 * h)
+        assertEquals(Status.NEEDS_ATTENTION, mobility(s).status)
+    }
+
     @Test fun sustainedNeedsSevenDaySpan() {
         val h = baseline + sts(9, 12.5) + sts(11, 12.5) + sts(15, 12.5) // hits span 6 d
         assertEquals(Status.WATCH, mobility(h).status)
