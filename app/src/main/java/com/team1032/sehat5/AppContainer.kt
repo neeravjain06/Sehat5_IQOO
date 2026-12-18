@@ -16,6 +16,9 @@ import com.team1032.sehat5.demo.DemoSeeder
 import com.team1032.sehat5.perf.PerfLogger
 import com.team1032.sehat5.perf.androidDeviceStats
 import com.team1032.sehat5.scoring.RulesScoringEngine
+import com.team1032.sehat5.sensing.hearing.HearingTest
+import com.team1032.sehat5.sensing.pose.ChairRiseTest
+import com.team1032.sehat5.sensing.room.RoomTest
 import com.team1032.sehat5.steps.memory.MemoryLearnTest
 import com.team1032.sehat5.steps.memory.MemoryRecallTest
 import com.team1032.sehat5.steps.questions.QuestionsTest
@@ -43,10 +46,10 @@ class AppContainer(val context: Context) {
 
     /** The check's steps by id (order lives in check/CheckPlan). Swap your PendingTest for the real step. */
     val stepTests: Map<String, MeasurementTest> = mapOf(
-        "room" to PendingTest("room", "Neerav"),             // Neerav: sensing/room
+        "room" to RoomTest(),                                // Neerav: sensing/room
         "memory_learn" to MemoryLearnTest(),                 // Sahil
-        "chair_rise" to PendingTest("chair_rise", "Neerav"), // Neerav: sensing/pose
-        "hearing" to PendingTest("hearing", "Neerav"),       // Neerav: sensing/hearing
+        "chair_rise" to ChairRiseTest(),                     // Neerav: sensing/pose
+        "hearing" to HearingTest(),                          // Neerav: sensing/hearing
         "mood" to QuestionsTest.mood(asr),                   // Sahil
         "vitality" to QuestionsTest.vitality(asr),           // Sahil
         "memory_recall" to MemoryRecallTest(asr),            // Sahil

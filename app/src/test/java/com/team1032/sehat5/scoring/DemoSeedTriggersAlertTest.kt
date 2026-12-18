@@ -3,21 +3,20 @@ package com.team1032.sehat5.scoring
 import com.team1032.sehat5.core.model.Capacity
 import com.team1032.sehat5.core.model.Measurement
 import com.team1032.sehat5.core.model.Mode
+import com.team1032.sehat5.demo.DemoSeed
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
  * The video depends on Amma's alert firing on the next live check. Guards the seed shape.
- * TODO(Neerav): call Sahil's `demo.DemoSeed.measurements(personId, now)` once it lands, delete [referenceSeed].
+ * Runs on Sahil's real seed (`demo.DemoSeed`), so a seed edit that breaks the alert fails here.
  */
 class DemoSeedTriggersAlertTest {
     private val engine = RulesScoringEngine()
 
-    /** 3 weeks, every 2 to 4 days: 3 baseline checks around 10.5 s, then the last 3 slower by 25 to 30 %, spanning 9 days. */
-    private fun referenceSeed(): List<Measurement> =
-        listOf(0 to 10.4, 3 to 10.6, 6 to 10.5, 9 to 10.8, 12 to 13.1, 16 to 13.4, 21 to 13.6)
-            .map { (day, s) -> sts(day, s) }
+    private val now = 21 * DAY
+    private fun referenceSeed(): List<Measurement> = DemoSeed.measurements(personId = 1, now = now)
 
     @Test fun seedAloneAlerts() {
         val d = engine.decide(referenceSeed(), Mode.FAMILY, 21 * DAY)

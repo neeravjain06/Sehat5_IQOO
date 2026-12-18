@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Neerav's steps (sensing/), Hindi. Needs a native read before the video. -->
+<resources>
+    <!-- Room -->
+    <string name="room_listen">चलिए देखते हैं कि कमरा शांत है। कृपया एक पल चुप रहिए।</string>
+    <string name="room_ok">कमरा शांत है। बढ़िया।</string>
+    <string name="room_noisy">यहाँ थोड़ा शोर है। कृपया किसी शांत जगह पर जाइए, या टीवी या पंखा बंद कर दीजिए।</string>
+    <string name="room_again">फिर से जाँचें</string>
+    <string name="room_continue">यहीं जारी रखें</string>
+
+    <!-- Chair rise: safety gate -->
+    <string name="cr_gate_intro">शुरू करने से पहले, कृपया इनमें से हर एक को देखिए और टिक करने के लिए दबाइए।</string>
+    <string name="cr_gate_chair">बिना हत्थे वाली कुर्सी दीवार से सटी है</string>
+    <string name="cr_gate_floor">फ़र्श खाली है और फिसलन वाला नहीं है</string>
+    <string name="cr_gate_helper">हो सके तो कोई आपके पास खड़ा है</string>
+    <string name="cr_gate_question">क्या आप हाथों का सहारा लिए बिना कुर्सी से उठ सकते हैं?</string>
+    <string name="cr_gate_no">कोई बात नहीं। इसे छोड़ देते हैं। इससे आपका कोई नुकसान नहीं होगा।</string>
+
+    <!-- Chair rise: camera -->
+    <string name="cr_place">फ़ोन को लगभग ढाई मीटर दूर, कुर्सी के बगल में सीधा खड़ा कीजिए। ऐसे बैठिए कि आपका कूल्हा, घुटना और टखना फ़्रेम में दिखें, और स्थिर रहिए।</string>
+    <string name="cr_get_ready">बढ़िया, स्थिर रहिए। निर्देश सुनिए।</string>
+    <string name="cr_instruction">अपने हाथ छाती पर मोड़ लीजिए। पूरी तरह खड़े होइए और फिर बैठ जाइए, पाँच बार, जितनी जल्दी सुरक्षित हो।</string>
+    <string name="cr_start_word">शुरू</string>
+    <string name="cr_counting">पाँच बार खड़े होइए और बैठिए।</string>
+    <string name="cr_count">5 में से %1$d</string>
+    <string name="cr_step_back">कृपया वापस फ़्रेम में आइए।</string>
+    <string name="cr_switch_camera">कैमरा बदलें</string>
+    <string name="cr_no_camera">कैमरे की अनुमति नहीं है, इसलिए कोई सहायक बटन दबा सकता है।</string>
+    <string name="cr_tap_offer">कैमरा साफ़ नहीं देख पा रहा। कोई सहायक बटन दबा सकता है।</string>
+    <string name="cr_tap_mode">सहायक बटन दबाएँगे</string>
+    <string name="cr_tap_body">सहायक: हर बार जब वे पूरी तरह खड़े हों, तो बड़ा बटन दबाइए।</string>
+    <string name="cr_tap_button">खड़े हो गए</string>
+    <string name="cr_tap_cannot">पूरा नहीं कर पाए</string>
+    <string name="cr_done">बहुत बढ़िया। अब आराम कीजिए।</string>
+    <string name="cr_not_completed">कोई बात नहीं। आपने जितना किया, वह सहेज लिया है। अब आराम कीजिए।</string>
+    <string name="cr_tracking_lost">हम आपको साफ़ नहीं देख पाए, इसलिए यह कदम "नहीं हुआ" के रूप में सहेजा गया है। इससे आपका कोई नुकसान नहीं होगा।</string>
+
+    <!-- Hearing (digits in noise) -->
+    <string name="din_intro">फ़ोन उठाइए और इयरफ़ोन लगाइए। आपको कुछ शोर के साथ तीन अंक सुनाई देंगे। जो अंक सुनें, उन्हें दबाइए। पक्का न हो तो अंदाज़ा लगाइए।</string>
+    <string name="din_earphones_yes">इयरफ़ोन जुड़े हैं। बढ़िया।</string>
+    <string name="din_earphones_no">इयरफ़ोन नहीं मिले। आप फ़ोन के स्पीकर को कान के पास रखकर जारी रख सकते हैं।</string>
+    <string name="din_check_again">मैंने लगा लिए हैं</string>
+    <string name="din_preparing">तैयारी हो रही है…</string>
+    <string name="din_start">सुनना शुरू करें</string>
+    <string name="din_progress">%2$d में से %1$d</string>
+    <string name="din_listen">सुनिए…</string>
+    <string name="din_tap">जो तीन अंक सुने, उन्हें दबाइए।</string>
+    <string name="din_replay">एक बार और सुनें</string>
+    <string name="din_done">धन्यवाद। सुनने वाला हिस्सा पूरा हुआ।</string>
+    <string name="din_no_voice">यह सुनने वाली जाँच अभी इस फ़ोन पर नहीं चल सकती, इसलिए इसे छोड़ देते हैं। इससे आपका कोई नुकसान नहीं होगा।</string>
+    <string-array name="din_digit_words">
+        <item>एक</item><item>दो</item><item>तीन</item><item>चार</item><item>पाँच</item>
+        <item>छह</item><item>सात</item><item>आठ</item><item>नौ</item>
+    </string-array>
+</resources>
