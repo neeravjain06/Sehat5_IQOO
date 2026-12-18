@@ -8,7 +8,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 
-/** Alarm fired → notification; "ले ली" on the notification → doses logged; phone restarted → reschedule. */
+/** Weekly check due → notification. Medicine alarm fired → notification; "ले ली" on the notification → doses logged; phone restarted → reschedule. */
 class ReminderReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         val c = (context.applicationContext as App).container
@@ -20,7 +20,8 @@ class ReminderReceiver : BroadcastReceiver() {
                 when (intent.action) {
                     Reminders.ACTION_FIRE -> c.reminders.notifyNow(slot, day)
                     Reminders.ACTION_TAKEN -> c.settings.current().activePersonId?.let { c.reminders.markTaken(it, slot, day) }
-                    Intent.ACTION_BOOT_COMPLETED, Intent.ACTION_MY_PACKAGE_REPLACED -> c.reminders.reschedule()
+                    CheckReminder.ACTION_CHECK_DUE -> c.checkReminder.notifyNow()
+                    Intent.ACTION_BOOT_COMPLETED, Intent.ACTION_MY_PACKAGE_REPLACED -> { c.reminders.reschedule(); c.checkReminder.reschedule() }
                 }
             } finally {
                 pending.finish()

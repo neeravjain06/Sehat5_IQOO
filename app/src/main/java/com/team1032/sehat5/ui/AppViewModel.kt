@@ -51,9 +51,17 @@ class AppViewModel(private val c: AppContainer, private val now: () -> Long = Sy
         c.health.history(p.id).map { it.metric }.distinct().forEach { c.health.resetBaseline(p.id, it, t) }
     }
 
-    fun setActive(personId: Long) = viewModelScope.launch { c.settings.update { it.copy(activePersonId = personId) } }
+    fun setActive(personId: Long) = viewModelScope.launch { c.settings.update { it.copy(activePersonId = personId) }; rescheduleAll() }
 
-    fun setMode(asha: Boolean) = viewModelScope.launch { c.settings.update { it.copy(mode = if (asha) Mode.ASHA else Mode.FAMILY) } }
+    fun setMode(asha: Boolean) = viewModelScope.launch { c.settings.update { it.copy(mode = if (asha) Mode.ASHA else Mode.FAMILY) }; rescheduleAll() }
 
-    fun setDemo(on: Boolean) = viewModelScope.launch { if (on) c.demo.enable(now()) else c.demo.disable() }
+    fun setDemo(on: Boolean) = viewModelScope.launch { if (on) c.demo.enable(now()) else c.demo.disable(); rescheduleAll() }
+
+    fun setCheckReminder(on: Boolean) = viewModelScope.launch { c.settings.update { it.copy(checkReminderOn = on) }; rescheduleAll() }
+
+    /** Reminders follow the active person and the mode, so both are re-planned whenever those change. */
+    private suspend fun rescheduleAll() {
+        runCatching { c.reminders.reschedule() }
+        runCatching { c.checkReminder.reschedule() }
+    }
 }

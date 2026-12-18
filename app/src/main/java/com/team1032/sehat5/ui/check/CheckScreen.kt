@@ -58,6 +58,9 @@ private val stepTitles = mapOf(
     "memory_recall" to R.string.step_memory_recall,
 )
 
+/** Steps where the app talking over the mic or the earphones would spoil the measurement. */
+private val NO_REPLAY = setOf("room", "hearing")
+
 @Composable
 fun CheckScreen(vm: CheckViewModel, onExit: () -> Unit, onDone: () -> Unit) {
     val r by vm.run.collectAsState()
@@ -93,9 +96,12 @@ fun CheckScreen(vm: CheckViewModel, onExit: () -> Unit, onDone: () -> Unit) {
         RunPhase.RUNNING -> {
             BackHandler { vm.stopPressed() }  // system back acts like STOP: recorded, never lost
             val test = vm.tests.getValue(r.step.id)
+            // "Hear again" replays the last spoken line. Not in the room check (it measures the room's noise)
+            // or the hearing test (its audio must stay clean).
+            val repeat: (() -> Unit)? = if (r.step.id in NO_REPLAY) null else ({ speaker?.repeatLast() })
             StepFrame(index = r.index, total = r.total, title = stringResource(stepTitles.getValue(r.step.id)), onStop = {
                 speaker?.stop(); vm.stopPressed()
-            }) {
+            }, onRepeat = repeat) {
                 key(r.index, attempt) {
                     LaunchedEffect(Unit) { vm.stepStarted() }
                     test.Run(vm.thePerson, vm.perf, vm::onResult, vm::onAbort)
@@ -123,11 +129,25 @@ fun CheckScreen(vm: CheckViewModel, onExit: () -> Unit, onDone: () -> Unit) {
         RunPhase.DONE -> {
             val title = stringResource(R.string.check_saved_title)
             val body = stringResource(R.string.check_saved_body)
+            val ctx = LocalContext.current
+            // The weekly reminder needs notifications (Android 13+). Ask here, right after a check, when it makes sense.
+            var canNotify by remember {
+                androidx.compose.runtime.mutableStateOf(
+                    android.os.Build.VERSION.SDK_INT < 33 ||
+                        ContextCompat.checkSelfPermission(ctx, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED,
+                )
+            }
+            val askNotify = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { canNotify = it }
             ElderScreen(
                 title = title, speak = "$title. $body",
                 primary = stringResource(R.string.done) to onDone,
             ) {
                 Para(body)
+                if (vm.weeklyReminder && !canNotify) {
+                    com.team1032.sehat5.ui.components.BigButton(stringResource(R.string.check_remind_weekly), {
+                        askNotify.launch(Manifest.permission.POST_NOTIFICATIONS)
+                    }, outlined = true)
+                }
                 Para(stringResource(R.string.screening_disclaimer))
             }
         }
@@ -136,7 +156,7 @@ fun CheckScreen(vm: CheckViewModel, onExit: () -> Unit, onDone: () -> Unit) {
 
 /** Progress, step name and the always-visible STOP for the helper (rule 3). */
 @Composable
-private fun StepFrame(index: Int, total: Int, title: String, onStop: () -> Unit, content: @Composable () -> Unit) {
+private fun StepFrame(index: Int, total: Int, title: String, onStop: () -> Unit, onRepeat: (() -> Unit)? = null, content: @Composable () -> Unit) {
     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
             Row(
@@ -165,6 +185,11 @@ private fun StepFrame(index: Int, total: Int, title: String, onStop: () -> Unit,
                 verticalArrangement = Arrangement.spacedBy(20.dp),
             ) {
                 Text(title, style = MaterialTheme.typography.headlineLarge, color = MaterialTheme.colorScheme.primary)
+                if (onRepeat != null) {
+                    androidx.compose.material3.OutlinedButton(onRepeat, Modifier.heightIn(min = 64.dp), shape = RoundedCornerShape(20.dp)) {
+                        Text(stringResource(R.string.hear_again), style = MaterialTheme.typography.titleMedium)
+                    }
+                }
                 content()
             }
         }

@@ -86,8 +86,9 @@ class VoskAsr(private val context: Context, private val perf: PerfSink? = null) 
         }
     }
 
-    /** Keeps confident, real words; returns null when nothing usable was heard yet. */
+    /** Keeps confident, real words; returns null when nothing usable was heard yet, or while the app itself is talking. */
     private fun parse(hypothesis: String?): AsrResult? {
+        if (!VoiceGate.open()) { Log.d(TAG, "asr: ignored while the app speaks"); return null }
         val words = runCatching { JSONObject(hypothesis ?: return null).optJSONArray("result") }.getOrNull() ?: return null
         val kept = (0 until words.length()).map { words.getJSONObject(it) }
             .filter { it.optString("word") != Grammars.UNK && it.optDouble("conf", 0.0) >= MIN_CONF }

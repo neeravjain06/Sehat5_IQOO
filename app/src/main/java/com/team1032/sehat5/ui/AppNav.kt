@@ -54,6 +54,8 @@ import com.team1032.sehat5.ui.onboarding.OnboardingFlow
 import com.team1032.sehat5.ui.onboarding.OnboardingViewModel
 import com.team1032.sehat5.ui.settings.ContactScreen
 import com.team1032.sehat5.ui.settings.SettingsScreen
+import com.team1032.sehat5.ui.settings.YourDataScreen
+import com.team1032.sehat5.ui.settings.YourDataViewModel
 import kotlinx.coroutines.launch
 import kotlin.system.exitProcess
 
@@ -98,6 +100,7 @@ fun AppNav(pendingMed: Pair<Int, Int>? = null, onMedHandled: () -> Unit = {}) {
                 person = p,
                 lastCheckAt = lastCheckAt,
                 asha = s.mode == Mode.ASHA,
+                daysToCheck = if (s.mode == Mode.ASHA) null else com.team1032.sehat5.meds.CheckDue.daysLeft(lastCheckAt, System.currentTimeMillis()),
                 onReferrals = { nav.navigate("referrals") },
                 onPeople = { nav.navigate("people") },
                 onMedicines = { nav.navigate("meds") },
@@ -116,6 +119,9 @@ fun AppNav(pendingMed: Pair<Int, Int>? = null, onMedHandled: () -> Unit = {}) {
                 onResetBaseline = { app.resetBaseline() },
                 onContact = { nav.navigate("contact") },
                 onMedicines = { nav.navigate("meds") },
+                onYourData = { nav.navigate("your_data") },
+                checkReminderOn = s.checkReminderOn,
+                onCheckReminder = { on -> app.setCheckReminder(on) },
                 onBack = { nav.popBackStack() },
                 onExport = { scope.launch { ctx.startActivity(c.dataRights.exportIntent(c.health, System.currentTimeMillis())) } },
                 onWithdraw = { app.withdraw() },
@@ -125,6 +131,14 @@ fun AppNav(pendingMed: Pair<Int, Int>? = null, onMedHandled: () -> Unit = {}) {
                         restartApp(ctx as Activity)
                     }
                 },
+            )
+        }
+        composable("your_data") {
+            val vm: YourDataViewModel = viewModel { YourDataViewModel(c) }
+            YourDataScreen(
+                vm,
+                onExport = { scope.launch { ctx.startActivity(c.dataRights.exportIntent(c.health, System.currentTimeMillis())) } },
+                onBack = { nav.popBackStack() },
             )
         }
         composable("check") {

@@ -91,6 +91,7 @@ fun ResultsScreen(vm: ResultsViewModel, onBack: () -> Unit) {
         shown.forEach { cap -> Tile(cap, s.assessments.firstOrNull { it.capacity == cap }, s.history) }
         if (s.medsReview) com.team1032.sehat5.ui.meds.ReviewCard()
         s.medsWeek?.let { (taken, expected) -> Para(stringResource(R.string.meds_week, taken, expected)) }
+        if (s.history.isNotEmpty()) com.team1032.sehat5.alerts.DoctorSheetButton(com.team1032.sehat5.ui.container(), vm.person.id)
         Para(stringResource(R.string.screening_disclaimer))
     }
 

@@ -63,6 +63,20 @@ class HealthRepo(private val db: Sehat5Database) {
     fun observeDoses(personId: Long, fromDay: Int) = db.meds().observeDoses(personId, fromDay)
     suspend fun dosesSince(personId: Long, fromDay: Int) = db.meds().dosesSince(personId, fromDay)
 
+    // Whole phone (all people): the "Your data" screen and the ASHA impact card.
+    suspend fun counts() = DataCounts(
+        people = db.persons().count(),
+        checks = db.checks().sessionCount(),
+        measurements = db.checks().measurementCount(),
+        medicines = db.meds().count(),
+        medicineTaps = db.meds().doseCount(),
+        contacts = db.contacts().count(),
+        messagesSent = db.checks().sentCount(),
+    )
+    suspend fun allSessions() = db.checks().allSessions()
+    suspend fun allAlerts() = db.checks().allAlerts()
+    suspend fun allPeople() = db.persons().all()
+
     suspend fun exportAll(): List<PersonExport> = db.persons().all().map { p ->
         PersonExport(
             person = p,

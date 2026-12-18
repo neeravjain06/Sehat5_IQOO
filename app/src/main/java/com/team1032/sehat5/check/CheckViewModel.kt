@@ -27,6 +27,9 @@ class CheckViewModel(
     private val settings: AppSettings,
     private val now: () -> Long = System::currentTimeMillis,
 ) : ViewModel() {
+    /** Family mode with the weekly reminder on: the done screen may offer to allow notifications. */
+    val weeklyReminder: Boolean get() = settings.mode != com.team1032.sehat5.core.model.Mode.ASHA && settings.checkReminderOn
+
 
     /** Step id to implementation; wired in [AppContainer.stepTests]. */
     val tests: Map<String, MeasurementTest> get() = c.stepTests
@@ -103,6 +106,7 @@ class CheckViewModel(
             c.health.finishSession(r.sessionId, secs, perfJson = c.perf.sessionJson())  // Neerav's PerfLogger, for Diagnostics
             Log.i(TAG, "check: session ${r.sessionId} saved, ${r.collected.size} rows, ${secs}s")
             _run.update { it.copy(phase = RunPhase.DONE) }
+            runCatching { c.checkReminder.checkDone() }  // next week's reminder counts from this check
         }
     }
 

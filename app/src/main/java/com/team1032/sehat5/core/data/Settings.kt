@@ -28,6 +28,8 @@ data class AppSettings(
     val remindersOn: Boolean = false,
     /** Reminder time per slot, "HH:MM,HH:MM,HH:MM,HH:MM" (morning, noon, evening, night). */
     val slotTimes: String = "08:00,13:00,19:00,21:00",
+    /** Weekly "check is due" reminder (Family mode). On unless switched off. */
+    val checkReminderOn: Boolean = true,
 )
 
 class SettingsRepo(private val context: Context) {
@@ -40,6 +42,7 @@ class SettingsRepo(private val context: Context) {
         val language = stringPreferencesKey("language")
         val reminders = booleanPreferencesKey("reminders_on")
         val slotTimes = stringPreferencesKey("slot_times")
+        val checkReminder = booleanPreferencesKey("check_reminder_on")
     }
 
     val settings: Flow<AppSettings> = context.store.data.map { it.toSettings() }
@@ -57,6 +60,7 @@ class SettingsRepo(private val context: Context) {
             p[K.language] = s.language
             p[K.reminders] = s.remindersOn
             p[K.slotTimes] = s.slotTimes
+            p[K.checkReminder] = s.checkReminderOn
         }
     }
 
@@ -73,5 +77,6 @@ class SettingsRepo(private val context: Context) {
         language = this[K.language] ?: "hi",
         remindersOn = this[K.reminders] ?: false,
         slotTimes = this[K.slotTimes] ?: "08:00,13:00,19:00,21:00",
+        checkReminderOn = this[K.checkReminder] ?: true,
     )
 }

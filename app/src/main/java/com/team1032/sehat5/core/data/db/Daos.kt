@@ -15,6 +15,7 @@ interface PersonDao {
     @Query("SELECT * FROM person ORDER BY isDemo, name") fun observeAll(): Flow<List<PersonEntity>>
     @Query("SELECT * FROM person") suspend fun all(): List<PersonEntity>
     @Query("DELETE FROM person WHERE isDemo = 1") suspend fun deleteDemo()
+    @Query("SELECT COUNT(*) FROM person") suspend fun count(): Int
 }
 
 @Dao
@@ -22,6 +23,7 @@ interface ContactDao {
     @Insert suspend fun insert(c: ContactEntity): Long
     @Query("DELETE FROM contact WHERE personId = :personId") suspend fun deleteFor(personId: Long)
     @Query("SELECT * FROM contact WHERE personId = :personId") suspend fun forPerson(personId: Long): List<ContactEntity>
+    @Query("SELECT COUNT(*) FROM contact") suspend fun count(): Int
 }
 
 @Dao
@@ -45,6 +47,13 @@ interface CheckDao {
     @Insert suspend fun insertAlert(a: AlertLogEntity): Long
     @Query("SELECT * FROM alert_log WHERE personId = :personId ORDER BY at")
     suspend fun alertsFor(personId: Long): List<AlertLogEntity>
+
+    // Whole-phone views: "Your data" counts and the ASHA impact card.
+    @Query("SELECT * FROM check_session WHERE completed = 1 ORDER BY startedAt") suspend fun allSessions(): List<CheckSessionEntity>
+    @Query("SELECT * FROM alert_log ORDER BY at") suspend fun allAlerts(): List<AlertLogEntity>
+    @Query("SELECT COUNT(*) FROM check_session") suspend fun sessionCount(): Int
+    @Query("SELECT COUNT(*) FROM measurement") suspend fun measurementCount(): Int
+    @Query("SELECT COUNT(*) FROM alert_log WHERE kind != 'referral_done'") suspend fun sentCount(): Int
 }
 
 @Dao
@@ -64,4 +73,6 @@ interface MedicineDao {
     fun observeDoses(personId: Long, fromDay: Int): Flow<List<DoseLogEntity>>
     @Query("SELECT d.* FROM dose_log d JOIN medicine m ON m.id = d.medicineId WHERE m.personId = :personId AND d.day >= :fromDay")
     suspend fun dosesSince(personId: Long, fromDay: Int): List<DoseLogEntity>
+    @Query("SELECT COUNT(*) FROM medicine") suspend fun count(): Int
+    @Query("SELECT COUNT(*) FROM dose_log") suspend fun doseCount(): Int
 }

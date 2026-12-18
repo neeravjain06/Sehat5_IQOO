@@ -220,7 +220,7 @@ Cloud accounts, doctor dashboards, wearables, iOS, diagnosing any condition, and
   - each person's own baseline history
   - offline Hindi-first design
   - DPDP-ready
-- **Impact metrics:** elders screened, decline flagged early, referrals completed.
+- **Impact metrics:** elders screened, decline flagged early, referrals completed. Since 18 Dec the app counts these itself: the ASHA referral list shows elders checked, checks done, median minutes per check, referrals sent and "saw a doctor" for the last 30 days and all time, with demo people excluded.
 
 ## 10. Video plan (2 to 3 minutes)
 1. Hook and problem: 20 s.

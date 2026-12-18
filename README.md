@@ -24,14 +24,19 @@ Results are compared with WHO ICOPE cut-offs and with the person's own baseline 
 
 **Medicines.** Family or the ASHA lists the medicine names and times once. The elder then hears a spoken reminder and taps "ले ली" or says हां. Holding the back of a strip to the camera reads its printed expiry date aloud (expired → "ask the chemist"). With 5 or more medicines a day, Sehat5 suggests a medicine review with the doctor. It never gives medicine advice.
 
-**Two modes.** Family mode alerts a relative only on a sustained decline, through a message the user previews and sends (SMS to the saved contact, or any app). ASHA mode holds many elders on one phone, each with their own consent, and puts anyone with a WHO flag on the referral list straight away, because ASHA visits are infrequent.
+**For the doctor.** One tap makes a one-page PDF, in English or Hindi, to show at a clinic: each capacity's status and last three results, any WHO flag, the medicine list, and a suggested ICOPE Step 2 assessment for what was flagged. Nothing leaves the phone unless you send it.
+
+**Easy for the elder.** Every step of the check has a "फिर से सुनें" (hear again) button (not during the room and hearing tests, which use the mic and earphones), and the app ignores its own voice so a replayed question can't answer itself. In Family mode a gentle reminder rings on the morning the weekly check is due, and Home shows "next check in N days".
+
+**Two modes.** Family mode alerts a relative only on a sustained decline, through a message the user previews and sends (SMS to the saved contact, or any app). ASHA mode holds many elders on one phone, each with their own consent, and puts anyone with a WHO flag on the referral list straight away, because ASHA visits are infrequent. The ASHA marks "saw the doctor" to close a referral, and the list shows what the phone has done (elders checked, checks done, minutes per check, referrals sent and completed) for the last 30 days and all time, with demo people never counted.
 
 ## Privacy and safety
 Built to India's Digital Personal Data Protection Act 2023 and DPDP Rules 2025 (details in [`docs/COMPLIANCE.md`](docs/COMPLIANCE.md)).
-- **No internet.** The app removes the `INTERNET` permission, so nothing can leave the phone except a message the user sends themselves. Its full permission list is: camera, microphone, vibration, high-rate motion sensors (grip, P1), notifications, and "run at startup" (so medicine reminders survive a phone restart).
+- **No internet.** The app removes the `INTERNET` permission, so nothing can leave the phone except a message the user sends themselves. Its full permission list is: camera, microphone, vibration, high-rate motion sensors (grip, P1), notifications, and "run at startup" (so medicine and weekly check reminders survive a phone restart).
 - **Notice before consent, before any data.** A spoken and written notice lists each item kept and why, what is never kept, and the user's rights. Agreeing is a clear tap; sharing alerts is a separate, unticked choice. If someone else is helping, only a legally appointed guardian can agree on the elder's behalf.
 - **Never stored:** camera frames, audio, location, the contact list. Only derived numbers and answers.
 - **Encrypted:** SQLCipher database whose key is wrapped by the Android Keystore. Cloud backup and device transfer are turned off.
+- **See it yourself:** Settings → Your data shows, live from the phone, what is kept (counts per kind), where, what is never kept, every permission the app holds, and that it cannot use the internet.
 - **Rights in two taps:** stop data use, delete everything (database, key and settings at once), or save a copy of everything held (JSON).
 - **Physical safety:** a safety gate before the chair test, a STOP button always on screen, and a stop is saved as "not done", never as a decline. Nobody is pushed to retry.
 - **No diagnosis language:** an automated test (`NoDiagnosisLanguageTest`) fails the build if any Hindi or English string names a condition or claims to diagnose.

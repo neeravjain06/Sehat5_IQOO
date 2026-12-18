@@ -111,12 +111,22 @@ data class AlertLogEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val personId: Long,
     val at: Long,
-    /** "family" | "asha_referral" */
+    /**
+     * "family" | "asha_referral" (messages the user sent), "doctor_sheet" (a summary PDF the user shared),
+     * "referral_done" (the ASHA marked that the person saw a doctor; nothing was sent). See [AlertKinds].
+     */
     val kind: String,
     /** Comma-separated Capacity names. */
     val capacities: String,
     val text: String,
 )
+
+object AlertKinds {
+    const val FAMILY = "family"
+    const val ASHA_REFERRAL = "asha_referral"
+    const val DOCTOR_SHEET = "doctor_sheet"
+    const val REFERRAL_DONE = "referral_done"
+}
 
 /**
  * DB v2. A medicine the family entered: a name and the times of day it is taken. Sehat5 never stores

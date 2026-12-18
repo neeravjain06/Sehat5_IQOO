@@ -11,7 +11,7 @@ The rules were notified on 14 Nov 2025, with obligations phasing in over 18 mont
 | Valid consent | A clear affirmative action (a "मैं सहमत हूँ / I agree" button or spoken हाँ). Nothing is pre-ticked. Optional sharing (family or ASHA alerts) has its own toggle | `ui/consent` |
 | Easy withdrawal | Settings → Withdraw consent, in 2 taps or fewer. It stops collection and offers deletion | `ui/settings` |
 | Erasure | Settings → Delete all my data wipes the DB, the key and the preferences at once, with a spoken confirmation | `core/data` |
-| Access | Settings → Export my data gives a readable summary (JSON) of what is held | `core/data` |
+| Access | Settings → Your data shows, live, how many items of each kind are held, where (encrypted, this phone), what is never kept, the permissions the installed app holds, and that it has no internet permission (read from the package at runtime). Settings → Export my data gives a readable copy (JSON) of everything held | `core/data`, `ui/settings` |
 | Purpose limitation and minimisation | No camera frames, audio, location or contact list are stored, only derived numbers, answers and the contacts typed in. Height and weight are optional | all sensing |
 | Security safeguards | Encrypted DB (SQLCipher with a Keystore-wrapped key), no backup or cloud export, `INTERNET` removed, no data-collecting SDKs | `core/data`, manifest |
 | Retention | Kept until the user deletes it, with an optional auto-delete after 24 months (P1). Demo data is wiped when demo mode is turned off | `core/data` |
@@ -26,6 +26,7 @@ The rules were notified on 14 Nov 2025, with obligations phasing in over 18 mont
 - **Write instead:** "screening check", "needs attention", "below your usual", "see a doctor".
 - Credit WHO in the About screen and README: "based on WHO ICOPE Step 1 screening (adapted)".
 - Research-stage parts (grip index, leg power from pose) are labelled "Experimental", with sources in the README.
+- **Doctor sheet (added 18 Dec):** a one-page PDF (English or Hindi) of the ICOPE Step 1 results over time, the medicine names and a suggested ICOPE Step 2 assessment, worded for a clinician. It is built only when the user taps it, written to the private cache folder that delete-all clears, and leaves the phone only if the user picks an app in the share sheet (same as SMS alerts and the JSON export). It carries "Screening aid, not a diagnosis" on every page and a "Demo data" watermark for demo people. Hearing is never printed as a number (rule 5).
 - **Medicines (added 18 Dec):** Sehat5 stores only the names and times the family enters, reminds at those times, and reads the printed expiry date off a strip. It does not check doses, interactions or suitability, and never tells anyone to start, stop or change a medicine. With 5 or more medicines a day it suggests asking the doctor for a medicine review (an ICOPE follow-up, falls-risk context). Camera frames of strips or prescriptions are read in memory and never stored.
 - A commercial launch would need a regulatory review before making any claim beyond wellness and screening.
 

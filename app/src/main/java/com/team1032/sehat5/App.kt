@@ -17,6 +17,8 @@ class App : Application() {
         // Load the Hindi speech model once, off the main thread (TECH_STACK §2). Taps work meanwhile.
         appScope.launch { container.voice.prepare() }
         container.reminders.createChannel()
+        container.checkReminder.createChannel()
         appScope.launch { runCatching { container.reminders.reschedule() } }
+        appScope.launch { runCatching { container.checkReminder.reschedule() } }
     }
 }
