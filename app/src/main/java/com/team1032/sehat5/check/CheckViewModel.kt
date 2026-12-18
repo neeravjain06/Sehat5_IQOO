@@ -97,8 +97,8 @@ class CheckViewModel(
         if (r.phase != RunPhase.SAVING) return
         viewModelScope.launch {
             val secs = ((now() - r.startedAt) / 1000).toInt()
-            c.health.finishSession(r.sessionId, secs, perfJson = null)  // TODO(Neerav): PerfLogger JSON
             c.perf.mark("check:end")
+            c.health.finishSession(r.sessionId, secs, perfJson = c.perf.sessionJson())  // Neerav's PerfLogger, for Diagnostics
             Log.i(TAG, "check: session ${r.sessionId} saved, ${r.collected.size} rows, ${secs}s")
             _run.update { it.copy(phase = RunPhase.DONE) }
         }

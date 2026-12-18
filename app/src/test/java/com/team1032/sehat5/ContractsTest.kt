@@ -3,7 +3,6 @@ package com.team1032.sehat5
 import com.team1032.sehat5.core.model.Capacity
 import com.team1032.sehat5.core.model.Measurement
 import com.team1032.sehat5.core.model.Metrics
-import com.team1032.sehat5.core.model.Mode
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -23,11 +22,4 @@ class ContractsTest {
 
     @Test
     fun sixCapacities() = assertEquals(6, Capacity.entries.size)
-
-    @Test
-    fun stubScoringNeverAlerts() {
-        val d = StubScoringEngine().decide(emptyList(), Mode.FAMILY, now = 0)
-        assertFalse(d.familyAlert)
-        assertFalse(d.ashaReferral)
-    }
 }

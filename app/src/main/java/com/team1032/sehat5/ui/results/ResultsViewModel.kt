@@ -9,6 +9,7 @@ import com.team1032.sehat5.core.model.CapacityAssessment
 import com.team1032.sehat5.core.model.Measurement
 import com.team1032.sehat5.core.model.Mode
 import com.team1032.sehat5.core.model.Person
+import com.team1032.sehat5.scoring.applyResets
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.map
@@ -29,8 +30,11 @@ class ResultsViewModel(
     val mode: Mode,
     private val now: () -> Long = System::currentTimeMillis,
 ) : ViewModel() {
-    val state: StateFlow<ResultsState> = c.health.observeHistory(person.id).map { h ->
+    val state: StateFlow<ResultsState> = c.health.observeHistory(person.id).map { all ->
         val t = now()
+        // Baseline resets from Settings: the latest reset per metric (convention 12-18 (3), Neerav).
+        val resets = c.health.baselineResets(person.id).groupBy { it.metric }.mapValues { (_, r) -> r.maxOf { it.at } }
+        val h = applyResets(all, resets)
         ResultsState(h, c.scoring.assess(h, t), c.scoring.decide(h, mode, t), loaded = true)
     }.stateIn(viewModelScope, SharingStarted.Eagerly, ResultsState())
 

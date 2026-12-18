@@ -8,6 +8,7 @@ import androidx.core.content.ContextCompat
 import com.team1032.sehat5.TAG
 import com.team1032.sehat5.core.model.Asr
 import com.team1032.sehat5.core.model.AsrResult
+import com.team1032.sehat5.core.model.PerfSink
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.sync.Mutex
@@ -29,7 +30,7 @@ import kotlin.coroutines.resume
  * - Audio is processed in memory and never stored (rule 2).
  * If the model or mic permission is missing, [listen] returns "nothing heard" and the app runs on taps.
  */
-class VoskAsr(private val context: Context) : Asr {
+class VoskAsr(private val context: Context, private val perf: PerfSink? = null) : Asr {
     @Volatile private var model: Model? = null
     private val loadLock = Mutex()
 
@@ -62,7 +63,9 @@ class VoskAsr(private val context: Context) : Asr {
                 fun finish(r: AsrResult) {
                     if (!cont.isActive) return
                     service.stop()
-                    Log.d(TAG, "asr: '${r.text}' conf=${r.confidence} in ${System.currentTimeMillis() - t0} ms")
+                    val ms = System.currentTimeMillis() - t0
+                    perf?.mark("asr", mapOf("asrMs" to ms))  // PerfLogger summary: mean ASR latency
+                    Log.d(TAG, "asr: '${r.text}' conf=${r.confidence} in $ms ms")
                     cont.resume(r)
                 }
                 service.startListening(object : RecognitionListener {
