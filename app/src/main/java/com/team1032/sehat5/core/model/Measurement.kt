@@ -36,6 +36,8 @@ object Metrics {
     const val VITALITY_YES = "vitality_yes"
     const val GRIP_INDEX = "grip_index"
     const val NOISE_DBFS = "noise_dbfs"
+    /** Weekly weight in the vitality step (ICOPE: > 3 kg lost in 3 months). Agreed 12-18, Sahil + Neerav. */
+    const val WEIGHT_KG = "weight_kg"
 }
 
 /** Values for [Measurement.notDoneReason]. */
