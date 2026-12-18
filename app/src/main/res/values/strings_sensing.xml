@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Neerav's steps (sensing/). Kept apart from strings.xml so the two branches don't conflict. Hindi in values-hi/. -->
+<resources>
+    <!-- Room -->
+    <string name="room_listen">Let\'s check the room is quiet. Please stay quiet for a moment.</string>
+    <string name="room_ok">The room is quiet. Good.</string>
+    <string name="room_noisy">It\'s a bit noisy here. Please move to a quieter place, or turn off the TV or fan.</string>
+    <string name="room_again">Check again</string>
+    <string name="room_continue">Carry on here</string>
+
+    <!-- Chair rise: safety gate -->
+    <string name="cr_gate_intro">Before we start, please check each of these and tap to tick it.</string>
+    <string name="cr_gate_chair">An armless chair is pushed against a wall</string>
+    <string name="cr_gate_floor">The floor is clear and not slippery</string>
+    <string name="cr_gate_helper">Optional: someone stands beside you</string>
+    <string name="cr_gate_question">Can you stand up from a chair without using your arms?</string>
+    <string name="cr_gate_no">That\'s okay. We will skip this one. It never counts against you.</string>
+
+    <!-- Chair rise: camera -->
+    <string name="cr_place">Stand the phone upright about 2 and a half metres away, at the side of the chair. Sit down so your hip, knee and ankle show inside the frame, and keep still.</string>
+    <string name="cr_get_ready">Good, keep still. Listen to the instructions.</string>
+    <string name="cr_instruction">Cross your arms on your chest. Stand up fully and sit down again, five times, as quickly as is safe for you.</string>
+    <string name="cr_start_word">Start</string>
+    <string name="cr_counting">Stand up and sit down, five times.</string>
+    <string name="cr_count">%1$d of 5</string>
+    <string name="cr_step_back">Please move back into the frame.</string>
+    <string name="cr_switch_camera">Switch camera</string>
+    <string name="cr_no_camera">The camera is not allowed, so a helper can tap instead.</string>
+    <string name="cr_tap_offer">The camera can\'t see clearly. A helper can tap instead.</string>
+    <string name="cr_tap_mode">Helper will tap</string>
+    <string name="cr_tap_body">Helper: tap the big button each time they are fully standing.</string>
+    <string name="cr_tap_button">Stood up</string>
+    <string name="cr_tap_cannot">Could not finish</string>
+    <string name="cr_done">Well done. Please rest now.</string>
+    <string name="cr_not_completed">That\'s fine. We have saved what you did. Please rest now.</string>
+    <string name="cr_tracking_lost">We could not see you clearly, so this step is saved as not done. It never counts against you.</string>
+
+    <!-- Hearing (digits in noise). A trend, never a grade. -->
+    <string name="din_intro">Pick up the phone. Earphones are best if you have them; if not, hold the phone close to your ear. You will hear three numbers with some noise. Tap the numbers you hear. If you are not sure, take a guess.</string>
+    <string name="din_earphones_yes">Earphones are connected. Good.</string>
+    <string name="din_earphones_no">No earphones. That is fine: hold the phone close to your ear.</string>
+    <string name="din_check_again">I have put earphones on</string>
+    <string name="din_preparing">Getting ready…</string>
+    <string name="din_start">Start listening</string>
+    <string name="din_progress">%1$d of %2$d</string>
+    <string name="din_listen">Listen…</string>
+    <string name="din_tap">Tap the three numbers you heard.</string>
+    <string name="din_replay">Hear it once more</string>
+    <string name="din_done">Thank you. That\'s the listening done.</string>
+    <string name="din_no_voice">The listening test can\'t run on this phone right now, so we will skip it. It never counts against you.</string>
+    <string-array name="din_digit_words">
+        <item>one</item><item>two</item><item>three</item><item>four</item><item>five</item>
+        <item>six</item><item>seven</item><item>eight</item><item>nine</item>
+    </string-array>
+</resources>
