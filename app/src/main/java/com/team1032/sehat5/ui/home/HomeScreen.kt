@@ -14,6 +14,8 @@ import com.team1032.sehat5.ui.components.Para
 fun HomeScreen(
     person: PersonEntity,
     lastCheckAt: Long?,
+    asha: Boolean = false,
+    onReferrals: () -> Unit = {},
     onStart: () -> Unit,
     onResults: () -> Unit,
     onSettings: () -> Unit,
@@ -31,6 +33,7 @@ fun HomeScreen(
             else stringResource(R.string.home_last, DateUtils.getRelativeTimeSpanString(lastCheckAt).toString()),
         )
         Para(stringResource(R.string.screening_disclaimer))
+        if (asha) BigButton(stringResource(R.string.referral_title), onReferrals, outlined = true)
         BigButton(stringResource(R.string.home_settings), onSettings, outlined = true)
     }
 }

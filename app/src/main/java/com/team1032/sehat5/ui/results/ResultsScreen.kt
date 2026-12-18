@@ -1,6 +1,17 @@
 package com.team1032.sehat5.ui.results
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.height
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import com.team1032.sehat5.core.model.Measurement
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -38,7 +49,7 @@ import com.team1032.sehat5.ui.theme.Brand
 /** The capacities shown in Round 2 (vision is P1 and appears only once it has data). */
 private val shown = listOf(Capacity.MOBILITY, Capacity.COGNITION, Capacity.HEARING, Capacity.MOOD, Capacity.VITALITY)
 
-private fun capName(c: Capacity) = when (c) {
+internal fun capName(c: Capacity) = when (c) {
     Capacity.MOBILITY -> R.string.cap_mobility
     Capacity.COGNITION -> R.string.cap_cognition
     Capacity.HEARING -> R.string.cap_hearing
@@ -76,7 +87,7 @@ fun ResultsScreen(vm: ResultsViewModel, onBack: () -> Unit) {
         } else null,
     ) {
         Para(summary)
-        shown.forEach { cap -> Tile(cap, s.assessments.firstOrNull { it.capacity == cap }) }
+        shown.forEach { cap -> Tile(cap, s.assessments.firstOrNull { it.capacity == cap }, s.history) }
         Para(stringResource(R.string.screening_disclaimer))
     }
 
@@ -110,7 +121,7 @@ private fun reasonLine(reasonKey: String): Int? = when (reasonKey.substringAfter
 }
 
 @Composable
-private fun Tile(cap: Capacity, a: CapacityAssessment?) {
+private fun Tile(cap: Capacity, a: CapacityAssessment?, history: List<Measurement>) {
     val (label, color, statusLine) = when (a?.status) {
         Status.OK -> Triple(R.string.status_ok, Brand.Ok, R.string.status_ok_line)
         Status.WATCH -> Triple(R.string.status_watch, Brand.Watch, R.string.status_watch_line)
@@ -130,6 +141,10 @@ private fun Tile(cap: Capacity, a: CapacityAssessment?) {
                 StatusChip(stringResource(label), color)
             }
             Text(stringResource(a?.let { reasonLine(it.reasonKey) } ?: statusLine), style = MaterialTheme.typography.bodyLarge)
+            TrendKind.of(cap)?.let { kind ->
+                val points = trendPoints(history, kind.metric)
+                if (points.size >= 2) TrendBlock(kind, points, a?.baseline, color)
+            }
         }
     }
 }
@@ -137,4 +152,41 @@ private fun Tile(cap: Capacity, a: CapacityAssessment?) {
 @Composable
 private fun StatusChip(text: String, color: Color) = Surface(color = color, contentColor = Brand.Snow, shape = RoundedCornerShape(12.dp)) {
     Text(text, style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp))
+}
+
+/** "Your usual vs this time" and a small line of the last checks, with the usual level dashed. */
+@Composable
+private fun TrendBlock(kind: TrendKind, points: List<TrendPoint>, baseline: Double?, accent: Color) {
+    val latest = points.last().value
+    if (kind.showNumber && baseline != null) {
+        val unit = stringResource(if (kind == TrendKind.STANDING) R.string.unit_seconds else R.string.unit_words)
+        Text(
+            stringResource(R.string.trend_usual_vs_latest, formatValue(kind, baseline), formatValue(kind, latest), unit),
+            style = MaterialTheme.typography.bodyLarge,
+            color = Brand.Slate,
+        )
+    }
+    val desc = stringResource(R.string.trend_desc, points.size)
+    Canvas(
+        Modifier.fillMaxWidth().height(64.dp).semantics { contentDescription = desc },
+    ) {
+        val values = points.map { it.value } + listOfNotNull(baseline)
+        val lo = values.min(); val hi = values.max()
+        val span = (hi - lo).takeIf { it > 1e-6 } ?: 1.0
+        val pad = 8.dp.toPx()
+        fun x(i: Int) = pad + i * (size.width - 2 * pad) / (points.size - 1).coerceAtLeast(1)
+        // Worse is always drawn lower, so a decline looks like a decline whatever the metric.
+        fun y(v: Double): Float {
+            val t = ((v - lo) / span).toFloat()
+            return pad + (if (kind.higherIsWorse) t else 1f - t) * (size.height - 2 * pad)
+        }
+        baseline?.let {
+            drawLine(Brand.Slate, Offset(pad, y(it)), Offset(size.width - pad, y(it)), strokeWidth = 2.dp.toPx(),
+                pathEffect = PathEffect.dashPathEffect(floatArrayOf(10f, 8f)))
+        }
+        val path = Path().apply { points.forEachIndexed { i, p -> if (i == 0) moveTo(x(i), y(p.value)) else lineTo(x(i), y(p.value)) } }
+        drawPath(path, Brand.Steel, style = Stroke(width = 3.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
+        points.forEachIndexed { i, p -> drawCircle(Brand.Steel, 4.dp.toPx(), Offset(x(i), y(p.value))) }
+        drawCircle(accent, 7.dp.toPx(), Offset(x(points.lastIndex), y(latest)))
+    }
 }

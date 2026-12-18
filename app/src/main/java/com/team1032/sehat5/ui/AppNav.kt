@@ -34,6 +34,9 @@ import com.team1032.sehat5.ui.components.DemoBanner
 import com.team1032.sehat5.ui.components.ElderScreen
 import com.team1032.sehat5.ui.components.Para
 import com.team1032.sehat5.ui.consent.ConsentScreen
+import com.team1032.sehat5.core.model.Mode
+import com.team1032.sehat5.ui.asha.ReferralScreen
+import com.team1032.sehat5.ui.asha.ReferralViewModel
 import com.team1032.sehat5.ui.home.HomeScreen
 import com.team1032.sehat5.ui.results.ResultsScreen
 import com.team1032.sehat5.ui.results.ResultsViewModel
@@ -63,7 +66,7 @@ fun AppNav() {
     val p = person ?: return Box(Modifier.fillMaxSize())
 
     if (p.withdrawnAt != null) {
-        WithdrawnFlow(onAgree = { optIn -> app.reconsent(optIn) }, asha = s.mode.name == "ASHA")
+        WithdrawnFlow(onAgree = { optIn -> app.reconsent(optIn) }, asha = s.mode == Mode.ASHA)
         return
     }
 
@@ -79,6 +82,8 @@ fun AppNav() {
             HomeScreen(
                 person = p,
                 lastCheckAt = lastCheckAt,
+                asha = s.mode == Mode.ASHA,
+                onReferrals = { nav.navigate("referrals") },
                 onStart = { nav.navigate("check") },
                 onResults = { nav.navigate("results") },
                 onSettings = { nav.navigate("settings") },
@@ -88,6 +93,8 @@ fun AppNav() {
             SettingsScreen(
                 demoOn = s.demoMode,
                 onDemo = { on -> app.setDemo(on); nav.popBackStack() },
+                asha = s.mode == Mode.ASHA,
+                onMode = { asha -> app.setMode(asha) },
                 onBack = { nav.popBackStack() },
                 onExport = { scope.launch { ctx.startActivity(c.dataRights.exportIntent(c.health, System.currentTimeMillis())) } },
                 onWithdraw = { app.withdraw() },
@@ -105,6 +112,10 @@ fun AppNav() {
             CheckScreen(vm, onExit = { nav.popBackStack() }, onDone = {
                 nav.navigate("results") { popUpTo("home") }
             })
+        }
+        composable("referrals") {
+            val vm: ReferralViewModel = viewModel { ReferralViewModel(c) }
+            ReferralScreen(vm, onBack = { nav.popBackStack() })
         }
         composable("results") {
             val person = p.toModel()

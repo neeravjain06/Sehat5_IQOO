@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.team1032.sehat5.AppContainer
 import com.team1032.sehat5.core.data.AppSettings
 import com.team1032.sehat5.core.data.db.PersonEntity
+import com.team1032.sehat5.core.model.Mode
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -39,6 +40,8 @@ class AppViewModel(private val c: AppContainer, private val now: () -> Long = Sy
     fun reconsent(alertsOptIn: Boolean) = viewModelScope.launch {
         person.value?.let { c.health.updatePerson(it.copy(withdrawnAt = null, consentAt = now(), alertsOptIn = alertsOptIn)) }
     }
+
+    fun setMode(asha: Boolean) = viewModelScope.launch { c.settings.update { it.copy(mode = if (asha) Mode.ASHA else Mode.FAMILY) } }
 
     fun setDemo(on: Boolean) = viewModelScope.launch { if (on) c.demo.enable(now()) else c.demo.disable() }
 }

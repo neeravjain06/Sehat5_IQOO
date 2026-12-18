@@ -20,10 +20,11 @@ class NoDiagnosisLanguageTest {
 
     @Test
     fun noDiagnosisWordsInAnyString() {
-        val files = File("src/main/res").walkTopDown().filter { it.name == "strings.xml" }.toList()
+        // Every strings*.xml, e.g. Neerav's strings_sensing.xml too.
+        val files = File("src/main/res").walkTopDown().filter { it.name.startsWith("strings") && it.extension == "xml" }.toList()
         assertTrue("no strings.xml found", files.isNotEmpty())
         val hits = files.flatMap { f ->
-            Regex("<string[^>]*name=\"([^\"]+)\"[^>]*>(.*?)</string>|<item>(.*?)</item>", RegexOption.DOT_MATCHES_ALL)
+            Regex("<string[^>]*name=\"([^\"]+)\"[^>]*>(.*?)</string>|<item[^>]*>(.*?)</item>", RegexOption.DOT_MATCHES_ALL)
                 .findAll(f.readText())
                 .map { (it.groupValues[1].ifEmpty { "item" }) to (it.groupValues[2] + it.groupValues[3]) }
                 .flatMap { (name, text) ->

@@ -201,4 +201,32 @@
     <string name="reason_not_done">इस बार नापा नहीं गया। यह कभी आपके ख़िलाफ़ नहीं गिना जाता।</string>
     <string name="reason_not_done_twice">हम इसे दो बार नाप नहीं पाए। आशा या डॉक्टर से पूछने के बारे में सोचें।</string>
     <string name="alert_demo_label">[डेमो, असली व्यक्ति नहीं]</string>
+    <string name="mem_learn_again">शब्द फिर से सुनें</string>
+    <string name="trend_usual_vs_latest">आपका सामान्य: %1$s %3$s · इस बार: %2$s %3$s</string>
+    <string name="trend_desc">पिछली %1$d जाँचों का रुझान</string>
+    <string name="unit_seconds">सेकंड</string>
+    <string name="unit_words">शब्द</string>
+
+    <string name="referral_title">रेफ़रल सूची</string>
+    <string name="referral_none">अभी किसी को रेफ़रल की ज़रूरत नहीं है।</string>
+    <plurals name="referral_count">
+        <item quantity="one">%1$d व्यक्ति को पूरी जाँच के लिए भेजना है।</item>
+        <item quantity="other">%1$d लोगों को पूरी जाँच के लिए भेजना है।</item>
+    </plurals>
+    <string name="referral_person">%1$s, %2$d</string>
+    <string name="referral_flagged">ध्यान दें: %1$s</string>
+    <string name="referral_last_check">पिछली जाँच: %1$s</string>
+    <string name="referral_sent">रेफ़रल भेजा गया %1$s</string>
+    <string name="settings_mode_family">मोड: परिवार</string>
+    <string name="settings_mode_asha">मोड: आशा</string>
+    <string name="settings_switch_asha">आशा मोड पर जाएँ</string>
+    <string name="settings_switch_family">परिवार मोड पर जाएँ</string>
+    <string name="referral_all_sent">सभी रेफ़रल भेज दिए गए हैं।</string>
+    <string name="just_now">अभी-अभी</string>
+    <string name="referral_flag_mobility">ICOPE चरण 1 की जाँच में कुर्सी से उठना चिह्नित हुआ।</string>
+    <string name="referral_flag_cognition">जाँच में शब्द या तारीख़ याद रखना चिह्नित हुआ।</string>
+    <string name="referral_flag_hearing">जाँच में शोर में बात सुनना चिह्नित हुआ।</string>
+    <string name="referral_flag_vision">जाँच में नज़र चिह्नित हुई।</string>
+    <string name="referral_flag_mood">जाँच में मन चिह्नित हुआ।</string>
+    <string name="referral_flag_vitality">जाँच में भूख या वज़न चिह्नित हुआ।</string>
 </resources>

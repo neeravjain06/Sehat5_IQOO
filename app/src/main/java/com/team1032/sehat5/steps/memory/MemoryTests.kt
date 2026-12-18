@@ -37,16 +37,28 @@ import com.team1032.sehat5.ui.components.Para
 import com.team1032.sehat5.ui.theme.Brand
 import com.team1032.sehat5.ui.theme.LocalSpeaker
 
-/** Step 2: learn three words. Nothing is scored here; recall happens at step 7. */
-class MemoryLearnTest : MeasurementTest {
+/**
+ * Step 2: learn three words (new ones each check, from MemorySession). Nothing is scored here;
+ * recall happens at step 7. In Hindi the step listens while they repeat the words and moves on once
+ * all three are heard; the words can be played again, as an ICOPE examiner would repeat them.
+ */
+class MemoryLearnTest(private val asr: Asr? = null) : MeasurementTest {
     override val id = "memory_learn"
 
     @Composable
     override fun Run(person: Person, perf: PerfSink, onResult: (List<Measurement>) -> Unit, onAbort: (reason: String) -> Unit) {
-        val words = stringArrayResource(R.array.memory_words).take(3)
+        val all = stringArrayResource(R.array.memory_words)
+        val targets = remember { MemorySession.targets }
+        val words = targets.map { all[it] }
         val prompt = stringResource(R.string.mem_learn_prompt, words[0], words[1], words[2])
         val speaker = LocalSpeaker.current
-        LaunchedEffect(prompt) { speaker?.say(prompt) }
+        var replays by remember { mutableIntStateOf(0) }
+        LaunchedEffect(replays) {
+            speaker?.sayAndWait(prompt)
+            val a = asr ?: return@LaunchedEffect
+            val heard = Grammars.recall(a.listen(Grammars.RECALL, LEARN_LISTEN_MS).text)
+            if (heard.containsAll(targets)) onResult(emptyList())
+        }
         Para(prompt)
         words.forEach { w ->
             Surface(color = Brand.Glacier, shape = RoundedCornerShape(20.dp), modifier = Modifier.fillMaxWidth()) {
@@ -54,7 +66,10 @@ class MemoryLearnTest : MeasurementTest {
             }
         }
         BigButton(stringResource(R.string.mem_learn_done), { onResult(emptyList()) })
+        BigButton(stringResource(R.string.mem_learn_again), { replays++ }, outlined = true)
     }
+
+    private companion object { const val LEARN_LISTEN_MS = 8_000L }
 }
 
 /** Step 7: recall the three words, then month, weekday and place (PRD §5.4). Tap grids; voice comes with Asr. */
@@ -79,7 +94,7 @@ class MemoryRecallTest(private val asr: Asr? = null, private val now: () -> Long
         )
         fun finish(placeKey: String) {
             val t = now()
-            val recalled = MemoryScoring.recall(picked)
+            val recalled = MemoryScoring.recall(picked, MemorySession.targets)
             val oriented = MemoryScoring.orientation(month, weekday, placeKey, t, usualPlace = "home")
             perf.mark("memory_recall_done", mapOf("recalled" to recalled, "oriented" to oriented))
             onResult(

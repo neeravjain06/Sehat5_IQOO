@@ -217,4 +217,33 @@
     <string name="reason_not_done">Not measured this time. That never counts against you.</string>
     <string name="reason_not_done_twice">We couldn\'t measure this twice. Consider asking the ASHA or a doctor.</string>
     <string name="alert_demo_label">[DEMO, not a real person]</string>
+    <string name="mem_learn_again">Hear the words again</string>
+    <string name="trend_usual_vs_latest">Your usual: %1$s %3$s · This time: %2$s %3$s</string>
+    <string name="trend_desc">Trend over the last %1$d checks</string>
+    <string name="unit_seconds">s</string>
+    <string name="unit_words">words</string>
+
+    <!-- ASHA referral list (PRD P0 #10) and mode switch -->
+    <string name="referral_title">Referral list</string>
+    <string name="referral_none">No one needs a referral right now.</string>
+    <plurals name="referral_count">
+        <item quantity="one">%1$d person to refer for a fuller check.</item>
+        <item quantity="other">%1$d people to refer for a fuller check.</item>
+    </plurals>
+    <string name="referral_person">%1$s, %2$d</string>
+    <string name="referral_flagged">To look at: %1$s</string>
+    <string name="referral_last_check">Last check: %1$s</string>
+    <string name="referral_sent">Referral sent %1$s</string>
+    <string name="settings_mode_family">Mode: Family</string>
+    <string name="settings_mode_asha">Mode: ASHA</string>
+    <string name="settings_switch_asha">Switch to ASHA mode</string>
+    <string name="settings_switch_family">Switch to Family mode</string>
+    <string name="referral_all_sent">All referrals are sent.</string>
+    <string name="just_now">just now</string>
+    <string name="referral_flag_mobility">Standing up from a chair was flagged on the ICOPE Step 1 screen.</string>
+    <string name="referral_flag_cognition">Remembering words or the date was flagged on the screen.</string>
+    <string name="referral_flag_hearing">Hearing speech in noise was flagged on the screen.</string>
+    <string name="referral_flag_vision">Eyesight was flagged on the screen.</string>
+    <string name="referral_flag_mood">Mood was flagged on the screen.</string>
+    <string name="referral_flag_vitality">Appetite or weight was flagged on the screen.</string>
 </resources>

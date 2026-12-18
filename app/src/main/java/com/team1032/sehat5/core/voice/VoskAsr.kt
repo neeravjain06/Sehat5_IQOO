@@ -4,6 +4,7 @@ import android.Manifest
 import android.content.Context
 import android.content.pm.PackageManager
 import android.util.Log
+import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.content.ContextCompat
 import com.team1032.sehat5.TAG
 import com.team1032.sehat5.core.model.Asr
@@ -54,6 +55,8 @@ class VoskAsr(private val context: Context, private val perf: PerfSink? = null) 
 
     override suspend fun listen(grammar: List<String>, timeoutMs: Long): AsrResult {
         val m = model ?: return NOTHING
+        // The bundled model is Hindi only; in English the app is tap-only (decision 12-18).
+        if (AppCompatDelegate.getApplicationLocales().toLanguageTags().startsWith("en")) return NOTHING
         if (ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) return NOTHING
         val t0 = System.currentTimeMillis()
         val rec = Recognizer(m, SAMPLE_RATE, Grammars.json(grammar)).apply { setWords(true) }

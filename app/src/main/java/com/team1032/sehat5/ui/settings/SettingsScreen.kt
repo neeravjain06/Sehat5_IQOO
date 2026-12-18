@@ -23,6 +23,8 @@ import com.team1032.sehat5.ui.theme.LocalSpeaker
 fun SettingsScreen(
     demoOn: Boolean,
     onDemo: (Boolean) -> Unit,
+    asha: Boolean,
+    onMode: (Boolean) -> Unit,
     onBack: () -> Unit,
     onExport: () -> Unit,
     onWithdraw: () -> Unit,
@@ -40,6 +42,8 @@ fun SettingsScreen(
         BigButton(stringResource(R.string.settings_switch_language), {
             AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(if (isEnglish) "hi" else "en"))
         }, outlined = true)
+        Para(stringResource(if (asha) R.string.settings_mode_asha else R.string.settings_mode_family))
+        BigButton(stringResource(if (asha) R.string.settings_switch_family else R.string.settings_switch_asha), { onMode(!asha) }, outlined = true)
         BigButton(stringResource(R.string.settings_export), onExport, outlined = true)
         BigButton(stringResource(R.string.settings_withdraw), { confirm = "withdraw" }, outlined = true)
         BigButton(stringResource(R.string.settings_delete), { confirm = "delete" })

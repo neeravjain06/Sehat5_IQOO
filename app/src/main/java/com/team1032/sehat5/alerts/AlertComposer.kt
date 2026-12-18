@@ -17,7 +17,8 @@ class AlertComposer(private val context: Context) {
     fun compose(personName: String, decision: AlertDecision, asha: Boolean, isDemo: Boolean = false): String {
         val r = context.resources
         val first = personName.trim().substringBefore(' ')
-        val changes = decision.capacities.distinct().map { r.getString(changeRes(it)) }
+        // A referral fires on one WHO flag (PRD §6), so it must not claim "for more than a week".
+        val changes = decision.capacities.distinct().map { r.getString(if (asha) flagRes(it) else changeRes(it)) }
         val lines = buildList {
             if (isDemo) add(r.getString(R.string.alert_demo_label))
             add(r.getString(if (asha) R.string.alert_head_asha else R.string.alert_head_family, first))
@@ -32,6 +33,15 @@ class AlertComposer(private val context: Context) {
         Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text),
         null,
     )
+
+    private fun flagRes(c: Capacity) = when (c) {
+        Capacity.MOBILITY -> R.string.referral_flag_mobility
+        Capacity.COGNITION -> R.string.referral_flag_cognition
+        Capacity.HEARING -> R.string.referral_flag_hearing
+        Capacity.VISION -> R.string.referral_flag_vision
+        Capacity.MOOD -> R.string.referral_flag_mood
+        Capacity.VITALITY -> R.string.referral_flag_vitality
+    }
 
     private fun changeRes(c: Capacity) = when (c) {
         Capacity.MOBILITY -> R.string.alert_change_mobility

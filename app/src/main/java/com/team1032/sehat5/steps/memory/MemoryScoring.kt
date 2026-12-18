@@ -6,14 +6,24 @@ import java.time.ZoneId
 
 /** Pure scoring for the memory step (PRD §5.4). Flag: fewer than 3 words, or any orientation answer wrong. */
 object MemoryScoring {
-    /** Index of the 3 target words in [WORD_KEYS]; the other 6 are same-category distractors. */
-    val TARGETS = setOf(0, 1, 2)
-
-    /** Word keys in grid order before shuffling: flower, door, rice, then leaf, window, lentils, tree, chair, roti. */
+    /** Word keys, matching R.array.memory_words and Grammars.RECALL_WORDS: flower, door, rice, leaf, window, lentils, tree, chair, roti. */
     val WORD_KEYS = listOf("flower", "door", "rice", "leaf", "window", "dal", "tree", "chair", "roti")
 
+    /** Three categories of three: plants, household things, food. */
+    val CATEGORIES = listOf(listOf(0, 3, 6), listOf(1, 4, 7), listOf(2, 5, 8))
+
+    /**
+     * The 3 words to learn this check: one from each category, chosen from [seed]. New words every
+     * check stop people learning the list (Neerav, after phone runs, 12-18); one per category keeps every
+     * check equally hard, so recall stays comparable against the person's baseline.
+     */
+    fun pick(seed: Long): List<Int> {
+        val r = kotlin.random.Random(seed)
+        return CATEGORIES.map { it[r.nextInt(it.size)] }
+    }
+
     /** Correct words recalled. Tapping a distractor never subtracts (we score memory, not caution). */
-    fun recall(picked: Set<Int>): Int = picked.count { it in TARGETS }
+    fun recall(picked: Set<Int>, targets: Collection<Int>): Int = picked.count { it in targets }
 
     fun recallFlag(recalled: Int) = recalled < 3
 

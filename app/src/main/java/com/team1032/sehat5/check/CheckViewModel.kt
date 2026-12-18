@@ -11,6 +11,7 @@ import com.team1032.sehat5.core.data.AppSettings
 import com.team1032.sehat5.core.model.Measurement
 import com.team1032.sehat5.core.model.MeasurementTest
 import com.team1032.sehat5.core.model.Person
+import com.team1032.sehat5.steps.memory.MemorySession
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
@@ -38,6 +39,7 @@ class CheckViewModel(
 
     fun start() = viewModelScope.launch {
         val t = now()
+        MemorySession.newCheck(t)  // 3 new words for this check
         val sid = c.health.startSession(person.id, settings.mode, t, isDemo = person.isDemo)
         c.perf.mark("check:start")  // PerfLogger convention (Neerav, 12-18): starts a fresh perf session
         _run.update { it.copy(phase = RunPhase.RUNNING, startedAt = t, sessionId = sid) }

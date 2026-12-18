@@ -13,8 +13,17 @@ class MemoryScoringTest {
     // Thursday 17 Dec 2026, 23:30 IST
     private val now = ZonedDateTime.of(2026, 12, 17, 23, 30, 0, 0, ist).toInstant().toEpochMilli()
 
-    @Test fun allThreeWordsNoFlag() { assertEquals(3, MemoryScoring.recall(setOf(0, 1, 2))); assertFalse(MemoryScoring.recallFlag(3)) }
-    @Test fun distractorsDontCountOrSubtract() = assertEquals(2, MemoryScoring.recall(setOf(0, 2, 4, 5)))
+    private val t = listOf(0, 1, 2)
+    @Test fun allThreeWordsNoFlag() { assertEquals(3, MemoryScoring.recall(setOf(0, 1, 2), t)); assertFalse(MemoryScoring.recallFlag(3)) }
+    @Test fun distractorsDontCountOrSubtract() = assertEquals(2, MemoryScoring.recall(setOf(0, 2, 4, 5), t))
+
+    @Test fun pickIsOnePerCategory() = repeat(200) { seed ->
+        val p = MemoryScoring.pick(seed.toLong())
+        assertEquals(3, p.size)
+        MemoryScoring.CATEGORIES.forEachIndexed { i, cat -> assertTrue(p[i] in cat) }
+    }
+    @Test fun pickIsStablePerSeed() = assertEquals(MemoryScoring.pick(42), MemoryScoring.pick(42))
+    @Test fun pickVariesAcrossChecks() = assertTrue((0L until 50L).map { MemoryScoring.pick(it) }.toSet().size > 10)
     @Test fun twoWordsFlags() = assertTrue(MemoryScoring.recallFlag(2))
 
     @Test fun orientationAllRight() = assertEquals(3, MemoryScoring.orientation(12, 4, "home", now, zone = ist))

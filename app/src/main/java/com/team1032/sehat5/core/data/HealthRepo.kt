@@ -47,6 +47,7 @@ class HealthRepo(private val db: Sehat5Database) {
     suspend fun baselineResets(personId: Long) = db.checks().resetsFor(personId)
 
     suspend fun logAlert(a: AlertLogEntity) = db.checks().insertAlert(a)
+    suspend fun alerts(personId: Long) = db.checks().alertsFor(personId)
 
     suspend fun deleteDemoData() = db.persons().deleteDemo()
 
