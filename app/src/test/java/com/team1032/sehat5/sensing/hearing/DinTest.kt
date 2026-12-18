@@ -14,34 +14,35 @@ import kotlin.math.sin
 import kotlin.random.Random
 
 class DinTest {
-    @Test fun staircaseStepsAndSrtUsesTriplets5To20() {
+    @Test fun staircaseStepsAndSrtUsesTriplets5On() {
         val s = DinStaircase()
         // Scripted listener: right on even triplets, wrong on odd ones -> oscillates 0, -2, 0, -2...
-        repeat(20) { s.answer(it % 2 == 0) }
+        repeat(Din.TRIPLETS) { s.answer(it % 2 == 0) }
         assertTrue(s.done)
         assertEquals(listOf(0.0, -2.0, 0.0, -2.0), s.snrs.take(4))
-        assertEquals(-1.0, s.srt()!!, 1e-9)  // triplets 5..20: eight 0s, eight -2s
+        assertEquals(-1.0, s.srt()!!, 1e-9)  // triplets 5..10: three 0s, three -2s
     }
 
     @Test fun srtIgnoresTheFirstFourTriplets() {
         val s = DinStaircase()
         repeat(4) { s.answer(true) }   // 0, -2, -4, -6
-        repeat(16) { s.answer(false) } // -8 then climbs: -8, -6, ... capped at +10
+        repeat(Din.TRIPLETS - 4) { s.answer(false) } // -8 then climbs: -8, -6, ...
         val expected = s.snrs.drop(4).average()
         assertEquals(expected, s.srt()!!, 1e-9)
         assertEquals(-8.0, s.snrs[4], 0.0)
     }
 
     @Test fun clampHoldsAtBothEnds() {
-        val good = DinStaircase(); repeat(20) { good.answer(true) }
-        assertEquals(Din.MIN_DB, good.snrs.min(), 0.0)
-        assertEquals(Din.MIN_DB, good.snr, 0.0)
-        val bad = DinStaircase(); repeat(20) { bad.answer(false) }
+        val good = DinStaircase(); repeat(Din.TRIPLETS) { good.answer(true) }
+        assertTrue(good.snrs.all { it >= Din.MIN_DB })
+        assertTrue(good.snr >= Din.MIN_DB)
+        val bad = DinStaircase(); repeat(Din.TRIPLETS) { bad.answer(false) }
+        assertEquals(Din.MAX_DB, bad.snr, 0.0)
         assertEquals(Din.MAX_DB, bad.snrs.max(), 0.0)
     }
 
-    @Test fun noSrtBeforeTwentyAndNoAnswerAfter() {
-        val s = DinStaircase(); repeat(19) { s.answer(true) }
+    @Test fun noSrtBeforeTheLastTripletAndNoAnswerAfter() {
+        val s = DinStaircase(); repeat(Din.TRIPLETS - 1) { s.answer(true) }
         assertNull(s.srt()); assertFalse(s.done)
         s.answer(true)
         assertTrue(runCatching { s.answer(true) }.isFailure)

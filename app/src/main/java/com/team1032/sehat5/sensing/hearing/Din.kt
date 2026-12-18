@@ -9,12 +9,13 @@ import kotlin.random.Random
 
 /** Digits-in-noise maths (PRD §5.3, TECH_STACK §7.2). Pure Kotlin, unit-tested. */
 object Din {
-    const val TRIPLETS = 20
+    /** PRD said 20; cut to 10 after phone testing (20 felt long). Fewer triplets = a noisier SRT. */
+    const val TRIPLETS = 10
     const val STEP_DB = 2.0
     const val START_DB = 0.0
     const val MIN_DB = -20.0
     const val MAX_DB = 10.0
-    /** SRT = mean SNR of triplets 5..20 (1-based). */
+    /** SRT = mean SNR of triplets 5..10 (1-based); the first 4 walk down from the 0 dB start. */
     const val SRT_FROM = 5
 
     /**
@@ -118,6 +119,6 @@ class DinStaircase {
         snr = (snr + if (correct) -Din.STEP_DB else Din.STEP_DB).coerceIn(Din.MIN_DB, Din.MAX_DB)
     }
 
-    /** Mean SNR of triplets 5..20; null until all 20 are done. Lower = better. */
+    /** Mean SNR of triplets SRT_FROM..TRIPLETS; null until all are done. Lower = better. */
     fun srt(): Double? = if (!done) null else snrs.drop(Din.SRT_FROM - 1).average()
 }
