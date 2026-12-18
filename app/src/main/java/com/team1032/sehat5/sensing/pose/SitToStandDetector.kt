@@ -189,12 +189,13 @@ class SitToStandDetector(private val cfg: DetectorConfig = DetectorConfig()) {
         return StsEvent.Calibrated
     }
 
+    /** 0 when MediaPipe found no body (it returns an empty landmark list), so that reads as "not visible". */
     private fun sideVisibility(f: PoseFrame, s: Int) =
-        listOf(HIP, KNEE, ANKLE).minOf { f.landmarks[it + s].visibility }
+        if (f.landmarks.size < 33) 0f else listOf(HIP, KNEE, ANKLE).minOf { f.landmarks[it + s].visibility }
 
     /** Hip, knee, ankle in pixels, or null if any is below the visibility threshold. */
     private fun sidePoints(f: PoseFrame, s: Int): Triple<Pair<Double, Double>, Pair<Double, Double>, Pair<Double, Double>>? {
-        if (f.landmarks.size < 33 || sideVisibility(f, s) < cfg.minVisibility) return null
+        if (sideVisibility(f, s) < cfg.minVisibility) return null
         // Normalised x and y are scaled by different sides of the image: convert to pixels before measuring.
         val px = { i: Int -> f.landmarks[i + s].let { it.x * f.width.toDouble() to it.y * f.height.toDouble() } }
         return Triple(px(HIP), px(KNEE), px(ANKLE))
