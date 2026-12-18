@@ -172,7 +172,9 @@ private fun CameraRun(perf: PerfSink, onTap: () -> Unit, onDone: (StsResult) -> 
             else -> R.string.cr_place
         },
     )
-    LaunchedEffect(status) { if (!started || paused) speaker?.say(status) }
+    // Only "sit in the frame" and "step back" are spoken here: once calibrated, the instruction above owns the
+    // voice, and a second say() would cut it off and fire "start" before the person heard what to do.
+    LaunchedEffect(status) { if (paused || !calibrated) speaker?.say(status) }
     if (started) Text(stringResource(R.string.cr_count, rises), style = MaterialTheme.typography.displayLarge, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
     Para(status)
     if (!started) BigButton(stringResource(R.string.cr_switch_camera), { front = !front }, outlined = true)
