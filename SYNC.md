@@ -7,10 +7,11 @@ Code freeze: **Sat Dec 20, 12:00** (confirm on the portal). Schedule: Day 0 slip
 ## Now
 | Who | Working on | Next | Blocked on |
 |---|---|---|---|
-| Sahil (`feat/app`) | Vision step (6th capacity) + ASHA multi-profile landed | Video script + shot list, README tables, real-phone voice run | A phone for the voice test |
+| Sahil (`feat/app`) | Medicines landed (list, review nudge, spoken reminders, strip expiry check, prescription reader) | Real-phone run on the OnePlus 9 Pro, video script, README tables | |
 | Neerav (`feat/sensing`) | room + chair-rise + hearing running on the OnePlus 7T (2 full checks: 5/5 rises, t_stand5 11.4 s / 10.6 s; DIN fixed and verified); vitality scoring landed | Stopwatch vs fixtures, Hindi DIN re-test, Diagnostics composable | Your Asks above (voice per language, weight + meals capture, memory words) |
 
 ## Asks
+- [ ] 12-18 Sahil → Neerav: **DB is now v2** (medicines + dose log, two nullable person columns). Room migrates 1→2 automatically (`AutoMigration`, schema `2.json` committed); upgrade tested on the emulator and Sahil's phone, no data loss. Nothing for you to change, just don't add a v2 of your own; if you need a table, tell me and we make v3.
 - [ ] 12-18 Sahil → Neerav: **contract (rule 8):** OK to add `VISION_YES = "vision_yes"` to `core/model/Metrics`? It lives in `steps/questions/Vision.kt` until you agree (same as you did with WEIGHT_KG). Why: the deck says **six** ICOPE capacities and the app had five. The vision step (ICOPE eye question, yes = WHO flag) is now step 7 of **8**, before recall. Your engine needed no change: one yes = WATCH + ASHA referral, two yes ≥ 3 days apart = NEEDS ATTENTION (`VisionTest`).
 - [ ] 12-18 Sahil → Neerav: **APK size, please test on your phone:** `./gradlew assembleRelease -Psehat5.shrink=true` (R8 + keep rules in `app/proguard-rules.pro` for MediaPipe, protobuf, Vosk, JNA, SQLCipher) gives **81.7 MB** vs 115.4 MB (dex 25 → 6.7 MB), so ~87 MB with the pose model, under the 120 MB target. Emulator smoke test passed (Vosk, SQLCipher, Room, scoring, demo, room step) but the emulator can't feed camera frames, so **MediaPipe under R8 is untested**. One full check with a real chair rise on the OnePlus decides it; if pose works we ship the shrunk build. Default stays OFF (rule 11) until then.
 - [ ] 12-18 Sahil → Neerav: **release signing:** I made the team release keystore (`sehat5-release.jks` + `keystore.properties`, both git-ignored, on Sahil's Mac). The submitted APK must be built from it, so one person builds the final release. If you need it, I'll send it outside git.
@@ -54,10 +55,12 @@ Code freeze: **Sat Dec 20, 12:00** (confirm on the portal). Schedule: Day 0 slip
 ## Test phones
 | Role | Owner | Model | RAM | Android | PAGE_SIZE |
 |---|---|---|---|---|---|
+| Sahil's | Sahil | OnePlus 9 Pro (LE2121) | 11 GB | 14 | 4096 |
 | Main | Neerav | OnePlus 7T (HD1901, SD855+) | 8 GB | 12 | 4096 |
 | Budget | | | | | |
 
 ## Decisions
+- 12-18 Sahil: **medicines in Round 2** (PRD out-of-scope list updated, COMPLIANCE §2 line added). New `meds/` + `ui/meds/` packages, Sahil's. Names and times only, entered by family/ASHA after a separate DPDP notice; never doses, interactions or "safe for you". Elder only hears the reminder and says हां / taps "ले ली". Strip check reads **only the printed expiry date** (ML Kit bundled model, offline; frames never stored). 5+ medicines → "ask the doctor for a medicine review" (polypharmacy = falls risk, ICOPE follow-up). New permission: RECEIVE_BOOT_COMPLETED (reminders survive a restart); still no INTERNET.
 - 12-18 Sahil: alerts/referrals offer **"SMS to <saved contact>"** (SMS app opens with number + text; works without internet; user still presses send), plus "Other app" (share sheet). The contact we collect is now used for its stated purpose (DPDP).
 - 12-18 Sahil + Neerav: **contract change** (rule 8, own commit): `Metrics.WEIGHT_KG = "weight_kg"`. No `MEALS_PER_DAY` for Round 2 (daily meal taps not built; Sahil's call).
 - 12-18 Sahil: English mode is tap-only for Round 2 (no English Vosk model: +40 MB, PRD scope). `VoskAsr` returns nothing in English.
@@ -77,6 +80,7 @@ Code freeze: **Sat Dec 20, 12:00** (confirm on the portal). Schedule: Day 0 slip
 - 12-17: Plan docs moved into this repo: `CLAUDE.md`, `docs/PRD.md`, `docs/TECH_STACK.md`, `docs/COMPLIANCE.md`, `docs/BUILD_SPLIT.md`.
 
 ## Log
+- 12-18 Sahil: **medicines**: list + count band + review nudge (results card, alert/referral line, referral lists names), spoken reminders (inexact alarm, notification with "ले ली", medicine-time screen speaks and hears हां, snooze 15 min, family sets times with −/+15, reschedule on boot), Home "today's medicines", results "taken this week x of y" (info only), strip expiry check (hold up, spoken; `ExpiryParser` 24 tests on real strip formats, MFG ignored, OCR O/I fixes), prescription reader (tick names, experimental). Demo Amma has 2 supplements. 183 tests, lint 0 errors; Sahil's OnePlus 9 Pro: Android 14, PAGE_SIZE 4096, Vosk loads in ~1.0 s, Hindi TTS present.
 - 12-18 Sahil: **vision** step (ICOPE eye question; check is now 8 steps, PRD §4 updated; results show all 6 capacities; demo seed has vision rows). **ASHA multi-profile** (P1): Home in ASHA mode → "check someone else" → people list (tap to switch) → "add a person" with that elder's own consent (guardian question + notice + ASHA note), no contact step. Emulator: second elder added, switched, full check reached step 8/8 with `vision:start/end` in perf. 146 tests, lint 0 errors.
 - 12-18 Sahil: **signed release APK** (Team 1032 key) installed fresh on the emulator: Hindi, onboarding, encrypted DB, Vosk JNI all fine in release. **Shrink option** measured (115.4 → 81.7 MB) and smoke-tested. New: SMS-to-contact in the send dialog (verified: Messages opens prefilled), **Settings → who gets alerts** (add/change/remove after onboarding), **Settings → reset my usual level** (PRD §6, logged per metric; test: reset stops the demo alert), **no-Hindi-voice warning** before the check with a link to voice settings. Fixed: long buttons were cut to one line at 130% system font (now wrap). Verified on emulator: 130% font, pause/resume mid-check, withdraw + re-consent. 144 tests, lint 0 errors.
 - 12-18 Sahil: weekly **weight step** in vitality, **noisy-room voice penalty**, learn step now really listens (was not wired), compact +/- buttons. Full check on the emulator with all real steps (yours + mine) end to end; exported rows all correct, incl. `weight_kg` 56.5 and profile weight updated. 141 tests, lint 0 errors.
