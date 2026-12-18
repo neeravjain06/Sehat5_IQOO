@@ -22,6 +22,10 @@ object Thresholds {
     /** ICOPE chair-rise cut-off: 5 rises slower than this (or not completed) is a WHO flag. */
     const val STS_WHO_MAX_S = 14.0
 
+    /** ICOPE vitality: losing more than this many kg within the window is a WHO flag ([Vitality.weightLossFlag]). */
+    const val WEIGHT_LOSS_KG = 3.0
+    const val WEIGHT_WINDOW_DAYS = 90.0
+
     /** Decline against own baseline. Sign says which way is worse. */
     val decline: Map<String, Decline> = linkedMapOf(
         Metrics.STS_TIME_S to Decline(limit = +20.0, percent = true),   // slower
@@ -29,6 +33,7 @@ object Thresholds {
         Metrics.DIN_SRT_DB to Decline(limit = +3.0, percent = false),    // dB, above test-retest noise
         Metrics.RECALL_WORDS to Decline(limit = -1.0, percent = false),  // words
         Metrics.GRIP_INDEX to Decline(limit = -20.0, percent = true),
+        Vitality.MEALS_PER_DAY to Decline(limit = -1.0, percent = false), // a whole meal a day fewer than usual
     )
 }
 
