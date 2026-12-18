@@ -1,0 +1,208 @@
+package com.team1032.sehat5.sensing.pose
+
+import kotlin.math.acos
+import kotlin.math.hypot
+import kotlin.math.max
+import kotlin.math.min
+
+/** One MediaPipe landmark, normalised to the (already rotated) image like MediaPipe gives it. */
+data class Landmark(val x: Float, val y: Float, val visibility: Float)
+
+/** 33 pose landmarks for one frame. [width]/[height] are the upright image size in pixels. */
+class PoseFrame(val tMs: Long, val landmarks: List<Landmark>, val width: Int, val height: Int)
+
+/** Tuning knobs (TECH_STACK §7.1). Real elders and real cameras will need these adjusted on the phone. */
+data class DetectorConfig(
+    val emaAlpha: Double = 0.3,
+    val standRise: Double = 0.65,        // hip risen this many thigh lengths...
+    val standKneeDeg: Double = 145.0,    // ...and knee at least this straight (relaxed for elders)
+    val sitRise: Double = 0.25,
+    val calibMs: Long = 2_000,
+    val calibStillFrac: Double = 0.10,   // hip may move at most this fraction of the thigh while calibrating
+    val minVisibility: Float = 0.5f,
+    val pauseAfterMs: Long = 2_000,      // low visibility this long -> ask to step back into view
+    val trackingLostMs: Long = 10_000,   // ...this long -> NOT_DONE (tracking)
+    val stallMs: Long = 10_000,          // no stand/sit change this long -> stop
+    val targetRises: Int = 5,
+)
+
+sealed interface StsEvent {
+    data object Calibrated : StsEvent
+    data class Rise(val count: Int) : StsEvent
+    data object TrackingPaused : StsEvent
+    data object TrackingResumed : StsEvent
+    data class Finished(val result: StsResult) : StsEvent
+}
+
+/**
+ * [tStand5S]: time from start to the 5th full stand (WHO flag). [tFull5S]: to the sit after it (leg power).
+ * [completed] = 5 stands seen. [trackingLost] = NOT_DONE (tracking); otherwise not completed is an ICOPE flag.
+ */
+data class StsResult(
+    val rises: Int,
+    val tStand5S: Double?,
+    val tFull5S: Double?,
+    val completed: Boolean,
+    val trackingLost: Boolean = false,
+)
+
+/**
+ * Five-times sit-to-stand from side-on pose landmarks. Feed every frame to [onFrame]; it calibrates while
+ * the person sits still, then counts once [start] is called (when the spoken "start" cue ends).
+ * Pure Kotlin: no Android, no MediaPipe types, so it is unit-tested on synthetic and recorded landmarks.
+ */
+class SitToStandDetector(private val cfg: DetectorConfig = DetectorConfig()) {
+    private class Sample(val t: Long, val hipY: Double, val thigh: Double)
+
+    private var side = 0 // 0 = left (23, 25, 27), 1 = right (24, 26, 28)
+    private val calib = ArrayDeque<Sample>()
+    private var hipYSeat = 0.0
+    private var thigh = 0.0
+    var calibrated = false
+        private set
+
+    private var startMs = -1L
+    private var prevT = -1L
+    private var rise: Double? = null
+    private var knee: Double? = null
+    private var standing = false
+    var rises = 0
+        private set
+    private var tStand5: Long? = null
+    private var stallMs = 0L
+    private var lowMs = 0L
+    private var paused = false
+    var result: StsResult? = null
+        private set
+
+    /** Begin timing. Only valid once [calibrated]. */
+    fun start(tMs: Long) {
+        check(calibrated) { "start() before calibration" }
+        startMs = tMs
+        prevT = tMs
+    }
+
+    fun onFrame(f: PoseFrame): StsEvent? {
+        if (result != null) return null
+        if (!calibrated) return calibrate(f)
+        if (startMs < 0) return null // calibrated, waiting for the start cue
+        val dt = (f.tMs - prevT).coerceAtLeast(0)
+        prevT = f.tMs
+
+        val pts = sidePoints(f, side)
+        if (pts == null) {
+            lowMs += dt
+            if (lowMs > cfg.trackingLostMs) return finish(trackingLost = true)
+            if (lowMs > cfg.pauseAfterMs && !paused) { paused = true; return StsEvent.TrackingPaused }
+            return null
+        }
+        lowMs = 0
+        val resumed = paused.also { paused = false }
+
+        val (hip, kn, ank) = pts
+        val rawRise = (hipYSeat - hip.second) / thigh
+        val rawKnee = angleDeg(hip, kn, ank)
+        // Already up when the cue ends (jumped the gun): that stand doesn't count; they must sit first.
+        if (rise == null) standing = rawRise > cfg.standRise && rawKnee > cfg.standKneeDeg
+        rise = ema(rise, rawRise)
+        knee = ema(knee, rawKnee)
+
+        var event: StsEvent? = if (resumed) StsEvent.TrackingResumed else null
+        val nowStanding = when {
+            !standing && rise!! > cfg.standRise && knee!! > cfg.standKneeDeg -> true
+            standing && rise!! < cfg.sitRise -> false
+            else -> standing
+        }
+        if (nowStanding != standing) {
+            standing = nowStanding
+            stallMs = 0
+            if (standing) {
+                rises++
+                if (rises == cfg.targetRises) tStand5 = f.tMs
+                event = StsEvent.Rise(rises)
+            } else if (rises >= cfg.targetRises) {
+                return finish(fullMs = f.tMs)
+            }
+        } else {
+            stallMs += dt
+            if (stallMs > cfg.stallMs) return finish()
+        }
+        return event
+    }
+
+    /** STOP pressed: the caller records NOT_DONE (stop); nothing here is a result. */
+    fun cancel() { result = StsResult(rises, null, null, completed = false) }
+
+    private fun finish(fullMs: Long? = null, trackingLost: Boolean = false): StsEvent {
+        val sec = { t: Long? -> t?.let { (it - startMs) / 1000.0 } }
+        val r = StsResult(
+            rises = rises,
+            tStand5S = sec(tStand5),
+            tFull5S = sec(fullMs),
+            completed = tStand5 != null && !trackingLost,
+            trackingLost = trackingLost,
+        )
+        result = r
+        return StsEvent.Finished(r)
+    }
+
+    private fun calibrate(f: PoseFrame): StsEvent? {
+        // Pick the side facing the camera; stay on it for the whole test so the thigh length stays valid.
+        val s = (0..1).maxBy { sideVisibility(f, it) }
+        val pts = sidePoints(f, s)
+        if (pts == null) { calib.clear(); return null }
+        if (calib.isNotEmpty() && s != side) calib.clear()
+        side = s
+        val (hip, kn, _) = pts
+        calib.addLast(Sample(f.tMs, hip.second, dist(hip, kn)))
+        // Keep the shortest tail that still spans calibMs.
+        while (calib.size > 1 && f.tMs - calib[1].t >= cfg.calibMs) calib.removeFirst()
+
+        val ys = calib.map { it.hipY }
+        val th = median(calib.map { it.thigh })
+        if (th <= 0 || ys.max() - ys.min() > cfg.calibStillFrac * th) {
+            // Moving: restart the still window from this frame.
+            calib.clear(); calib.addLast(Sample(f.tMs, hip.second, dist(hip, kn)))
+            return null
+        }
+        if (f.tMs - calib.first().t < cfg.calibMs) return null
+        hipYSeat = median(ys)
+        thigh = th
+        calibrated = true
+        return StsEvent.Calibrated
+    }
+
+    private fun sideVisibility(f: PoseFrame, s: Int) =
+        listOf(HIP, KNEE, ANKLE).minOf { f.landmarks[it + s].visibility }
+
+    /** Hip, knee, ankle in pixels, or null if any is below the visibility threshold. */
+    private fun sidePoints(f: PoseFrame, s: Int): Triple<Pair<Double, Double>, Pair<Double, Double>, Pair<Double, Double>>? {
+        if (f.landmarks.size < 33 || sideVisibility(f, s) < cfg.minVisibility) return null
+        // Normalised x and y are scaled by different sides of the image: convert to pixels before measuring.
+        val px = { i: Int -> f.landmarks[i + s].let { it.x * f.width.toDouble() to it.y * f.height.toDouble() } }
+        return Triple(px(HIP), px(KNEE), px(ANKLE))
+    }
+
+    private fun ema(prev: Double?, x: Double) = prev?.let { it + cfg.emaAlpha * (x - it) } ?: x
+
+    private companion object {
+        const val HIP = 23
+        const val KNEE = 25
+        const val ANKLE = 27
+    }
+}
+
+private fun dist(a: Pair<Double, Double>, b: Pair<Double, Double>) = hypot(a.first - b.first, a.second - b.second)
+
+/** Angle at [b] between b->a and b->c, in degrees. */
+internal fun angleDeg(a: Pair<Double, Double>, b: Pair<Double, Double>, c: Pair<Double, Double>): Double {
+    val (ux, uy) = a.first - b.first to a.second - b.second
+    val (vx, vy) = c.first - b.first to c.second - b.second
+    val den = hypot(ux, uy) * hypot(vx, vy)
+    if (den == 0.0) return 0.0
+    return Math.toDegrees(acos(max(-1.0, min(1.0, (ux * vx + uy * vy) / den))))
+}
+
+private fun median(xs: List<Double>): Double = xs.sorted().let { s ->
+    if (s.size % 2 == 1) s[s.size / 2] else (s[s.size / 2 - 1] + s[s.size / 2]) / 2.0
+}
