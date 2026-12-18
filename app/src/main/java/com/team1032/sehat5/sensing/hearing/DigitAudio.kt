@@ -43,7 +43,8 @@ private suspend fun synthesize(ctx: Context, locale: Locale, words: List<String>
     val ready = CompletableDeferred<Boolean>()
     val tts = TextToSpeech(ctx.applicationContext) { ready.complete(it == TextToSpeech.SUCCESS) }
     try {
-        if (withTimeoutOrNull(10_000) { ready.await() } != true) return false
+        // Long timeouts: the TTS engine is shared, so our digits queue behind the step's spoken intro (~12 s).
+        if (withTimeoutOrNull(30_000) { ready.await() } != true) { Log.w(TAG, "hearing: TTS init failed"); return false }
         val lang = tts.setLanguage(locale)
         if (lang == TextToSpeech.LANG_MISSING_DATA || lang == TextToSpeech.LANG_NOT_SUPPORTED) {
             Log.w(TAG, "hearing: no TTS voice for $locale"); return false
@@ -56,10 +57,12 @@ private suspend fun synthesize(ctx: Context, locale: Locale, words: List<String>
                 override fun onDone(id: String?) { done.complete(true) }
                 @Deprecated("Deprecated in Java")
                 override fun onError(id: String?) { done.complete(false) }
+                override fun onError(id: String?, code: Int) { Log.w(TAG, "hearing: TTS error $code on $id"); done.complete(false) }
             })
-            if (tts.synthesizeToFile(words[d - 1], null, f, "d$d") != TextToSpeech.SUCCESS) return false
-            if (withTimeoutOrNull(10_000) { done.await() } != true) return false
+            if (tts.synthesizeToFile(words[d - 1], null, f, "d$d") != TextToSpeech.SUCCESS) { Log.w(TAG, "hearing: synth $d refused"); return false }
+            if (withTimeoutOrNull(30_000) { done.await() } != true) { Log.w(TAG, "hearing: synth $d timed out / failed"); return false }
         }
+        Log.i(TAG, "hearing: digits rendered by TTS (${tts.voice?.name})")
         return true
     } finally {
         tts.shutdown()

@@ -44,7 +44,9 @@ import java.util.concurrent.Executors
 import kotlin.math.min
 
 private const val MODEL = "models/pose_landmarker_lite.task"
-private const val MIN_FRAME_MS = 1000L / 15  // cap at 15 FPS (TECH_STACK §2)
+// Cap at ~15 FPS (TECH_STACK §2). Not 66 ms: camera frames arrive every ~33 ms with jitter, and a 65 ms frame
+// rejected by a 66 ms gate waits for the next one at ~99 ms, which measured 11.9 FPS on the OnePlus 7T.
+private const val MIN_FRAME_MS = 50L
 private val SIDES = listOf(intArrayOf(23, 25, 27), intArrayOf(24, 26, 28))  // hip, knee, ankle: left, right
 
 /** True when hip, knee and ankle on either side are visible enough to measure (the green frame). */
