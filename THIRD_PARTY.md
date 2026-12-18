@@ -5,7 +5,7 @@ All app code is written by Team 1032 during the iQOO Builders Cup. The libraries
 ## Libraries
 | Library | Use | Licence |
 |---|---|---|
-| AndroidX (Core, AppCompat, Activity, Lifecycle, Navigation, Room, DataStore, WorkManager, SQLite) | App framework, storage, background work | Apache 2.0 |
+| AndroidX (Core, AppCompat, Activity, Lifecycle, Navigation, Room, DataStore, SQLite) | App framework, storage, background work | Apache 2.0 |
 | Jetpack Compose + Material 3 | UI | Apache 2.0 |
 | CameraX | Camera frames for the chair-rise test (frames are never stored) | Apache 2.0 |
 | MediaPipe Tasks Vision (`PoseLandmarker`) | On-device pose landmarks | Apache 2.0 |

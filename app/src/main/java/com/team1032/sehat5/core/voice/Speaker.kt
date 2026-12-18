@@ -1,0 +1,85 @@
+package com.team1032.sehat5.core.voice
+
+import android.content.Context
+import android.speech.tts.TextToSpeech
+import android.util.Log
+import com.team1032.sehat5.TAG
+import android.speech.tts.UtteranceProgressListener
+import kotlinx.coroutines.suspendCancellableCoroutine
+import java.util.Locale
+import java.util.concurrent.ConcurrentHashMap
+import kotlin.coroutines.Continuation
+import kotlin.coroutines.resume
+
+/**
+ * Speaks a line aloud. Recorded Hindi prompts (res/raw) are the main path once recorded
+ * (TECH_STACK §2); until then, and for any line without a recording, the phone's offline TTS
+ * speaks it. Captions are always shown on screen too, so a missing voice never blocks a step.
+ */
+class Speaker(context: Context) {
+    private var ready = false
+    private var pending: Pair<String, Locale>? = null
+    private var tts: TextToSpeech? = null
+
+    private val waiting = ConcurrentHashMap<String, Continuation<Unit>>()
+    private var seq = 0
+
+    init {
+        tts = TextToSpeech(context.applicationContext) { status ->
+            ready = status == TextToSpeech.SUCCESS
+            tts?.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
+                override fun onStart(id: String?) = Unit
+                override fun onDone(id: String?) { id?.let { waiting.remove(it)?.resume(Unit) } }
+                @Deprecated("Deprecated in Java")
+                override fun onError(id: String?) { id?.let { waiting.remove(it)?.resume(Unit) } }
+                override fun onStop(id: String?, interrupted: Boolean) { id?.let { waiting.remove(it)?.resume(Unit) } }
+            })
+            if (!ready) Log.w(TAG, "voice: TTS unavailable ($status), captions only")
+            pending?.let { (t, l) -> say(t, l) }
+            pending = null
+        }
+    }
+
+    /** Speaks [text], interrupting anything already playing. */
+    fun say(text: String, locale: Locale = currentLocale()) {
+        val engine = tts ?: return
+        if (!ready) { pending = text to locale; return }
+        val res = engine.setLanguage(locale)
+        if (res == TextToSpeech.LANG_MISSING_DATA || res == TextToSpeech.LANG_NOT_SUPPORTED) {
+            Log.w(TAG, "voice: no TTS voice for $locale, captions only")
+            return
+        }
+        engine.setSpeechRate(0.85f)  // a little slower for older listeners
+        engine.speak(text, TextToSpeech.QUEUE_FLUSH, null, text.hashCode().toString())
+    }
+
+    /**
+     * Speaks [text] and returns when it has finished, so the mic opens only after the prompt
+     * (otherwise Vosk would hear the app's own voice). Returns at once if there is no voice.
+     */
+    suspend fun sayAndWait(text: String, locale: Locale = currentLocale()) {
+        val engine = tts
+        if (engine == null || !ready || !voiceFor(engine, locale)) return
+        val id = "w${seq++}"
+        suspendCancellableCoroutine { cont ->
+            waiting[id] = cont
+            cont.invokeOnCancellation { waiting.remove(id); engine.stop() }
+            engine.setSpeechRate(0.85f)
+            if (engine.speak(text, TextToSpeech.QUEUE_FLUSH, null, id) != TextToSpeech.SUCCESS) waiting.remove(id)?.resume(Unit)
+        }
+    }
+
+    private fun voiceFor(engine: TextToSpeech, locale: Locale): Boolean {
+        val res = engine.setLanguage(locale)
+        return res != TextToSpeech.LANG_MISSING_DATA && res != TextToSpeech.LANG_NOT_SUPPORTED
+    }
+
+    fun stop() { tts?.stop() }
+
+    fun shutdown() { tts?.shutdown(); tts = null }
+
+    private fun currentLocale(): Locale {
+        val tag = androidx.appcompat.app.AppCompatDelegate.getApplicationLocales().toLanguageTags()
+        return if (tag.startsWith("en")) Locale("en", "IN") else Locale("hi", "IN")
+    }
+}

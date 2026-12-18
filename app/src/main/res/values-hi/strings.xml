@@ -1,8 +1,204 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Hindi. The app opens in Hindi by default (per-app locale set on first launch, see App.kt). -->
+<!-- Hindi. The app opens in Hindi by default (per-app locale set on first launch, see MainActivity).
+     Needs a native read before the video (open item). -->
 <resources>
     <string name="app_name">सेहत5</string>
-    <string name="home_title">सेहत5</string>
     <string name="home_tagline">गिरने से पहले, कमज़ोरी पकड़ें।</string>
     <string name="screening_disclaimer">यह जाँच में मदद है, निदान नहीं।</string>
+    <string name="demo_banner">डेमो डेटा, असली व्यक्ति नहीं</string>
+
+    <string name="back">‹ पीछे</string>
+    <string name="hear_again">🔊 फिर से सुनें</string>
+    <string name="next">आगे</string>
+    <string name="skip">छोड़ें</string>
+    <string name="yes">हाँ</string>
+    <string name="no">नहीं</string>
+    <string name="dont_know">पता नहीं</string>
+    <string name="cancel">रद्द करें</string>
+
+    <string name="ob_language_title">भाषा चुनें</string>
+    <string name="ob_language_hi">हिंदी</string>
+    <string name="ob_language_en">English</string>
+    <string name="ob_language_en_note">अंग्रेज़ी में जवाब सिर्फ़ टैप से</string>
+    <string name="ob_mode_title">सेहत5 कौन इस्तेमाल कर रहा है?</string>
+    <string name="ob_mode_family">परिवार</string>
+    <string name="ob_mode_family_sub">घर पर एक बुज़ुर्ग की जाँच</string>
+    <string name="ob_mode_asha">आशा या स्वास्थ्य कार्यकर्ता</string>
+    <string name="ob_mode_asha_sub">अपने इलाके के बुज़ुर्गों की जाँच</string>
+
+    <string name="ob_guardian_title">सहमति कौन दे रहा है?</string>
+    <string name="ob_guardian_body">आम तौर पर बुज़ुर्ग खुद सहमति देते हैं, और कोई साथी यह पढ़कर सुना सकता है। उनकी जगह सिर्फ़ क़ानूनी रूप से नियुक्त अभिभावक सहमति दे सकते हैं।</string>
+    <string name="ob_guardian_self">बुज़ुर्ग खुद सहमति दे रहे हैं</string>
+    <string name="ob_guardian_legal">क़ानूनी अभिभावक सहमति दे रहे हैं</string>
+    <string name="ob_guardian_name">अभिभावक का पूरा नाम</string>
+
+    <string name="consent_title">शुरू करने से पहले</string>
+    <string name="consent_intro">सेहत5 कुछ जानकारी सिर्फ़ इसी फ़ोन पर, ताले (एन्क्रिप्शन) में रखता है। कुछ भी इंटरनेट पर नहीं जाता।</string>
+    <string name="consent_what_title">हम क्या रखते हैं, और क्यों</string>
+    <string name="consent_item_profile">नाम, उम्र, और अगर आप बताएँ तो लंबाई और वज़न: ताकि नतीजे आपके हिसाब से पढ़े जाएँ।</string>
+    <string name="consent_item_results">जाँच के नतीजे, सिर्फ़ अंकों में: ताकि समय के साथ बदलाव दिखे।</string>
+    <string name="consent_item_contacts">ज़्यादा से ज़्यादा 2 फ़ोन नंबर: सिर्फ़ वे अलर्ट भेजने के लिए जो आप पहले देखकर मंज़ूर करें।</string>
+    <string name="consent_never_title">हम कभी नहीं रखते</string>
+    <string name="consent_never">कैमरे का वीडियो, आवाज़ की रिकॉर्डिंग, आपकी जगह (लोकेशन) या आपकी फ़ोन-बुक।</string>
+    <string name="consent_rights_title">आपकी मर्ज़ी, कभी भी</string>
+    <string name="consent_rights">सेटिंग्स में आप रोक सकते हैं, सब कुछ मिटा सकते हैं, या अपने डेटा की कॉपी ले सकते हैं। सवाल हों तो: %1$s</string>
+    <string name="consent_share_toggle">परिवार या आशा को अलर्ट भेजने की भी अनुमति दें (हर अलर्ट आप मंज़ूर करेंगे)</string>
+    <string name="consent_asha_note">आशा जी: कृपया यह बुज़ुर्ग को पढ़कर सुनाएँ और उनका अपना जवाब दर्ज करें।</string>
+    <string name="consent_agree">मैं सहमत हूँ</string>
+    <string name="consent_not_now">अभी नहीं</string>
+    <string name="consent_declined">कोई बात नहीं। कुछ भी सेव नहीं हुआ। आप कभी भी फिर से शुरू कर सकते हैं।</string>
+
+    <string name="ob_profile_title">बुज़ुर्ग के बारे में</string>
+    <string name="ob_name">नाम</string>
+    <string name="ob_age">उम्र</string>
+    <string name="ob_sex">लिंग</string>
+    <string name="ob_sex_f">महिला</string>
+    <string name="ob_sex_m">पुरुष</string>
+    <string name="ob_sex_o">अन्य</string>
+    <string name="ob_body_title">लंबाई और वज़न</string>
+    <string name="ob_body_body">ज़रूरी नहीं। इससे पैरों की ताक़त निकालने में मदद मिलती है। न पता हो तो छोड़ दें।</string>
+    <string name="ob_height">लंबाई (सेमी)</string>
+    <string name="ob_weight">वज़न (किलो)</string>
+    <string name="ob_chair_title">कुर्सी की ऊँचाई</string>
+    <string name="ob_chair_body">बिना हत्थे वाली आम कुर्सी लगभग 45 सेमी की होती है। बहुत अलग हो तभी बदलें।</string>
+    <string name="ob_chair_value">%1$d सेमी</string>
+    <string name="ob_contact_title">अलर्ट किसे जाए?</string>
+    <string name="ob_contact_body_family">परिवार के किसी सदस्य का फ़ोन नंबर। हर अलर्ट भेजने से पहले आप उसे देखेंगे।</string>
+    <string name="ob_contact_body_asha">आशा या स्वास्थ्य केंद्र का नंबर। हर रेफ़रल भेजने से पहले आप उसे देखेंगे।</string>
+    <string name="ob_contact_name">उनका नाम</string>
+    <string name="ob_contact_phone">फ़ोन नंबर</string>
+    <string name="ob_done_title">सब तैयार है</string>
+    <string name="ob_done_body">जाँच में लगभग 5 मिनट लगते हैं। बिना हत्थे की कुर्सी और ईयरफ़ोन पास रखें।</string>
+
+    <string name="home_hello">नमस्ते, %1$s</string>
+    <string name="home_start">जाँच शुरू करें</string>
+    <string name="home_results">नतीजे देखें</string>
+    <string name="home_settings">सेटिंग्स</string>
+    <string name="home_last_never">अभी कोई जाँच नहीं हुई। पहली 3 जाँचों से आपका सामान्य स्तर तय होगा।</string>
+    <string name="home_last">पिछली जाँच: %1$s</string>
+
+    <string name="settings_title">सेटिंग्स</string>
+    <string name="settings_language">भाषा: हिंदी</string>
+    <string name="settings_switch_language">Switch to English</string>
+    <string name="settings_export">अपने डेटा की कॉपी लें</string>
+    <string name="settings_withdraw">मेरा डेटा इस्तेमाल करना बंद करें</string>
+    <string name="settings_withdraw_body">सेहत5 कुछ भी नया इकट्ठा करना बंद कर देगा। आप अभी सब कुछ मिटा भी सकते हैं।</string>
+    <string name="settings_withdraw_confirm">बंद करें</string>
+    <string name="settings_delete">मेरा सारा डेटा मिटाएँ</string>
+    <string name="settings_delete_body">इससे इस फ़ोन से हर नतीजा, प्रोफ़ाइल और नंबर हट जाएगा। यह वापस नहीं होगा।</string>
+    <string name="settings_delete_confirm">सब कुछ मिटाएँ</string>
+    <string name="settings_demo_on">डेमो मोड चालू करें</string>
+    <string name="settings_demo_off">डेमो मोड बंद करें (डेमो डेटा हट जाएगा)</string>
+    <string name="settings_about">ऐप के बारे में</string>
+    <string name="about_body">सेहत5, WHO ICOPE चरण 1 की जाँच पर आधारित है (बदलावों के साथ)। यह जाँच में मदद है, निदान नहीं: कुछ भी चिह्नित हो तो डॉक्टर या अपनी आशा से मिलें। सब कुछ इसी फ़ोन पर रहता है। निजता संपर्क: %1$s। टीम 1032, iQOO Builders Cup 2026।</string>
+    <string name="withdrawn_title">डेटा का इस्तेमाल बंद है</string>
+    <string name="withdrawn_body">अब कुछ नया इकट्ठा नहीं होगा। सेहत5 फिर से इस्तेमाल करने के लिए नीचे दोबारा सहमति दें।</string>
+    <string name="withdrawn_agree_again">पढ़ें और दोबारा सहमति दें</string>
+
+
+    <string name="step_room">शांत कमरा</string>
+    <string name="step_memory_learn">तीन शब्द</string>
+    <string name="step_chair_rise">उठना-बैठना</string>
+    <string name="step_hearing">सुनना</string>
+    <string name="step_mood">मन</string>
+    <string name="step_vitality">भूख और वज़न</string>
+    <string name="step_memory_recall">याद करना</string>
+    <string name="step_progress">चरण %1$d / %2$d</string>
+    <string name="stop">रोकें</string>
+    <string name="stopped_title">रोक दिया</string>
+    <string name="stopped_body">कोई बात नहीं। यह चरण “नहीं हुआ” के रूप में सेव है, और यह कभी आपके ख़िलाफ़ नहीं गिना जाता।</string>
+    <string name="stopped_continue">अगले चरण पर जाएँ</string>
+    <string name="stopped_end">जाँच ख़त्म करें</string>
+    <string name="paused_title">रुका हुआ</string>
+    <string name="paused_body">ऐप बंद होने से जाँच रुक गई। यह चरण फिर से शुरू होगा।</string>
+    <string name="paused_resume">जारी रखें</string>
+    <string name="precheck_title">तैयार हैं?</string>
+    <string name="precheck_body">जाँच में लगभग 5 मिनट लगते हैं। बिना हत्थे की कुर्सी और ईयरफ़ोन पास रखें। आप कभी भी “रोकें” दबा सकते हैं।</string>
+    <string name="precheck_low_battery">बैटरी 15% से कम है। पहले फ़ोन चार्ज कर लें, नहीं तो जाँच बीच में रुक सकती है।</string>
+    <string name="precheck_start">शुरू करें</string>
+    <string name="step_pending">यह चरण अभी बन रहा है।</string>
+    <string name="saving">सेव हो रहा है…</string>
+    <string name="check_saved_title">जाँच सेव हो गई</string>
+    <string name="check_saved_body">धन्यवाद। अब नतीजे।</string>
+    <string name="done">हो गया</string>
+
+    <string name="q_mood_down">पिछले दो हफ़्तों में, क्या आप अक्सर उदास, दुखी या निराश महसूस करते रहे?</string>
+    <string name="q_mood_interest">पिछले दो हफ़्तों में, क्या काम करने में आपका मन कम लगा या ख़ुशी कम मिली?</string>
+    <string name="q_mood_support">बताने के लिए धन्यवाद। किसी भरोसेमंद व्यक्ति या डॉक्टर से बात करने से मदद मिल सकती है। टेली-मानस मुफ़्त है, दिन-रात कभी भी: 14416 पर कॉल करें।</string>
+    <string name="q_vitality_weight">पिछले तीन महीनों में, क्या बिना कोशिश के आपका वज़न 3 किलो से ज़्यादा घटा है?</string>
+    <string name="q_vitality_appetite">क्या आपकी भूख कम हो गई है?</string>
+
+    <string-array name="memory_words">
+        <item>फूल</item><item>दरवाज़ा</item><item>चावल</item>
+        <item>पत्ता</item><item>खिड़की</item><item>दाल</item><item>पेड़</item><item>कुर्सी</item><item>रोटी</item>
+    </string-array>
+    <string name="mem_learn_prompt">ये तीन शब्द याद रखिए। आख़िर में मैं पूछूँगी: %1$s, %2$s, %3$s। अब इन्हें मुझे दोहराकर सुनाइए।</string>
+    <string name="mem_learn_done">मैंने दोहरा दिए</string>
+    <string name="mem_recall_prompt">पहले मैंने आपको तीन शब्द बताए थे। वे कौन से थे? उन्हें छुएँ।</string>
+    <string name="mem_recall_done">बस, इतने ही याद हैं</string>
+    <string name="mem_month_prompt">अभी कौन सा महीना चल रहा है?</string>
+    <string name="mem_weekday_prompt">आज हफ़्ते का कौन सा दिन है?</string>
+    <string name="mem_place_prompt">आप अभी कहाँ हैं?</string>
+    <string-array name="months">
+        <item>जनवरी</item><item>फ़रवरी</item><item>मार्च</item><item>अप्रैल</item><item>मई</item><item>जून</item>
+        <item>जुलाई</item><item>अगस्त</item><item>सितंबर</item><item>अक्टूबर</item><item>नवंबर</item><item>दिसंबर</item>
+    </string-array>
+    <string-array name="weekdays">
+        <item>सोमवार</item><item>मंगलवार</item><item>बुधवार</item><item>गुरुवार</item><item>शुक्रवार</item><item>शनिवार</item><item>रविवार</item>
+    </string-array>
+    <string-array name="places">
+        <item>घर पर</item><item>अस्पताल या क्लिनिक में</item><item>बाज़ार में</item><item>मंदिर या पूजा की जगह पर</item><item>किसी रिश्तेदार के घर</item>
+    </string-array>
+
+    <string name="results_title">नतीजे</string>
+    <string name="results_none">अभी कोई जाँच नहीं हुई। होम स्क्रीन से जाँच शुरू करें।</string>
+    <string name="results_not_scored">आपके जवाब सेव हो गए हैं। अभी इतना नापा नहीं गया कि आपके सामान्य से तुलना हो सके।</string>
+    <string name="results_ok">सब कुछ आपके सामान्य जैसा है।</string>
+    <string name="results_watch">इस बार कुछ थोड़ा अलग था। एक दिन से कुछ तय नहीं होता: कुछ दिन बाद फिर से जाँच करें।</string>
+    <string name="results_alert">एक हफ़्ते से ज़्यादा से कुछ आपके सामान्य से कम है। परिवार को बताना और डॉक्टर को दिखाना अच्छा रहेगा।</string>
+    <string name="results_refer">इस जाँच में कुछ ऐसा मिला जिसे ध्यान से देखना चाहिए। इन्हें अपनी रेफ़रल सूची में जोड़ें।</string>
+    <string name="results_share_family">परिवार को बताएँ</string>
+    <string name="results_share_asha">रेफ़रल भेजें</string>
+    <string name="results_preview_title">भेजने से पहले देख लें</string>
+    <string name="results_send">भेजें</string>
+    <string name="cap_mobility">उठना-बैठना</string>
+    <string name="cap_cognition">याददाश्त</string>
+    <string name="cap_hearing">सुनना</string>
+    <string name="cap_vision">नज़र</string>
+    <string name="cap_mood">मन</string>
+    <string name="cap_vitality">भूख और ताक़त</string>
+    <string name="status_ok">ठीक</string>
+    <string name="status_watch">नज़र रखें</string>
+    <string name="status_attention">ध्यान दें</string>
+    <string name="status_not_done">नहीं हुआ</string>
+    <string name="status_none">अभी नतीजा नहीं</string>
+    <string name="status_ok_line">आपके सामान्य जैसा।</string>
+    <string name="status_watch_line">इस बार थोड़ा अलग। कुछ दिन बाद फिर जाँच करें।</string>
+    <string name="status_attention_line">एक हफ़्ते से ज़्यादा से आपके सामान्य से कम। कृपया डॉक्टर को दिखाएँ या अपनी आशा से बात करें।</string>
+    <string name="status_not_done_line">इस बार नापा नहीं गया। यह कभी आपके ख़िलाफ़ नहीं गिना जाता।</string>
+    <string name="status_none_line">इस हिस्से का अभी कोई नतीजा नहीं है।</string>
+
+    <string name="alert_head_family">%1$s के बारे में सेहत5 की जानकारी:</string>
+    <string name="alert_head_asha">%1$s के लिए सेहत5 रेफ़रल:</string>
+    <string name="alert_change_mobility">एक हफ़्ते से ज़्यादा से कुर्सी से उठने में सामान्य से ज़्यादा समय लग रहा है।</string>
+    <string name="alert_change_cognition">शब्द याद रखना सामान्य से मुश्किल रहा है।</string>
+    <string name="alert_change_hearing">शोर में बात सुनना सामान्य से मुश्किल रहा है।</string>
+    <string name="alert_change_vision">नज़र की जाँच की ज़रूरत हो सकती है।</string>
+    <string name="alert_change_mood">मन उदास रहा है।</string>
+    <string name="alert_change_vitality">भूख, वज़न या पकड़ की ताक़त कम हुई है।</string>
+    <string name="alert_next_family">कृपया %1$s की डॉक्टर से जाँच करवाएँ, या स्थानीय आशा से बात करें।</string>
+    <string name="alert_next_asha">कृपया %1$s को अगली विज़िट में पूरी जाँच के लिए जोड़ें।</string>
+    <string name="alert_footer">सेहत5 जाँच में मदद है, निदान नहीं।</string>
+
+    <string name="voice_retry_yes_no">कृपया हां या नहीं बोलें, या बटन दबाएँ।</string>
+    <string name="precheck_mic">आप बोलकर जवाब दे सकते हैं। सेहत5 माइक की अनुमति माँगेगा; कुछ भी रिकॉर्ड या सेव नहीं होता।</string>
+
+    <string name="reason_ok">आपके सामान्य जैसा।</string>
+    <string name="reason_watch_change">इस बार आपके सामान्य से थोड़ा कम। एक दिन से कुछ तय नहीं होता: कुछ दिन बाद फिर जाँच करें।</string>
+    <string name="reason_watch_who">इस बार सामान्य दायरे से बाहर। कुछ दिन बाद फिर जाँच करें।</string>
+    <string name="reason_sustained_change">एक हफ़्ते से ज़्यादा से आपके सामान्य से कम। कृपया डॉक्टर को दिखाएँ या अपनी आशा से बात करें।</string>
+    <string name="reason_sustained_who">दो जाँचों में सामान्य दायरे से बाहर। कृपया डॉक्टर को दिखाएँ या अपनी आशा से बात करें।</string>
+    <string name="reason_not_done">इस बार नापा नहीं गया। यह कभी आपके ख़िलाफ़ नहीं गिना जाता।</string>
+    <string name="reason_not_done_twice">हम इसे दो बार नाप नहीं पाए। आशा या डॉक्टर से पूछने के बारे में सोचें।</string>
+    <string name="alert_demo_label">[डेमो, असली व्यक्ति नहीं]</string>
 </resources>

@@ -1,20 +1,20 @@
 package com.team1032.sehat5
 
 import android.app.Application
-import androidx.appcompat.app.AppCompatDelegate
-import androidx.core.os.LocaleListCompat
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
 
 class App : Application() {
+    private val appScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     lateinit var container: AppContainer
         private set
 
     override fun onCreate() {
         super.onCreate()
         container = AppContainer(this)
-        // Hindi is the default language. If no per-app language was chosen yet, pick Hindi;
-        // Settings can switch to English later and that choice is kept.
-        if (AppCompatDelegate.getApplicationLocales().isEmpty) {
-            AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags("hi"))
-        }
+        // Load the Hindi speech model once, off the main thread (TECH_STACK §2). Taps work meanwhile.
+        appScope.launch { container.voice.prepare() }
     }
 }

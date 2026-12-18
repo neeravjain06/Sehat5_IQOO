@@ -1,0 +1,47 @@
+package com.team1032.sehat5.ui.results
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.team1032.sehat5.AppContainer
+import com.team1032.sehat5.core.data.db.AlertLogEntity
+import com.team1032.sehat5.core.model.AlertDecision
+import com.team1032.sehat5.core.model.CapacityAssessment
+import com.team1032.sehat5.core.model.Measurement
+import com.team1032.sehat5.core.model.Mode
+import com.team1032.sehat5.core.model.Person
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
+
+data class ResultsState(
+    val history: List<Measurement> = emptyList(),
+    val assessments: List<CapacityAssessment> = emptyList(),
+    val decision: AlertDecision? = null,
+    val loaded: Boolean = false,
+)
+
+/** Runs the ScoringEngine (Neerav) over the stored history and exposes it for the results tiles. */
+class ResultsViewModel(
+    private val c: AppContainer,
+    val person: Person,
+    val mode: Mode,
+    private val now: () -> Long = System::currentTimeMillis,
+) : ViewModel() {
+    val state: StateFlow<ResultsState> = c.health.observeHistory(person.id).map { h ->
+        val t = now()
+        ResultsState(h, c.scoring.assess(h, t), c.scoring.decide(h, mode, t), loaded = true)
+    }.stateIn(viewModelScope, SharingStarted.Eagerly, ResultsState())
+
+    /** Called after the user picked an app in the share sheet: keeps a record for "Export my data". */
+    fun logShared(text: String, d: AlertDecision) = viewModelScope.launch {
+        c.health.logAlert(
+            AlertLogEntity(
+                personId = person.id, at = now(),
+                kind = if (mode == Mode.ASHA && d.ashaReferral) "asha_referral" else "family",
+                capacities = d.capacities.joinToString(",") { it.name }, text = text,
+            ),
+        )
+    }
+}

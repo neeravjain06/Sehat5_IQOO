@@ -193,7 +193,7 @@ Cloud accounts, doctor dashboards, medicine reminders, wearables, iOS, diagnosin
   - pause and resume on calls or backgrounding
   - battery warning under 15%
   - ASR never runs during camera steps (except P1 voice stop)
-- **Devices:** Android 8+ with 3 GB RAM or more. Test on the main phone and a budget phone.
+- **Devices:** Android 9+ (minSdk 28, MediaPipe requires it) with 3 GB RAM or more. Test on the main phone and a budget phone.
 - **Accessibility:** CLAUDE.md rule 7. Captions for every prompt.
 - **Languages:** Hindi (default, with voice answers) and English (tap answers in Round 2). Tamil is P2.
 - **Privacy, safety and claims:** COMPLIANCE.md.

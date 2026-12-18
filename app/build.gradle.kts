@@ -95,7 +95,7 @@ dependencies {
     implementation(libs.sqlcipher.android)
     implementation(libs.androidx.sqlite)
     implementation(libs.datastore.preferences)
-    implementation(libs.work.runtime.ktx)
+    // WorkManager (P1 reminder) is left out until the reminder is built: it adds ~1 MB and 3 background permissions.
 
     implementation(libs.coroutines.android)
 

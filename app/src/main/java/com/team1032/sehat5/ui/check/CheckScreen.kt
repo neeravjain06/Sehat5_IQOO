@@ -1,0 +1,184 @@
+package com.team1032.sehat5.ui.check
+
+import android.view.WindowManager
+import android.Manifest
+import android.content.pm.PackageManager
+import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.ui.platform.LocalContext
+import androidx.core.content.ContextCompat
+import androidx.activity.compose.LocalActivity
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import com.team1032.sehat5.R
+import com.team1032.sehat5.check.CheckViewModel
+import com.team1032.sehat5.check.RunPhase
+import com.team1032.sehat5.ui.components.ElderScreen
+import com.team1032.sehat5.ui.components.Para
+import com.team1032.sehat5.ui.theme.Brand
+import com.team1032.sehat5.ui.theme.LocalSpeaker
+
+private val stepTitles = mapOf(
+    "room" to R.string.step_room, "memory_learn" to R.string.step_memory_learn,
+    "chair_rise" to R.string.step_chair_rise, "hearing" to R.string.step_hearing,
+    "mood" to R.string.step_mood, "vitality" to R.string.step_vitality,
+    "memory_recall" to R.string.step_memory_recall,
+)
+
+@Composable
+fun CheckScreen(vm: CheckViewModel, onExit: () -> Unit, onDone: () -> Unit) {
+    val r by vm.run.collectAsState()
+    KeepScreenOn()
+    PauseWhenBackgrounded(onStop = vm::pause)
+    val speaker = LocalSpeaker.current
+    var attempt by remember { mutableIntStateOf(0) }  // bumps on resume so the step restarts cleanly
+
+    when (r.phase) {
+        RunPhase.PRECHECK -> {
+            val title = stringResource(R.string.precheck_title)
+            val body = stringResource(if (r.lowBattery) R.string.precheck_low_battery else R.string.precheck_body)
+            val mic = stringResource(R.string.precheck_mic)
+            // Ask for the mic when it's first needed; the check starts whatever the answer (taps always work).
+            val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { vm.start() }
+            val ctx = LocalContext.current
+            ElderScreen(
+                title = title, speak = "$title. $body $mic", onBack = onExit,
+                primary = stringResource(R.string.precheck_start) to {
+                    if (ContextCompat.checkSelfPermission(ctx, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) vm.start()
+                    else ask.launch(Manifest.permission.RECORD_AUDIO)
+                },
+            ) { Para(body); Para(mic) }
+        }
+        RunPhase.RUNNING -> {
+            BackHandler { vm.stopPressed() }  // system back acts like STOP: recorded, never lost
+            val test = vm.tests.getValue(r.step.id)
+            StepFrame(index = r.index, total = r.total, title = stringResource(stepTitles.getValue(r.step.id)), onStop = {
+                speaker?.stop(); vm.stopPressed()
+            }) {
+                key(r.index, attempt) {
+                    LaunchedEffect(Unit) { vm.stepStarted() }
+                    test.Run(vm.thePerson, vm.perf, vm::onResult, vm::onAbort)
+                }
+            }
+        }
+        RunPhase.STOPPED -> {
+            val title = stringResource(R.string.stopped_title)
+            val body = stringResource(R.string.stopped_body)
+            ElderScreen(
+                title = title, speak = "$title. $body",
+                primary = stringResource(R.string.stopped_continue) to vm::continueAfterStop,
+                secondary = stringResource(R.string.stopped_end) to vm::endNow,
+            ) { Para(body) }
+        }
+        RunPhase.PAUSED -> {
+            val title = stringResource(R.string.paused_title)
+            val body = stringResource(R.string.paused_body)
+            ElderScreen(
+                title = title, speak = "$title. $body",
+                primary = stringResource(R.string.paused_resume) to { attempt++; vm.resume() },
+            ) { Para(body) }
+        }
+        RunPhase.SAVING -> ElderScreen(title = stringResource(R.string.saving), speak = null) {}
+        RunPhase.DONE -> {
+            val title = stringResource(R.string.check_saved_title)
+            val body = stringResource(R.string.check_saved_body)
+            ElderScreen(
+                title = title, speak = "$title. $body",
+                primary = stringResource(R.string.done) to onDone,
+            ) {
+                Para(body)
+                Para(stringResource(R.string.screening_disclaimer))
+            }
+        }
+    }
+}
+
+/** Progress, step name and the always-visible STOP for the helper (rule 3). */
+@Composable
+private fun StepFrame(index: Int, total: Int, title: String, onStop: () -> Unit, content: @Composable () -> Unit) {
+    Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+        Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
+            Row(
+                Modifier.fillMaxWidth().padding(16.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(16.dp),
+            ) {
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(stringResource(R.string.step_progress, index + 1, total), style = MaterialTheme.typography.titleMedium)
+                    LinearProgressIndicator(
+                        progress = { (index + 1f) / total },
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 10.dp),
+                        color = Brand.Steel,
+                        trackColor = Brand.GlacierDeep,
+                    )
+                }
+                Button(
+                    onClick = onStop,
+                    modifier = Modifier.heightIn(min = 72.dp),
+                    shape = RoundedCornerShape(20.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = Brand.Attention),
+                ) { Text(stringResource(R.string.stop), style = MaterialTheme.typography.titleLarge) }
+            }
+            Column(
+                Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 24.dp),
+                verticalArrangement = Arrangement.spacedBy(20.dp),
+            ) {
+                Text(title, style = MaterialTheme.typography.headlineLarge, color = MaterialTheme.colorScheme.primary)
+                content()
+            }
+        }
+    }
+}
+
+@Composable
+private fun KeepScreenOn() {
+    val activity = LocalActivity.current ?: return
+    DisposableEffect(Unit) {
+        activity.window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        onDispose { activity.window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON) }
+    }
+}
+
+/** A call or switching apps sends the activity to ON_STOP; the current step restarts on resume. */
+@Composable
+private fun PauseWhenBackgrounded(onStop: () -> Unit) {
+    val owner = LocalLifecycleOwner.current
+    DisposableEffect(owner) {
+        val obs = LifecycleEventObserver { _, e -> if (e == Lifecycle.Event.ON_STOP) onStop() }
+        owner.lifecycle.addObserver(obs)
+        onDispose { owner.lifecycle.removeObserver(obs) }
+    }
+}

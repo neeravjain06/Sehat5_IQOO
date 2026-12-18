@@ -1,0 +1,90 @@
+package com.team1032.sehat5.ui.onboarding
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.team1032.sehat5.AppContainer
+import com.team1032.sehat5.core.data.db.ContactEntity
+import com.team1032.sehat5.core.data.db.PersonEntity
+import com.team1032.sehat5.core.model.Mode
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+
+/** Steps in order. Consent comes before anything personal is asked (DPDP notice before collection). */
+enum class ObStep { LANGUAGE, MODE, GUARDIAN, CONSENT, PROFILE, BODY, CHAIR, CONTACT, DONE }
+
+data class ObState(
+    val step: ObStep = ObStep.LANGUAGE,
+    val language: String = "hi",
+    val mode: Mode = Mode.FAMILY,
+    val guardianLegal: Boolean = false,
+    val guardianName: String = "",
+    val alertsOptIn: Boolean = false,
+    val consentAt: Long? = null,
+    val name: String = "",
+    val age: String = "",
+    val sex: String = "",
+    val heightCm: String = "",
+    val weightKg: String = "",
+    val chairCm: Int = 45,
+    val contactName: String = "",
+    val contactPhone: String = "",
+    val saving: Boolean = false,
+    /** Tapped "Not now" on consent: show that nothing was saved. */
+    val declined: Boolean = false,
+) {
+    val profileValid get() = name.isNotBlank() && (age.toIntOrNull() ?: 0) in 40..120 && sex.isNotEmpty()
+    val guardianValid get() = !guardianLegal || guardianName.isNotBlank()
+    val contactValid get() = contactPhone.filter { it.isDigit() }.length >= 10
+}
+
+class OnboardingViewModel(private val c: AppContainer, private val now: () -> Long = System::currentTimeMillis) : ViewModel() {
+    private val _s = MutableStateFlow(ObState())
+    val state: StateFlow<ObState> = _s
+
+    fun edit(block: (ObState) -> ObState) = _s.update(block)
+
+    fun go(step: ObStep) = _s.update { it.copy(step = step) }
+
+    fun back() = _s.update {
+        val prev = ObStep.entries.getOrNull(it.step.ordinal - 1) ?: return@update it
+        it.copy(step = prev)
+    }
+
+    fun agree() = _s.update { it.copy(consentAt = now(), step = ObStep.PROFILE) }
+
+    /** "Not now": nothing was stored, so just start over. */
+    fun decline() = _s.update { ObState(language = it.language, declined = true) }
+
+    /** Saves the person, contact and settings. Only called after consent. */
+    fun finish(skipContact: Boolean, onDone: () -> Unit) {
+        val s = _s.value
+        if (s.consentAt == null || s.saving) return
+        _s.update { it.copy(saving = true) }
+        viewModelScope.launch {
+            val id = c.health.addPerson(
+                PersonEntity(
+                    name = s.name.trim(),
+                    age = s.age.toInt(),
+                    sex = s.sex,
+                    heightCm = s.heightCm.toIntOrNull()?.takeIf { it in 100..220 },
+                    weightKg = s.weightKg.replace(',', '.').toDoubleOrNull()?.takeIf { it in 25.0..200.0 },
+                    chairCm = s.chairCm,
+                    consentAt = s.consentAt,
+                    guardianName = s.guardianName.trim().takeIf { s.guardianLegal && it.isNotEmpty() },
+                    alertsOptIn = s.alertsOptIn,
+                    usualPlace = "home",
+                    createdAt = now(),
+                ),
+            )
+            if (!skipContact && s.contactValid) {
+                val role = if (s.mode == Mode.ASHA) "asha" else "family"
+                c.health.setContacts(id, listOf(ContactEntity(personId = id, name = s.contactName.trim(), phone = s.contactPhone.trim(), role = role)))
+            }
+            c.settings.update { it.copy(onboarded = true, mode = s.mode, activePersonId = id, language = s.language) }
+            _s.update { it.copy(saving = false, step = ObStep.DONE) }
+            onDone()
+        }
+    }
+}

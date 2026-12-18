@@ -2,8 +2,6 @@ package com.team1032.sehat5
 
 import android.util.Log
 import com.team1032.sehat5.core.model.AlertDecision
-import com.team1032.sehat5.core.model.Asr
-import com.team1032.sehat5.core.model.AsrResult
 import com.team1032.sehat5.core.model.CapacityAssessment
 import com.team1032.sehat5.core.model.Measurement
 import com.team1032.sehat5.core.model.Mode
@@ -28,9 +26,5 @@ class StubScoringEngine : ScoringEngine {
         AlertDecision(familyAlert = false, ashaReferral = false, capacities = emptyList(), reasonKeys = emptyList())
 }
 
-/** TODO(Sahil): replace with the Vosk grammar recogniser in `core/voice/`. Always "heard nothing". */
-class StubAsr : Asr {
-    override suspend fun listen(grammar: List<String>, timeoutMs: Long) = AsrResult(text = null, confidence = 0f)
-}
-
 const val TAG = "Sehat5"
+

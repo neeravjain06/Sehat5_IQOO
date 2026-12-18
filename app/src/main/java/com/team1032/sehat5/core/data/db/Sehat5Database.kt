@@ -1,0 +1,33 @@
+package com.team1032.sehat5.core.data.db
+
+import android.content.Context
+import androidx.room.Database
+import androidx.room.Room
+import androidx.room.RoomDatabase
+import net.zetetic.database.sqlcipher.SupportOpenHelperFactory
+
+@Database(
+    entities = [
+        PersonEntity::class, ContactEntity::class, CheckSessionEntity::class,
+        MeasurementEntity::class, BaselineResetEntity::class, AlertLogEntity::class,
+    ],
+    version = 1,
+    exportSchema = true,
+)
+abstract class Sehat5Database : RoomDatabase() {
+    abstract fun persons(): PersonDao
+    abstract fun contacts(): ContactDao
+    abstract fun checks(): CheckDao
+
+    companion object {
+        const val NAME = "sehat5.db"
+
+        /** Opens the SQLCipher-encrypted database. [passphrase] comes from [com.team1032.sehat5.core.data.DbKeyStore]. */
+        fun open(context: Context, passphrase: ByteArray): Sehat5Database {
+            System.loadLibrary("sqlcipher")
+            return Room.databaseBuilder(context, Sehat5Database::class.java, NAME)
+                .openHelperFactory(SupportOpenHelperFactory(passphrase))
+                .build()
+        }
+    }
+}

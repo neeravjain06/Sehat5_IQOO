@@ -1,0 +1,115 @@
+package com.team1032.sehat5.core.data.db
+
+import androidx.room.Entity
+import androidx.room.ForeignKey
+import androidx.room.Index
+import androidx.room.PrimaryKey
+
+// Room tables (TECH_STACK §5). Only derived numbers and typed-in text, never camera frames or audio.
+
+@Entity(tableName = "person")
+data class PersonEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val name: String,
+    val age: Int,
+    val sex: String,
+    val heightCm: Int?,
+    val weightKg: Double?,
+    val chairCm: Int = 45,
+    val consentAt: Long?,
+    val guardianName: String? = null,
+    val isDemo: Boolean = false,
+    /** Place the person usually does the check (orientation question), e.g. "घर". */
+    val usualPlace: String? = null,
+    /** Opted in to raw numbers in alerts (PRD §6 alert content). */
+    val shareNumbers: Boolean = false,
+    /** Separate consent toggle for sharing alerts with family or the ASHA (COMPLIANCE §1). */
+    val alertsOptIn: Boolean = false,
+    /** Set when the person withdraws consent: collection stops until they agree again. */
+    val withdrawnAt: Long? = null,
+    val createdAt: Long,
+)
+
+@Entity(
+    tableName = "contact",
+    foreignKeys = [ForeignKey(PersonEntity::class, ["id"], ["personId"], onDelete = ForeignKey.CASCADE)],
+    indices = [Index("personId")],
+)
+data class ContactEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val personId: Long,
+    val name: String,
+    val phone: String,
+    /** "family" | "asha" */
+    val role: String,
+)
+
+@Entity(
+    tableName = "check_session",
+    foreignKeys = [ForeignKey(PersonEntity::class, ["id"], ["personId"], onDelete = ForeignKey.CASCADE)],
+    indices = [Index("personId")],
+)
+data class CheckSessionEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val personId: Long,
+    val startedAt: Long,
+    val durationS: Int? = null,
+    val perfJson: String? = null,
+    val isDemo: Boolean = false,
+    /** "family" | "asha" at the time of the check. */
+    val mode: String,
+    val completed: Boolean = false,
+)
+
+@Entity(
+    tableName = "measurement",
+    foreignKeys = [
+        ForeignKey(PersonEntity::class, ["id"], ["personId"], onDelete = ForeignKey.CASCADE),
+        ForeignKey(CheckSessionEntity::class, ["id"], ["sessionId"], onDelete = ForeignKey.CASCADE),
+    ],
+    indices = [Index("personId"), Index("sessionId"), Index(value = ["personId", "metric", "takenAt"])],
+)
+data class MeasurementEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val personId: Long,
+    val sessionId: Long,
+    val capacity: String,
+    val metric: String,
+    val value: Double,
+    val unit: String,
+    val whoFlag: Boolean?,
+    val quality: Float,
+    val notDone: Boolean,
+    val notDoneReason: String?,
+    val takenAt: Long,
+    val rawJson: String?,
+)
+
+@Entity(
+    tableName = "baseline_reset",
+    foreignKeys = [ForeignKey(PersonEntity::class, ["id"], ["personId"], onDelete = ForeignKey.CASCADE)],
+    indices = [Index("personId")],
+)
+data class BaselineResetEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val personId: Long,
+    val metric: String,
+    val at: Long,
+)
+
+/** Alerts the user chose to share (COMPLIANCE §1: export lists alerts sent). */
+@Entity(
+    tableName = "alert_log",
+    foreignKeys = [ForeignKey(PersonEntity::class, ["id"], ["personId"], onDelete = ForeignKey.CASCADE)],
+    indices = [Index("personId")],
+)
+data class AlertLogEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val personId: Long,
+    val at: Long,
+    /** "family" | "asha_referral" */
+    val kind: String,
+    /** Comma-separated Capacity names. */
+    val capacities: String,
+    val text: String,
+)

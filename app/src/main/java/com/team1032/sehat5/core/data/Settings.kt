@@ -1,0 +1,67 @@
+package com.team1032.sehat5.core.data
+
+import android.content.Context
+import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.booleanPreferencesKey
+import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.longPreferencesKey
+import androidx.datastore.preferences.core.stringPreferencesKey
+import androidx.datastore.preferences.preferencesDataStore
+import com.team1032.sehat5.core.model.Mode
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
+
+private val Context.store by preferencesDataStore(name = "settings")
+
+/** App-level settings. Nothing health-related lives here; that is all in the encrypted DB. */
+data class AppSettings(
+    val onboarded: Boolean = false,
+    val mode: Mode = Mode.FAMILY,
+    val activePersonId: Long? = null,
+    val demoMode: Boolean = false,
+    /** The real person to go back to when demo mode is turned off. */
+    val prevPersonId: Long? = null,
+    /** Language picked during onboarding: "hi" or "en". */
+    val language: String = "hi",
+)
+
+class SettingsRepo(private val context: Context) {
+    private object K {
+        val onboarded = booleanPreferencesKey("onboarded")
+        val mode = stringPreferencesKey("mode")
+        val activePerson = longPreferencesKey("active_person")
+        val demo = booleanPreferencesKey("demo_mode")
+        val prevPerson = longPreferencesKey("prev_person")
+        val language = stringPreferencesKey("language")
+    }
+
+    val settings: Flow<AppSettings> = context.store.data.map { it.toSettings() }
+
+    suspend fun current(): AppSettings = settings.first()
+
+    suspend fun update(block: (AppSettings) -> AppSettings) {
+        context.store.edit { p ->
+            val s = block(p.toSettings())
+            p[K.onboarded] = s.onboarded
+            p[K.mode] = s.mode.name
+            if (s.activePersonId != null) p[K.activePerson] = s.activePersonId else p.remove(K.activePerson)
+            p[K.demo] = s.demoMode
+            if (s.prevPersonId != null) p[K.prevPerson] = s.prevPersonId else p.remove(K.prevPerson)
+            p[K.language] = s.language
+        }
+    }
+
+    suspend fun clear() {
+        context.store.edit { it.clear() }
+    }
+
+    private fun Preferences.toSettings() = AppSettings(
+        onboarded = this[K.onboarded] ?: false,
+        mode = this[K.mode]?.let { runCatching { Mode.valueOf(it) }.getOrNull() } ?: Mode.FAMILY,
+        activePersonId = this[K.activePerson],
+        demoMode = this[K.demo] ?: false,
+        prevPersonId = this[K.prevPerson],
+        language = this[K.language] ?: "hi",
+    )
+}

@@ -1,0 +1,62 @@
+package com.team1032.sehat5.core.data
+
+import com.team1032.sehat5.core.data.db.AlertLogEntity
+import com.team1032.sehat5.core.data.db.BaselineResetEntity
+import com.team1032.sehat5.core.data.db.CheckSessionEntity
+import com.team1032.sehat5.core.data.db.ContactEntity
+import com.team1032.sehat5.core.data.db.PersonEntity
+import com.team1032.sehat5.core.data.db.Sehat5Database
+import com.team1032.sehat5.core.model.Measurement
+import com.team1032.sehat5.core.model.Mode
+import com.team1032.sehat5.core.model.Person
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
+
+/** The one door to stored health data. ViewModels and the orchestrator talk to this, never to DAOs. */
+class HealthRepo(private val db: Sehat5Database) {
+
+    // People
+    fun observePeople(): Flow<List<Person>> = db.persons().observeAll().map { l -> l.map { it.toModel() } }
+    fun observePerson(id: Long): Flow<Person?> = db.persons().observe(id).map { it?.toModel() }
+    fun observePersonEntity(id: Long): Flow<PersonEntity?> = db.persons().observe(id)
+    suspend fun person(id: Long): PersonEntity? = db.persons().get(id)
+    suspend fun addPerson(p: PersonEntity): Long = db.persons().insert(p)
+    suspend fun updatePerson(p: PersonEntity) = db.persons().update(p)
+
+    suspend fun setContacts(personId: Long, contacts: List<ContactEntity>) {
+        db.contacts().deleteFor(personId)
+        contacts.forEach { db.contacts().insert(it.copy(id = 0, personId = personId)) }
+    }
+    suspend fun contacts(personId: Long) = db.contacts().forPerson(personId)
+
+    // Checks
+    suspend fun startSession(personId: Long, mode: Mode, now: Long, isDemo: Boolean = false): Long =
+        db.checks().insertSession(CheckSessionEntity(personId = personId, startedAt = now, mode = mode.name, isDemo = isDemo))
+
+    suspend fun finishSession(sessionId: Long, durationS: Int, perfJson: String?) =
+        db.checks().finishSession(sessionId, durationS, perfJson)
+
+    suspend fun saveMeasurements(m: List<Measurement>) = db.checks().insertMeasurements(m.map { it.toEntity() })
+
+    suspend fun history(personId: Long): List<Measurement> = db.checks().measurementsFor(personId).map { it.toModel() }
+    fun observeHistory(personId: Long): Flow<List<Measurement>> =
+        db.checks().observeMeasurements(personId).map { l -> l.map { it.toModel() } }
+
+    suspend fun resetBaseline(personId: Long, metric: String, now: Long) =
+        db.checks().insertReset(BaselineResetEntity(personId = personId, metric = metric, at = now))
+    suspend fun baselineResets(personId: Long) = db.checks().resetsFor(personId)
+
+    suspend fun logAlert(a: AlertLogEntity) = db.checks().insertAlert(a)
+
+    suspend fun deleteDemoData() = db.persons().deleteDemo()
+
+    suspend fun exportAll(): List<PersonExport> = db.persons().all().map { p ->
+        PersonExport(
+            person = p,
+            contacts = db.contacts().forPerson(p.id),
+            sessions = db.checks().sessionsFor(p.id),
+            measurements = db.checks().measurementsFor(p.id),
+            alerts = db.checks().alertsFor(p.id),
+        )
+    }
+}

@@ -1,19 +1,57 @@
 # Sehat5
 
-**Catch the decline, not the fall.** An Android app that runs the WHO ICOPE Step 1 elder health screen in about five minutes with the phone's own sensors: chair rises (camera pose), digits-in-noise hearing, memory recall, mood and vitality questions, and an experimental grip index. It runs fully offline, is voice-guided in Hindi, keeps data encrypted on the phone, and alerts the family only on a sustained decline against the person's own baseline.
+**Catch the decline, not the fall.**
+
+Sehat5 turns any Android phone into the WHO ICOPE Step 1 screen for older adults. In about five minutes, guided by voice in Hindi, it checks the six capacities ICOPE looks at, using only the phone's own sensors. It runs fully offline, keeps everything encrypted on the phone, and tells the family only when a decline persists against the person's own usual level, never after one bad day.
 
 Team 1032, iQOO Builders Cup 2026, HealthTech. Round 2 prototype.
 
-> Screening aid, not a diagnosis.
+> Sehat5 is a screening aid, not a diagnosis. Anything it flags is a reason to see a doctor or the local ASHA.
+
+## What the check does
+| Step | Capacity | How the phone measures it |
+|---|---|---|
+| Quiet room | (setup) | 2 s of mic level, nothing stored |
+| Three words | Memory | Spoken words to remember for later |
+| Standing up | Mobility | Camera pose counts and times 5 chair rises; leg power from the published Alcázar equation |
+| Hearing | Hearing | Hindi digits-in-noise test on earphones, adaptive |
+| Mood | Mood | The two ICOPE questions, answered हां / नहीं by voice or tap |
+| Appetite and weight | Vitality | The two ICOPE questions; grip index from the vibration motor (experimental, P1) |
+| Remembering | Memory | Recall of the three words, plus month, weekday and place |
+
+Results are compared with WHO ICOPE cut-offs and with the person's own baseline (the median of their first 3 valid checks). Status per capacity is OK, Watch, Needs attention or Not done (PRD §6).
+
+**Two modes.** Family mode alerts a relative only on a sustained decline, through a message the user previews and sends. ASHA mode puts anyone with a WHO flag on the referral list straight away, because ASHA visits are infrequent.
+
+## Privacy and safety
+Built to India's Digital Personal Data Protection Act 2023 and DPDP Rules 2025 (details in [`docs/COMPLIANCE.md`](docs/COMPLIANCE.md)).
+- **No internet.** The app removes the `INTERNET` permission, so nothing can leave the phone except a message the user sends themselves. Its full permission list is: camera, microphone, vibration, high-rate motion sensors (grip, P1) and notifications.
+- **Notice before consent, before any data.** A spoken and written notice lists each item kept and why, what is never kept, and the user's rights. Agreeing is a clear tap; sharing alerts is a separate, unticked choice. If someone else is helping, only a legally appointed guardian can agree on the elder's behalf.
+- **Never stored:** camera frames, audio, location, the contact list. Only derived numbers and answers.
+- **Encrypted:** SQLCipher database whose key is wrapped by the Android Keystore. Cloud backup and device transfer are turned off.
+- **Rights in two taps:** stop data use, delete everything (database, key and settings at once), or save a copy of everything held (JSON).
+- **Physical safety:** a safety gate before the chair test, a STOP button always on screen, and a stop is saved as "not done", never as a decline. Nobody is pushed to retry.
+- **No diagnosis language:** an automated test (`NoDiagnosisLanguageTest`) fails the build if any Hindi or English string names a condition or claims to diagnose.
+- **Honest demo:** demo data ("Amma, 72") carries a "Demo data" banner on every screen.
 
 ## Run it
-Needs JDK 17 and the Android SDK (compile SDK 37).
+Needs JDK 17+ and the Android SDK with platform 37.2.
 ```bash
 ./scripts/fetch_models.sh        # first time: pose model + Vosk Hindi into app/src/main/assets/models/
 ./gradlew testDebugUnitTest assembleDebug
-./gradlew installDebug           # on a real phone; the emulator has no usable camera, mic or sensors
+./gradlew installDebug           # use a real phone: the emulator has no usable camera, mic or sensors
 adb logcat -s Sehat5
 ```
+To try the alert flow without doing checks: Settings → Turn on demo mode.
+
+## Business
+- **Scale:** India had 149 million people aged 60+ in 2022, projected to reach 347 million by 2050 (UNFPA, *India Ageing Report 2023*).
+- **Who pays:** families (a monthly subscription), public-health programmes (per screen or per ASHA device, on phones ASHAs already carry), and insurers or CSR programmes funding early-risk screening.
+- **Cost per check:** about ₹0 at the margin. No extra hardware and no cloud inference.
+- Price points are hypotheses we will test with family interviews before quoting them.
+
+## Architecture, acceptance and performance
+Architecture diagram, algorithm notes, acceptance results (PRD §5) and performance numbers from both test phones are added on Day 3.
 
 ## Docs
 - [`docs/PRD.md`](docs/PRD.md): scope, acceptance criteria, scoring and alert rules
@@ -23,4 +61,8 @@ adb logcat -s Sehat5
 - [`SYNC.md`](SYNC.md): live status between the two builders
 - [`THIRD_PARTY.md`](THIRD_PARTY.md): libraries, models and licences
 
-Architecture, acceptance and performance tables, privacy and safety, business and sources sections are filled in on Day 3 and 4.
+## Sources
+- WHO. *Integrated care for older people (ICOPE): guidance for person-centred assessment and pathways in primary care.* 2019. Step 1 screening, adapted.
+- UNFPA India and IIPS. *India Ageing Report 2023.*
+- Alcázar J. et al. The sit-to-stand muscle power test: an easy, inexpensive and portable procedure to assess muscle power in older people. *Experimental Gerontology*, 2018.
+- Tele-MANAS, the national tele-mental-health helpline: 14416.
