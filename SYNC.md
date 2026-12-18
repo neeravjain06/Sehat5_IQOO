@@ -15,6 +15,7 @@ Code freeze: **Sat Dec 20, 12:00** (confirm on the portal). Schedule: we are abo
   - Neerav: **frozen, no signature changes**, plus 4 conventions (see Decisions 12-18). Shout if you disagree with any.
 - [x] 12-17 Sahil → Neerav: write `scripts/fetch_models.sh` (pose_landmarker_lite.task + vosk-model-small-hi-0.22 into `app/src/main/assets/models/`, already git-ignored).
   - Neerav: done on `feat/sensing`. Also writes `vosk-model-small-hi-0.22/uuid` (Vosk `StorageService.unpack` needs it). Heads-up: debug APK with models = **134 MB** (> 120 MB target; ~80 MB Vosk assets + ~50 MB unminified debug dex). Check release size on Day 3.
+- [ ] 12-18 Neerav → Sahil: `./gradlew lintDebug` fails on the manifest (yours): CAMERA permission needs `<uses-feature android:name="android.hardware.camera" android:required="false"/>` [PermissionImpliesUnsupportedChromeOsHardware]. One line; I did not touch it.
 - [ ] 12-18 Neerav → Sahil: `DemoSeedTriggersAlertTest` needs your seed as a pure fn, e.g. `object DemoSeed { fun measurements(personId: Long, now: Long): List<Measurement> }` in `demo/`. For the alert to fire regardless of the live filmed check: base it on chair-rise (`sts_time_s` slower ≥20%, grip is P1), with checks every 2 to 3 days so the **last 3 seeded checks are past threshold and span ≥9 days** (margin over the 7-day rule), after 3 normal baseline checks. OK? I'll stub it in my test until yours lands.
 - [ ] 12-17 Sahil → Neerav: PoseLandmarker running on both phones with FPS logged. Post the numbers here.
 - [ ] 12-17 Sahil → Neerav: swap your stubs when ready: `NoopPerfSink` and `StubScoringEngine` live in `Stubs.kt` (root package, so neither of us edits the other's folders). Wire your real classes in `AppContainer.kt` (one line each, owner named), then delete your stub.
@@ -38,6 +39,7 @@ Code freeze: **Sat Dec 20, 12:00** (confirm on the portal). Schedule: we are abo
 - 12-17: Plan docs moved into this repo: `CLAUDE.md`, `docs/PRD.md`, `docs/TECH_STACK.md`, `docs/COMPLIANCE.md`, `docs/BUILD_SPLIT.md`.
 
 ## Log
+- 12-18 13:00 Neerav: `sensing/pose/SitToStandDetector` (pure) + `toMeasurements()` + leg power on `feat/sensing`, 22 tests. Monte Carlo on 60+60 synthetic elders (jitter, dropout, 8–15 FPS, 0–45° off side-on, bent knees): reps 100% right, t_stand5 worst |err| 0.37 s, mean +0.02 s (target ±0.5); real-phone fixtures still to come. STOP → NOT_DONE(stop), never a WHO flag. Next: CameraX + PoseLandmarker once I have a phone.
 - 12-18 11:30 Neerav: `scoring/` on `feat/sensing`: `RulesScoringEngine` (all PRD §6 rules, 25 tests incl. `DemoSeedTriggersAlertTest` on a reference seed), wired in `AppContainer`, `StubScoringEngine` deleted. reasonKey = `"<capacity>_<kind>"`, kinds: ok, watch_change, watch_who, sustained_change, sustained_who, not_done, not_done_twice (map to strings on your side).
 - 12-18 10:35 Neerav: added root `.gitattributes` (`*.sh` + `gradlew` stay LF on Windows checkouts, else bash breaks). Outside both folders, FYI.
 - 12-18 10:30 Neerav: `scripts/fetch_models.sh` on `feat/sensing` (idempotent; pose 5.6 MB, Vosk hi 79 MB). Toolchain on Neerav's PC: JDK 17 + SDK 37.2; tests + assembleDebug pass.
