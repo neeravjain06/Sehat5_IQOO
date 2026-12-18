@@ -16,20 +16,19 @@ import kotlin.random.Random
 class DinTest {
     @Test fun staircaseStepsAndSrtUsesTriplets5On() {
         val s = DinStaircase()
-        // Scripted listener: right on even triplets, wrong on odd ones -> oscillates 0, -2, 0, -2...
-        repeat(Din.TRIPLETS) { s.answer(it % 2 == 0) }
+        // Scripted listener: right, right, right, wrong, repeating: 2, 0, -2, -4, then +2 and down again.
+        repeat(Din.TRIPLETS) { s.answer(it % 4 != 3) }
         assertTrue(s.done)
-        assertEquals(listOf(0.0, -2.0, 0.0, -2.0), s.snrs.take(4))
-        assertEquals(-1.0, s.srt()!!, 1e-9)  // triplets 5..10: three 0s, three -2s
+        assertEquals(listOf(2.0, 0.0, -2.0, -4.0, 2.0, 0.0, -2.0, -4.0, 2.0, 0.0), s.snrs)
+        assertEquals(listOf(2.0, 0.0, -2.0, -4.0, 2.0, 0.0).average(), s.srt()!!, 1e-9)  // triplets 5..10
     }
 
     @Test fun srtIgnoresTheFirstFourTriplets() {
         val s = DinStaircase()
-        repeat(4) { s.answer(true) }   // 0, -2, -4, -6
-        repeat(Din.TRIPLETS - 4) { s.answer(false) } // -8 then climbs: -8, -6, ...
-        val expected = s.snrs.drop(4).average()
-        assertEquals(expected, s.srt()!!, 1e-9)
-        assertEquals(-8.0, s.snrs[4], 0.0)
+        repeat(4) { s.answer(true) }   // 2, 0, -2, -4
+        repeat(Din.TRIPLETS - 4) { s.answer(false) } // -6 then climbs by 6 dB, capped at +10
+        assertEquals(listOf(-6.0, 0.0, 6.0, 10.0, 10.0, 10.0), s.snrs.drop(4))
+        assertEquals(s.snrs.drop(4).average(), s.srt()!!, 1e-9)
     }
 
     @Test fun clampHoldsAtBothEnds() {
@@ -39,6 +38,24 @@ class DinTest {
         val bad = DinStaircase(); repeat(Din.TRIPLETS) { bad.answer(false) }
         assertEquals(Din.MAX_DB, bad.snr, 0.0)
         assertEquals(Din.MAX_DB, bad.snrs.max(), 0.0)
+    }
+
+    /** Simulated listeners: the staircase should land near each one's 75%-correct level, and rank them. */
+    @Test fun settlesNearTheThreeQuarterPointForSimulatedListeners() {
+        val slope = 0.6  // per dB, logistic triplet psychometric function
+        fun p75(t50: Double) = t50 + kotlin.math.ln(3.0) / slope
+        val rnd = Random(2026)
+        val medians = listOf(-9.0, -5.0, -1.0).map { t50 ->
+            val srts = (1..400).map {
+                val s = DinStaircase()
+                while (!s.done) s.answer(rnd.nextDouble() < 1 / (1 + kotlin.math.exp(-slope * (s.snr - t50))))
+                s.srt()!!
+            }.sorted()
+            val med = srts[srts.size / 2]
+            assertEquals("listener t50=$t50", p75(t50), med, 2.0)
+            med
+        }
+        assertTrue("better hearing must score lower", medians[0] < medians[1] && medians[1] < medians[2])
     }
 
     @Test fun noSrtBeforeTheLastTripletAndNoAnswerAfter() {

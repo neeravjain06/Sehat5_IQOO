@@ -11,8 +11,14 @@ import kotlin.random.Random
 object Din {
     /** PRD said 20; cut to 10 after phone testing (20 felt long). Fewer triplets = a noisier SRT. */
     const val TRIPLETS = 10
-    const val STEP_DB = 2.0
-    const val START_DB = 0.0
+    /**
+     * Weighted staircase (Kaernbach 1991): 2 dB harder after a right triplet, 6 dB easier after a wrong one, so
+     * it settles where the person gets about 3 in 4 right (6/(2+6)), not 1 in 2. PRD said 1-up/1-down 2 dB from
+     * 0 dB; changed after phone testing, because a 50% staircase felt too hard even for young listeners.
+     */
+    const val STEP_DOWN_DB = 2.0
+    const val STEP_UP_DB = 6.0
+    const val START_DB = 2.0
     const val MIN_DB = -20.0
     const val MAX_DB = 10.0
     /** SRT = mean SNR of triplets 5..10 (1-based); the first 4 walk down from the 0 dB start. */
@@ -105,7 +111,7 @@ object Din {
     }
 }
 
-/** 1-up/1-down adaptive staircase on whole-triplet correctness, clamped to [MIN_DB, MAX_DB]. */
+/** Weighted up-down staircase on whole-triplet correctness, clamped to [MIN_DB, MAX_DB]. */
 class DinStaircase {
     val snrs = mutableListOf<Double>()
     var snr = Din.START_DB
@@ -116,7 +122,7 @@ class DinStaircase {
     fun answer(correct: Boolean) {
         check(!done)
         snrs += snr
-        snr = (snr + if (correct) -Din.STEP_DB else Din.STEP_DB).coerceIn(Din.MIN_DB, Din.MAX_DB)
+        snr = (snr + if (correct) -Din.STEP_DOWN_DB else Din.STEP_UP_DB).coerceIn(Din.MIN_DB, Din.MAX_DB)
     }
 
     /** Mean SNR of triplets SRT_FROM..TRIPLETS; null until all are done. Lower = better. */
