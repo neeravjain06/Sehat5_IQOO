@@ -13,12 +13,14 @@ class PoseFrame(val tMs: Long, val landmarks: List<Landmark>, val width: Int, va
 
 /** Tuning knobs (TECH_STACK §7.1). Real elders and real cameras will need these adjusted on the phone. */
 data class DetectorConfig(
-    val emaAlpha: Double = 0.3,
+    val emaAlpha: Double = 0.3,          // per frame at emaRefMs; scaled by real frame time so 8 FPS lags no more
+    val emaRefMs: Double = 1000.0 / 15,  // than 15 FPS in seconds
     val standRise: Double = 0.65,        // hip risen this many thigh lengths...
     val standKneeDeg: Double = 145.0,    // ...and knee at least this straight (relaxed for elders)
     val sitRise: Double = 0.25,
     val calibMs: Long = 2_000,
-    val calibStillFrac: Double = 0.10,   // hip may move at most this fraction of the thigh while calibrating
+    val calibStillFrac: Double = 0.05,   // std dev of 5-frame-averaged hip height, as a fraction of the thigh
+    val calibGapMs: Long = 500,          // tracking gap this long restarts calibration (single dropped frames don't)
     val minVisibility: Float = 0.5f,
     val pauseAfterMs: Long = 2_000,      // low visibility this long -> ask to step back into view
     val trackingLostMs: Long = 10_000,   // ...this long -> NOT_DONE (tracking)
@@ -107,8 +109,8 @@ class SitToStandDetector(private val cfg: DetectorConfig = DetectorConfig()) {
         val rawKnee = angleDeg(hip, kn, ank)
         // Already up when the cue ends (jumped the gun): that stand doesn't count; they must sit first.
         if (rise == null) standing = rawRise > cfg.standRise && rawKnee > cfg.standKneeDeg
-        rise = ema(rise, rawRise)
-        knee = ema(knee, rawKnee)
+        rise = ema(rise, rawRise, dt)
+        knee = ema(knee, rawKnee, dt)
 
         var event: StsEvent? = if (resumed) StsEvent.TrackingResumed else null
         val nowStanding = when {
@@ -142,8 +144,12 @@ class SitToStandDetector(private val cfg: DetectorConfig = DetectorConfig()) {
         // The rise is counted at the threshold crossing, but a stopwatch stops when the person is fully up.
         // Crossing time runs early by a fixed fraction of each rep, so it under-flags slow (WHO-relevant) elders.
         if (fifthStand.isNotEmpty()) {
-            val peak = fifthStand.maxOf { it.second }
-            tStand5 = fifthStand.first { it.second >= peak - cfg.peakTol }.first
+            // 3-frame average so one jittery frame can't inflate the peak and push the time late.
+            val avg = fifthStand.indices.map { i ->
+                fifthStand.subList(maxOf(0, i - 1), minOf(fifthStand.size, i + 2)).map { it.second }.average()
+            }
+            val peak = avg.max()
+            tStand5 = fifthStand[avg.indexOfFirst { it >= peak - cfg.peakTol }].first
         }
         val r = StsResult(
             rises = rises,
@@ -157,25 +163,26 @@ class SitToStandDetector(private val cfg: DetectorConfig = DetectorConfig()) {
     }
 
     private fun calibrate(f: PoseFrame): StsEvent? {
-        // Pick the side facing the camera; stay on it for the whole test so the thigh length stays valid.
-        val s = (0..1).maxBy { sideVisibility(f, it) }
-        val pts = sidePoints(f, s)
-        if (pts == null) { calib.clear(); return null }
-        if (calib.isNotEmpty() && s != side) calib.clear()
+        // Pick the side facing the camera and stay on it while it is visible, so the thigh length stays valid.
+        val s = if (calib.isNotEmpty() && sideVisibility(f, side) >= cfg.minVisibility) side
+        else (0..1).maxBy { sideVisibility(f, it) }
+        val pts = sidePoints(f, s) ?: return null // a dropped frame is skipped, not a restart
+        if (calib.isNotEmpty() && (s != side || f.tMs - calib.last().t > cfg.calibGapMs)) calib.clear()
         side = s
         val (hip, kn, _) = pts
         calib.addLast(Sample(f.tMs, hip.second, dist(hip, kn)))
-        // Keep the shortest tail that still spans calibMs.
+        // Keep the shortest tail that still spans calibMs; the window slides until the person is still.
         while (calib.size > 1 && f.tMs - calib[1].t >= cfg.calibMs) calib.removeFirst()
+        if (f.tMs - calib.first().t < cfg.calibMs) return null
 
         val ys = calib.map { it.hipY }
         val th = median(calib.map { it.thigh })
-        if (th <= 0 || ys.max() - ys.min() > cfg.calibStillFrac * th) {
-            // Moving: restart the still window from this frame.
-            calib.clear(); calib.addLast(Sample(f.tMs, hip.second, dist(hip, kn)))
-            return null
-        }
-        if (f.tMs - calib.first().t < cfg.calibMs) return null
+        // MediaPipe jitters a few px every frame even on a still person: average 5 frames to drop the jitter,
+        // keep real movement (fidgeting), then use the std dev rather than the range.
+        val ma = ys.indices.map { i -> ys.subList(maxOf(0, i - 2), minOf(ys.size, i + 3)).average() }
+        val mean = ma.average()
+        val sd = kotlin.math.sqrt(ma.sumOf { (it - mean) * (it - mean) } / ma.size)
+        if (th <= 0 || sd > cfg.calibStillFrac * th) return null
         hipYSeat = median(ys)
         thigh = th
         calibrated = true
@@ -193,7 +200,11 @@ class SitToStandDetector(private val cfg: DetectorConfig = DetectorConfig()) {
         return Triple(px(HIP), px(KNEE), px(ANKLE))
     }
 
-    private fun ema(prev: Double?, x: Double) = prev?.let { it + cfg.emaAlpha * (x - it) } ?: x
+    private fun ema(prev: Double?, x: Double, dtMs: Long): Double {
+        if (prev == null) return x
+        val a = 1 - Math.pow(1 - cfg.emaAlpha, dtMs.coerceAtLeast(1) / cfg.emaRefMs)
+        return prev + a * (x - prev)
+    }
 
     private companion object {
         const val HIP = 23

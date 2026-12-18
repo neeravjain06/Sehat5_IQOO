@@ -198,7 +198,8 @@ class SitToStandDetectorTest {
         val d = SitToStandDetector()
         var calibratedAt = -1L
         for (f in fidget + still) if (d.onFrame(f) == StsEvent.Calibrated) calibratedAt = f.tMs
-        assertTrue("calibrated at $calibratedAt", calibratedAt >= 5000)
+        // 2 s still after the fidget ends at 3.0 s; one frame of slack for the fidget's last sample.
+        assertTrue("calibrated at $calibratedAt", calibratedAt >= 4900)
     }
 
     @Test fun picksTheVisibleSide() {
