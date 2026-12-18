@@ -2,7 +2,7 @@
 
 **Catch the decline, not the fall.**
 
-Sehat5 turns any Android phone into the WHO ICOPE Step 1 screen for older adults. In about five minutes, guided by voice in Hindi, it checks the six capacities ICOPE looks at, using only the phone's own sensors. It runs fully offline, keeps everything encrypted on the phone, and tells the family only when a decline persists against the person's own usual level, never after one bad day.
+Sehat5 turns any Android phone into the WHO ICOPE Step 1 screen for older adults. In about five minutes, guided by voice in Hindi, it checks all six capacities ICOPE looks at (mobility, memory, hearing, vision, mood, vitality), using only the phone's own sensors. It runs fully offline, keeps everything encrypted on the phone, and tells the family only when a decline persists against the person's own usual level, never after one bad day.
 
 Team 1032, iQOO Builders Cup 2026, HealthTech. Round 2 prototype.
 
@@ -12,16 +12,17 @@ Team 1032, iQOO Builders Cup 2026, HealthTech. Round 2 prototype.
 | Step | Capacity | How the phone measures it |
 |---|---|---|
 | Quiet room | (setup) | 2 s of mic level, nothing stored |
-| Three words | Memory | Spoken words to remember for later |
+| Three words | Memory | Three new words each check (one plant, one household thing, one food), to remember for later |
 | Standing up | Mobility | Camera pose counts and times 5 chair rises; leg power from the published Alcázar equation |
 | Hearing | Hearing | Hindi digits-in-noise test on earphones, adaptive |
 | Mood | Mood | The two ICOPE questions, answered हां / नहीं by voice or tap |
-| Appetite and weight | Vitality | The two ICOPE questions; grip index from the vibration motor (experimental, P1) |
+| Appetite and weight | Vitality | A weekly weight (tap +/-; WHO flag on > 3 kg lost in 3 months) and the two ICOPE questions |
+| Eyesight | Vision | The ICOPE eye question, answered हां / नहीं by voice or tap |
 | Remembering | Memory | Recall of the three words, plus month, weekday and place |
 
 Results are compared with WHO ICOPE cut-offs and with the person's own baseline (the median of their first 3 valid checks). Status per capacity is OK, Watch, Needs attention or Not done (PRD §6).
 
-**Two modes.** Family mode alerts a relative only on a sustained decline, through a message the user previews and sends. ASHA mode puts anyone with a WHO flag on the referral list straight away, because ASHA visits are infrequent.
+**Two modes.** Family mode alerts a relative only on a sustained decline, through a message the user previews and sends (SMS to the saved contact, or any app). ASHA mode holds many elders on one phone, each with their own consent, and puts anyone with a WHO flag on the referral list straight away, because ASHA visits are infrequent.
 
 ## Privacy and safety
 Built to India's Digital Personal Data Protection Act 2023 and DPDP Rules 2025 (details in [`docs/COMPLIANCE.md`](docs/COMPLIANCE.md)).

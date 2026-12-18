@@ -17,9 +17,11 @@ import com.team1032.sehat5.ui.consent.ConsentScreen
 
 /** First-run flow: language, mode, who consents, consent, profile, contact. */
 @Composable
-fun OnboardingFlow(vm: OnboardingViewModel, onFinished: () -> Unit) {
+fun OnboardingFlow(vm: OnboardingViewModel, onFinished: () -> Unit, onCancel: () -> Unit = {}) {
     val s by vm.state.collectAsState()
-    BackHandler(enabled = s.step.ordinal > 0 && s.step != ObStep.DONE) { vm.back() }
+    // Adding a person starts at GUARDIAN: going back from there leaves the flow.
+    val atStart = vm.addPerson && s.step == ObStep.GUARDIAN
+    BackHandler(enabled = s.step.ordinal > 0 && s.step != ObStep.DONE) { if (atStart) onCancel() else vm.back() }
     when (s.step) {
         ObStep.LANGUAGE -> LanguageStep(s.language, s.declined) { tag ->
             vm.edit { it.copy(language = tag, declined = false) }
@@ -43,10 +45,11 @@ fun OnboardingFlow(vm: OnboardingViewModel, onFinished: () -> Unit) {
             ElderScreen(
                 title = title,
                 speak = "$title. $body",
-                onBack = vm::back,
+                onBack = { if (atStart) onCancel() else vm.back() },
                 primary = stringResource(R.string.next) to { vm.go(ObStep.CONSENT) },
                 primaryEnabled = s.guardianValid,
             ) {
+                if (s.declined) Para(stringResource(R.string.consent_declined))
                 Para(body)
                 ChoiceTile(stringResource(R.string.ob_guardian_self), !s.guardianLegal, { vm.edit { it.copy(guardianLegal = false) } })
                 ChoiceTile(stringResource(R.string.ob_guardian_legal), s.guardianLegal, { vm.edit { it.copy(guardianLegal = true) } })

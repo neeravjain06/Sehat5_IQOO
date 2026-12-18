@@ -121,6 +121,13 @@ class QuestionsTest(
             asr = asr,
         )
 
+        /** ICOPE Step 1 vision question, worded without naming any condition (rule 4). */
+        fun vision(asr: Asr? = null) = QuestionsTest(
+            id = "vision", capacity = Capacity.VISION, metric = Vision.VISION_YES,
+            questions = listOf(R.string.q_vision),
+            asr = asr,
+        )
+
         fun vitality(asr: Asr? = null) = QuestionsTest(
             id = "vitality", capacity = Capacity.VITALITY, metric = Metrics.VITALITY_YES,
             questions = listOf(R.string.q_vitality_weight, R.string.q_vitality_appetite),

@@ -26,6 +26,8 @@ object CheckPlan {
         StepDef("hearing", Capacity.HEARING, listOf(Metrics.DIN_SRT_DB), owner = "Neerav"),
         StepDef("mood", Capacity.MOOD, listOf(Metrics.MOOD_YES), owner = "Sahil"),
         StepDef("vitality", Capacity.VITALITY, listOf(Metrics.VITALITY_YES), owner = "Sahil"),
+        // Vision before recall, so recall keeps the longest delay after learning the words.
+        StepDef("vision", Capacity.VISION, listOf(com.team1032.sehat5.steps.questions.Vision.VISION_YES), owner = "Sahil"),
         StepDef("memory_recall", Capacity.COGNITION, listOf(Metrics.RECALL_WORDS, Metrics.ORIENTATION_CORRECT), owner = "Sahil"),
     )
 

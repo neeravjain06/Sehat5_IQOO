@@ -35,6 +35,7 @@ import com.team1032.sehat5.ui.components.ElderScreen
 import com.team1032.sehat5.ui.components.Para
 import com.team1032.sehat5.ui.consent.ConsentScreen
 import com.team1032.sehat5.core.model.Mode
+import com.team1032.sehat5.ui.asha.PeopleScreen
 import com.team1032.sehat5.ui.asha.ReferralScreen
 import com.team1032.sehat5.ui.asha.ReferralViewModel
 import com.team1032.sehat5.ui.home.HomeScreen
@@ -85,6 +86,7 @@ fun AppNav() {
                 lastCheckAt = lastCheckAt,
                 asha = s.mode == Mode.ASHA,
                 onReferrals = { nav.navigate("referrals") },
+                onPeople = { nav.navigate("people") },
                 onStart = { nav.navigate("check") },
                 onResults = { nav.navigate("results") },
                 onSettings = { nav.navigate("settings") },
@@ -115,6 +117,13 @@ fun AppNav() {
             CheckScreen(vm, onExit = { nav.popBackStack() }, onDone = {
                 nav.navigate("results") { popUpTo("home") }
             })
+        }
+        composable("people") {
+            PeopleScreen(c, p.id, onPick = { id -> app.setActive(id); nav.popBackStack() }, onAdd = { nav.navigate("add_person") }, onBack = { nav.popBackStack() })
+        }
+        composable("add_person") {
+            val ob: OnboardingViewModel = viewModel { OnboardingViewModel(c, addPerson = true) }
+            OnboardingFlow(ob, onFinished = { nav.popBackStack("home", inclusive = false) }, onCancel = { nav.popBackStack() })
         }
         composable("contact") {
             ContactScreen(c, p.id, asha = s.mode == Mode.ASHA, onDone = { nav.popBackStack() })

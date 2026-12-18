@@ -57,6 +57,7 @@ class AppContainer(val context: Context) {
             history = { id -> health.history(id) },
             saveProfileWeight = { id, kg -> health.person(id)?.let { health.updatePerson(it.copy(weightKg = kg)) } },
         ),
+        "vision" to QuestionsTest.vision(asr),               // Sahil: ICOPE eye question (6th capacity)
         "memory_recall" to MemoryRecallTest(asr),            // Sahil
     )
 }

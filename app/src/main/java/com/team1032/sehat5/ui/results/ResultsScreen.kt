@@ -47,8 +47,8 @@ import com.team1032.sehat5.ui.components.ElderScreen
 import com.team1032.sehat5.ui.components.Para
 import com.team1032.sehat5.ui.theme.Brand
 
-/** The capacities shown in Round 2 (vision is P1 and appears only once it has data). */
-private val shown = listOf(Capacity.MOBILITY, Capacity.COGNITION, Capacity.HEARING, Capacity.MOOD, Capacity.VITALITY)
+/** All six ICOPE capacities. */
+private val shown = listOf(Capacity.MOBILITY, Capacity.COGNITION, Capacity.HEARING, Capacity.VISION, Capacity.MOOD, Capacity.VITALITY)
 
 internal fun capName(c: Capacity) = when (c) {
     Capacity.MOBILITY -> R.string.cap_mobility

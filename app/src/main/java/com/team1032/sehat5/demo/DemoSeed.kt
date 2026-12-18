@@ -50,6 +50,7 @@ object DemoSeed {
             m(Capacity.HEARING, Metrics.DIN_SRT_DB, din[i], "dB", false),
             m(Capacity.MOOD, Metrics.MOOD_YES, 0.0, "yes_count", false, 1f),
             m(Capacity.VITALITY, Metrics.VITALITY_YES, 0.0, "yes_count", false, 1f),
+            m(Capacity.VISION, com.team1032.sehat5.steps.questions.Vision.VISION_YES, 0.0, "yes_count", false, 1f),
             m(Capacity.COGNITION, Metrics.RECALL_WORDS, 3.0, "words", false, 1f),
             m(Capacity.COGNITION, Metrics.ORIENTATION_CORRECT, 3.0, "of_3", false, 1f),
         )

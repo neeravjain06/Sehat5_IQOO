@@ -37,7 +37,7 @@ Recommended cadence: a full check **weekly** in family mode, and at **each visit
    - profile: name, age, sex, height and weight (each optional with "don't know"), chair height (default 45 cm)
    - family or ASHA contact
 2. **DPDP consent** (COMPLIANCE §1): notice, clear "I agree", lawful-guardian path, and Withdraw / Delete all / Export my data in Settings.
-3. **Guided check flow**, voice plus captions at every step, with a 7-step progress bar:
+3. **Guided check flow**, voice plus captions at every step, with an 8-step progress bar (vision added 12-18 so all six ICOPE capacities are covered):
 
 | # | Step | Phone position | Time budget |
 |---|---|---|---|
@@ -48,7 +48,8 @@ Recommended cadence: a full check **weekly** in family mode, and at **each visit
 | 4 | Hearing: pick the phone up, put on earphones, DIN (20 triplets) | in hand | 110 s |
 | 5 | Mood: 2 questions | in hand | 25 s |
 | 6 | Vitality: 2 questions | in hand | 25 s |
-| 7 | Memory: recall plus orientation (month, weekday, place) | in hand | 40 s |
+| 7 | Vision: the ICOPE eye question (yes flags it) | in hand | 10 s |
+| 8 | Memory: recall plus orientation (month, weekday, place) | in hand | 40 s |
 | | Summary | in hand | 10 s |
 
    Target: a median of 5.5 minutes or less (first-time onboarding not counted).
@@ -69,7 +70,7 @@ Recommended cadence: a full check **weekly** in family mode, and at **each visit
 - **Grip index (experimental):** vibration plus IMU.
 - **Voice "stop"** during physical tests (only if FPS stays at 15 or above with ASR running).
 - **ASHA multi-profile:** "run check for…", full referral list, CSV export.
-- **Vision:** the ICOPE eye question, plus a near-vision card at a distance checked by the camera.
+- **Vision:** the ICOPE eye question (**done in Round 2**, step 7), plus a near-vision card at a distance checked by the camera (still P1).
 - **Daily or weekly reminder.**
 
 ### P2: final on the iQOO 16 (30-hour build)

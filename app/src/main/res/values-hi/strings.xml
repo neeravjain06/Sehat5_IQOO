@@ -244,4 +244,12 @@
     <string name="settings_contact">अलर्ट किसे जाए</string>
     <string name="contact_save">सेव करें</string>
     <string name="contact_remove">यह नंबर हटाएँ</string>
+    <string name="step_vision">नज़र</string>
+    <string name="q_vision">क्या आपको दूर की चीज़ें देखने या पढ़ने में दिक्कत होती है, या आपकी आँखों का इलाज चल रहा है?</string>
+    <string name="people_switch">दूसरे व्यक्ति की जाँच करें</string>
+    <string name="people_title">इस फ़ोन पर लोग</string>
+    <string name="people_body">जिसकी जाँच करनी है, उसका नाम छुएँ। जोड़ते समय हर व्यक्ति अपनी सहमति खुद देता है।</string>
+    <string name="people_add">नया व्यक्ति जोड़ें</string>
+    <string name="people_never">अभी कोई जाँच नहीं</string>
+    <string name="people_demo">डेमो</string>
 </resources>

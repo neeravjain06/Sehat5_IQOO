@@ -59,7 +59,7 @@ fun ProfileSteps(s: ObState, vm: OnboardingViewModel, onFinished: () -> Unit) {
                 title = title,
                 speak = "$title. $body",
                 onBack = vm::back,
-                primary = stringResource(R.string.next) to { vm.go(ObStep.CONTACT) },
+                primary = stringResource(R.string.next) to { vm.afterChair() },
             ) {
                 Para(body)
                 Text(stringResource(R.string.ob_chair_value, s.chairCm), style = MaterialTheme.typography.displayLarge)

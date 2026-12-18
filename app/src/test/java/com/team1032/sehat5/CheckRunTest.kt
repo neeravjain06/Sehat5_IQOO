@@ -14,8 +14,8 @@ class CheckRunTest {
     private fun run(at: String) = CheckRun(phase = RunPhase.RUNNING, index = CheckPlan.steps.indexOfFirst { it.id == at }, sessionId = 9)
 
     @Test
-    fun sevenStepsInPrdOrder() = assertEquals(
-        listOf("room", "memory_learn", "chair_rise", "hearing", "mood", "vitality", "memory_recall"),
+    fun eightStepsRecallLast() = assertEquals(
+        listOf("room", "memory_learn", "chair_rise", "hearing", "mood", "vitality", "vision", "memory_recall"),
         CheckPlan.steps.map { it.id },
     )
 

@@ -262,4 +262,13 @@
     <string name="settings_contact">Who gets alerts</string>
     <string name="contact_save">Save</string>
     <string name="contact_remove">Remove this number</string>
+    <string name="step_vision">Eyesight</string>
+    <string name="q_vision">Do you have trouble seeing things far away or reading, or are you having treatment for your eyes?</string>
+    <!-- ASHA multi-profile (P1) -->
+    <string name="people_switch">Check someone else</string>
+    <string name="people_title">People on this phone</string>
+    <string name="people_body">Tap a name to check that person. Each person agrees for themselves when added.</string>
+    <string name="people_add">Add a person</string>
+    <string name="people_never">No check yet</string>
+    <string name="people_demo">demo</string>
 </resources>

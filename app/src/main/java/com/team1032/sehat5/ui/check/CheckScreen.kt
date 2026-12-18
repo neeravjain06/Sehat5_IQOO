@@ -54,7 +54,7 @@ import com.team1032.sehat5.ui.theme.LocalSpeaker
 private val stepTitles = mapOf(
     "room" to R.string.step_room, "memory_learn" to R.string.step_memory_learn,
     "chair_rise" to R.string.step_chair_rise, "hearing" to R.string.step_hearing,
-    "mood" to R.string.step_mood, "vitality" to R.string.step_vitality,
+    "mood" to R.string.step_mood, "vitality" to R.string.step_vitality, "vision" to R.string.step_vision,
     "memory_recall" to R.string.step_memory_recall,
 )
 
