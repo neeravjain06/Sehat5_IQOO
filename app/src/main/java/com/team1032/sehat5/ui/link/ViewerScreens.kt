@@ -37,6 +37,8 @@ import com.team1032.sehat5.ui.components.ElderTextField
 import com.team1032.sehat5.ui.components.Para
 import com.team1032.sehat5.ui.results.ResultsScreen
 import com.team1032.sehat5.ui.results.ResultsViewModel
+import com.team1032.sehat5.ui.back
+import com.team1032.sehat5.ui.go
 import com.team1032.sehat5.ui.restartApp
 import com.team1032.sehat5.ui.settings.Confirm
 import com.team1032.sehat5.ui.settings.SettingsScreen
@@ -75,7 +77,7 @@ fun ViewerNav(c: AppContainer, s: AppSettings, person: PersonEntity?) {
             val bytes = withContext(Dispatchers.IO) {
                 runCatching { ctx.contentResolver.openInputStream(uri)?.use { readCapped(it) } }.getOrNull()
             }
-            vm.onFilePicked(bytes, onNeedCode = { nav.navigate("enter_code") }, onImported = {
+            vm.onFilePicked(bytes, onNeedCode = { nav.go("enter_code") }, onImported = {
                 nav.popBackStack("viewer_home", inclusive = false)
             })
         }
@@ -88,26 +90,26 @@ fun ViewerNav(c: AppContainer, s: AppSettings, person: PersonEntity?) {
             composable("viewer_home") {
                 val msg by vm.message.collectAsState()
                 val imports by vm.imports.collectAsState()
-                ViewerHomeScreen(c, person, msg, imports, onOpen = openFile, onConnect = { t -> vm.onConnect(t) {} }, onResults = { nav.navigate("results") },
-                    onSettings = { nav.navigate("settings") },
+                ViewerHomeScreen(c, person, msg, imports, onOpen = openFile, onConnect = { t -> vm.onConnect(t) {} }, onResults = { nav.go("results") },
+                    onSettings = { nav.go("settings") },
                     onRemove = { id -> scope.launch { c.health.deletePerson(id); c.settings.update { it.copy(activePersonId = null) } } })
             }
             composable("enter_code") {
                 val msg by vm.message.collectAsState()
                 EnterCodeScreen(msg, onNext = { t -> vm.onCode(t) { nav.popBackStack("viewer_home", inclusive = false) } },
-                    onBack = { vm.clearMessage(); nav.popBackStack() })
+                    onBack = { vm.clearMessage(); nav.back("enter_code") })
             }
             composable("results") {
                 val p = person ?: return@composable
                 val rvm: ResultsViewModel = viewModel { ResultsViewModel(c, p.toModel(), s.mode) }
-                ResultsScreen(rvm, onBack = { nav.popBackStack() }, viewer = true)
+                ResultsScreen(rvm, onBack = { nav.back("results") }, viewer = true)
             }
             composable("settings") {
                 SettingsScreen(
                     demoOn = false, onDemo = {}, asha = false, onMode = {}, onResetBaseline = {}, onContact = {},
                     viewer = true,
-                    onYourData = { nav.navigate("your_data") },
-                    onBack = { nav.popBackStack() },
+                    onYourData = { nav.go("your_data") },
+                    onBack = { nav.back("settings") },
                     onExport = { scope.launch { ctx.startActivity(c.dataRights.exportIntent(c.health, System.currentTimeMillis())) } },
                     onWithdraw = {},
                     onDeleteAll = { scope.launch { c.dataRights.deleteAll(); restartApp(ctx as Activity) } },
@@ -117,7 +119,7 @@ fun ViewerNav(c: AppContainer, s: AppSettings, person: PersonEntity?) {
                 val yvm: YourDataViewModel = viewModel { YourDataViewModel(c) }
                 YourDataScreen(yvm,
                     onExport = { scope.launch { ctx.startActivity(c.dataRights.exportIntent(c.health, System.currentTimeMillis())) } },
-                    onBack = { nav.popBackStack() })
+                    onBack = { nav.back("your_data") })
             }
         }
     }

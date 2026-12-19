@@ -30,8 +30,8 @@ interface ContactDao {
 @Dao
 interface CheckDao {
     @Insert suspend fun insertSession(s: CheckSessionEntity): Long
-    @Query("UPDATE check_session SET durationS = :durationS, perfJson = :perfJson, completed = 1 WHERE id = :id")
-    suspend fun finishSession(id: Long, durationS: Int, perfJson: String?)
+    @Query("UPDATE check_session SET durationS = :durationS, perfJson = :perfJson, completed = :completed WHERE id = :id")
+    suspend fun finishSession(id: Long, durationS: Int, perfJson: String?, completed: Boolean)
     @Query("SELECT * FROM check_session WHERE personId = :personId ORDER BY startedAt")
     suspend fun sessionsFor(personId: Long): List<CheckSessionEntity>
 

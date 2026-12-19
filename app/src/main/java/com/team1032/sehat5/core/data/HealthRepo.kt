@@ -38,7 +38,7 @@ class HealthRepo(private val db: Sehat5Database) {
     suspend fun addPerson(p: PersonEntity): Long = db.persons().insert(p)
     suspend fun updatePerson(p: PersonEntity) = db.persons().update(p)
 
-    suspend fun setContacts(personId: Long, contacts: List<ContactEntity>) {
+    suspend fun setContacts(personId: Long, contacts: List<ContactEntity>) = db.withTransaction {
         db.contacts().deleteFor(personId)
         contacts.forEach { db.contacts().insert(it.copy(id = 0, personId = personId)) }
     }
@@ -48,8 +48,9 @@ class HealthRepo(private val db: Sehat5Database) {
     suspend fun startSession(personId: Long, mode: Mode, now: Long, isDemo: Boolean = false): Long =
         db.checks().insertSession(CheckSessionEntity(personId = personId, startedAt = now, mode = mode.name, isDemo = isDemo))
 
-    suspend fun finishSession(sessionId: Long, durationS: Int, perfJson: String?) =
-        db.checks().finishSession(sessionId, durationS, perfJson)
+    /** [completed] is false when the check was ended before its last step. */
+    suspend fun finishSession(sessionId: Long, durationS: Int, perfJson: String?, completed: Boolean = true) =
+        db.checks().finishSession(sessionId, durationS, perfJson, completed)
 
     suspend fun saveMeasurements(m: List<Measurement>) = db.checks().insertMeasurements(m.map { it.toEntity() })
 
@@ -99,6 +100,8 @@ class HealthRepo(private val db: Sehat5Database) {
             measurements = db.checks().measurementsFor(p.id),
             alerts = db.checks().alertsFor(p.id),
             medicines = db.meds().allFor(p.id),
+            doses = db.meds().dosesSince(p.id, 0),
+            resets = db.checks().resetsFor(p.id),
         )
     }
 

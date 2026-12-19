@@ -14,6 +14,7 @@ import com.team1032.sehat5.core.voice.Speaker
 import com.team1032.sehat5.ui.AppNav
 import com.team1032.sehat5.ui.theme.LocalSpeaker
 import com.team1032.sehat5.ui.theme.Sehat5Theme
+import kotlinx.coroutines.launch
 
 // Single activity. AppCompatActivity (not ComponentActivity) so the per-app Hindi locale
 // also applies on Android 8 to 12.
@@ -24,7 +25,9 @@ class MainActivity : AppCompatActivity() {
 
     private fun readMed(i: Intent?) {
         val slot = i?.getIntExtra(Reminders.EXTRA_SLOT, 0) ?: 0
-        if (slot != 0) pendingMed.value = slot to i!!.getIntExtra(Reminders.EXTRA_DAY, 0)
+        if (slot == 0 || i!!.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0) return  // reopened from recents, not from the reminder
+        pendingMed.value = slot to i.getIntExtra(Reminders.EXTRA_DAY, 0)
+        i.removeExtra(Reminders.EXTRA_SLOT)  // once only
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -42,12 +45,20 @@ class MainActivity : AppCompatActivity() {
         }
         enableEdgeToEdge()
         speaker = Speaker(this)
-        readMed(intent)
+        if (savedInstanceState == null) readMed(intent)  // not again after a language switch
+        rememberLanguage()
         setContent {
             CompositionLocalProvider(LocalSpeaker provides speaker) {
                 Sehat5Theme { AppNav(pendingMed.value, onMedHandled = { pendingMed.value = null }) }
             }
         }
+    }
+
+    /** Reminders need the language when no screen is open; a switch recreates this activity, so this keeps up. */
+    private fun rememberLanguage() {
+        val lang = if (AppCompatDelegate.getApplicationLocales().toLanguageTags().startsWith("en")) "en" else "hi"
+        val c = (application as App).container
+        c.scope.launch { if (c.settings.current().language != lang) c.settings.update { it.copy(language = lang) } }
     }
 
     override fun onPause() {

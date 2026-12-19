@@ -1,5 +1,6 @@
 package com.team1032.sehat5.meds
 
+import com.team1032.sehat5.core.model.Measurement
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
@@ -17,6 +18,9 @@ object CheckDue {
     const val DEFAULT_MINUTE = 9 * 60
 
     private fun date(t: Long, zone: ZoneId): LocalDate = Instant.ofEpochMilli(t).atZone(zone).toLocalDate()
+
+    /** When something was last really measured. A check stopped at once leaves only "not done" rows and must not push the reminder out. */
+    fun lastDone(history: List<Measurement>): Long? = history.filter { !it.notDone }.maxOfOrNull { it.takenAt }
 
     fun dueDate(lastCheckAt: Long, zone: ZoneId = ZoneId.systemDefault()): LocalDate = date(lastCheckAt, zone).plusDays(CADENCE_DAYS)
 

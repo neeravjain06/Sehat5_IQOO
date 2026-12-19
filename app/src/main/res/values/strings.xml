@@ -204,7 +204,7 @@
     <string name="alert_change_hearing">Hearing speech in noise has been harder than usual.</string>
     <string name="alert_change_vision">Eyesight may need a check.</string>
     <string name="alert_change_mood">Mood has been low.</string>
-    <string name="alert_change_vitality">Appetite, weight or grip strength has dipped.</string>
+    <string name="alert_change_vitality">Appetite or weight has dipped.</string>
     <string name="alert_next_family">Please book a check-up for %1$s with a doctor, or talk to the local ASHA.</string>
     <string name="alert_next_asha">Please add %1$s to the next visits for a fuller check.</string>
     <string name="alert_footer">Sehat5 is a screening aid, not a diagnosis.</string>

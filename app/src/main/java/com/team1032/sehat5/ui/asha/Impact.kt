@@ -3,6 +3,8 @@ package com.team1032.sehat5.ui.asha
 import com.team1032.sehat5.core.data.db.AlertKinds
 import com.team1032.sehat5.core.data.db.AlertLogEntity
 import com.team1032.sehat5.core.data.db.CheckSessionEntity
+import java.time.Instant
+import java.time.ZoneId
 
 /** What one phone did over a period: the "value in numbers" an ASHA or a programme can report. */
 data class ImpactNumbers(
@@ -21,10 +23,10 @@ data class ImpactNumbers(
 object Impact {
     const val DAY_MS = 24L * 3600 * 1000
 
-    fun compute(sessions: List<CheckSessionEntity>, alerts: List<AlertLogEntity>, demoIds: Set<Long>, since: Long = 0): ImpactNumbers {
+    fun compute(sessions: List<CheckSessionEntity>, alerts: List<AlertLogEntity>, demoIds: Set<Long>, since: Long = 0, zone: ZoneId = ZoneId.systemDefault()): ImpactNumbers {
         val s = sessions.filter { it.completed && !it.isDemo && it.personId !in demoIds && it.startedAt >= since }
         val a = alerts.filter { it.personId !in demoIds && it.at >= since }
-        fun perPersonDay(kind: String) = a.filter { it.kind == kind }.map { it.personId to it.at / DAY_MS }.distinct().size
+        fun perPersonDay(kind: String) = a.filter { it.kind == kind }.map { it.personId to Instant.ofEpochMilli(it.at).atZone(zone).toLocalDate() }.distinct().size
         return ImpactNumbers(
             eldersScreened = s.map { it.personId }.distinct().size,
             checks = s.size,

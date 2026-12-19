@@ -20,6 +20,7 @@ import com.team1032.sehat5.core.data.HealthRepo
 import com.team1032.sehat5.core.data.SettingsRepo
 import com.team1032.sehat5.core.data.db.DoseLogEntity
 import com.team1032.sehat5.core.data.db.MedicineEntity
+import com.team1032.sehat5.core.data.db.PersonEntity
 import com.team1032.sehat5.core.data.db.Slots
 import com.team1032.sehat5.core.model.Mode
 
@@ -31,20 +32,31 @@ import com.team1032.sehat5.core.model.Mode
 class Reminders(private val context: Context, private val health: () -> HealthRepo, private val settings: SettingsRepo, private val now: () -> Long = System::currentTimeMillis) {
     private val alarms = context.getSystemService(AlarmManager::class.java)
 
-    fun createChannel() {
-        val ch = NotificationChannel(CHANNEL, context.getString(R.string.reminder_channel), NotificationManager.IMPORTANCE_HIGH)
+    suspend fun createChannel() {
+        val ch = NotificationChannel(CHANNEL, context.inAppLanguage(settings.current().language).getString(R.string.reminder_channel), NotificationManager.IMPORTANCE_HIGH)
         context.getSystemService(NotificationManager::class.java).createNotificationChannel(ch)
     }
 
     /** Medicines due in [slot] for the active person. */
     suspend fun dueIn(personId: Long, slot: Int): List<MedicineEntity> = health().medicines(personId).filter { it.slots and slot != 0 }
 
+    /** Who to remind, or null: not on a viewer or ASHA phone, not when switched off, never after consent was withdrawn. */
+    private suspend fun remindFor(): PersonEntity? {
+        val s = settings.current()
+        if (s.viewer || !s.remindersOn || s.mode == Mode.ASHA) return null
+        return s.activePersonId?.let { health().person(it) }?.takeIf { it.withdrawnAt == null }
+    }
+
+    /** Medicines of this slot not yet marked taken that day. */
+    private suspend fun stillDue(personId: Long, slot: Int, day: Int): List<MedicineEntity> {
+        val logged = health().dosesSince(personId, day).filter { it.day == day && it.slot == slot }.map { it.medicineId }.toSet()
+        return dueIn(personId, slot).filter { it.id !in logged }
+    }
+
     suspend fun reschedule() {
         alarms.cancel(fire(0, 0))
+        val pid = remindFor()?.id ?: return
         val s = settings.current()
-        if (s.viewer) return // alarm already cancelled above
-        val pid = s.activePersonId ?: return
-        if (!s.remindersOn || s.mode == Mode.ASHA) return
         val meds = health().medicines(pid)
         val used = meds.fold(0) { a, m -> a or m.slots }
         val today = ReminderPlan.dayKey(now())
@@ -56,62 +68,73 @@ class Reminders(private val context: Context, private val health: () -> HealthRe
         Log.i(TAG, "meds: next reminder slot ${next.slot} at ${java.util.Date(next.at)}")
     }
 
+    /** Its own alarm, so re-planning the next slot (which happens at every app start) doesn't drop the snooze. */
     fun snooze(slot: Int, day: Int) {
-        alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, now() + SNOOZE_MS, fire(slot, day))
-        NotificationManagerCompat.from(context).cancel(NOTIF_ID)
+        alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, now() + SNOOZE_MS, fire(slot, day, snoozed = true))
+        NotificationManagerCompat.from(context).cancel(NOTIF_BASE + slot)
     }
 
     suspend fun markTaken(personId: Long, slot: Int, day: Int) {
-        val logged = health().dosesSince(personId, day).filter { it.day == day && it.slot == slot }.map { it.medicineId }.toSet()
-        dueIn(personId, slot).filter { it.id !in logged }.forEach { health().logDose(DoseLogEntity(medicineId = it.id, day = day, slot = slot, takenAt = now())) }
-        NotificationManagerCompat.from(context).cancel(NOTIF_ID)
+        stillDue(personId, slot, day).forEach { health().logDose(DoseLogEntity(medicineId = it.id, day = day, slot = slot, takenAt = now())) }
+        NotificationManagerCompat.from(context).cancel(NOTIF_BASE + slot)
         reschedule()
     }
 
     /** Called by [ReminderReceiver] when an alarm fires. */
-    suspend fun notifyNow(slot: Int, day: Int) {
-        val s = settings.current()
-        val pid = s.activePersonId ?: return
-        val meds = dueIn(pid, slot)
-        if (meds.isNotEmpty() && s.remindersOn) {
-            val person = health().person(pid)
-            val title = context.getString(R.string.reminder_title, context.getString(slotLabel(slot)))
-            val text = meds.joinToString(", ") { it.name }
-            val open = PendingIntent.getActivity(context, 1,
+    suspend fun notifyNow(slot: Int, day: Int, snoozed: Boolean = false) {
+        val person = remindFor() ?: return
+        val used = health().medicines(person.id).fold(0) { a, m -> a or m.slots }
+        val slots = if (snoozed) listOf(slot) else ReminderPlan.ringNow(slot, day, now(), used, ReminderPlan.decode(settings.current().slotTimes))
+        slots.forEach { ring(person, it, day) }
+        reschedule()
+    }
+
+    /** One notification per slot, so a later slot never replaces one that is still waiting. */
+    private suspend fun ring(person: PersonEntity, slot: Int, day: Int) {
+        val pid = person.id
+        val meds = stillDue(pid, slot, day)
+        if (meds.isNotEmpty()) {
+            createChannel()  // names the channel in the app's language too
+            val text = context.inAppLanguage(settings.current().language)
+            val title = text.getString(R.string.reminder_title, text.getString(slotLabel(slot)))
+            val takenLabel = text.getString(R.string.reminder_taken)
+            val names = meds.joinToString(", ") { it.name }
+            val open = PendingIntent.getActivity(context, 100 + slot,
                 Intent(context, MainActivity::class.java).putExtra(EXTRA_SLOT, slot).putExtra(EXTRA_DAY, day)
                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP),
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
-            val taken = PendingIntent.getBroadcast(context, 2,
-                Intent(context, ReminderReceiver::class.java).setAction(ACTION_TAKEN).putExtra(EXTRA_SLOT, slot).putExtra(EXTRA_DAY, day),
+            val taken = PendingIntent.getBroadcast(context, 200 + slot,
+                Intent(context, ReminderReceiver::class.java).setAction(ACTION_TAKEN).putExtra(EXTRA_PERSON, pid).putExtra(EXTRA_SLOT, slot).putExtra(EXTRA_DAY, day),
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
             val n = NotificationCompat.Builder(context, CHANNEL)
                 .setSmallIcon(R.drawable.ic_launcher_fg)
-                .setContentTitle(if (person?.isDemo == true) "[Demo] $title" else title)
-                .setContentText(text)
-                .setStyle(NotificationCompat.BigTextStyle().bigText(text))
+                .setContentTitle(if (person.isDemo) "[Demo] $title" else title)
+                .setContentText(names)
+                .setStyle(NotificationCompat.BigTextStyle().bigText(names))
                 .setPriority(NotificationCompat.PRIORITY_HIGH)
                 .setCategory(NotificationCompat.CATEGORY_REMINDER)
                 .setContentIntent(open)
                 .setAutoCancel(true)
-                .addAction(0, context.getString(R.string.reminder_taken), taken)
+                .addAction(0, takenLabel, taken)
                 .build()
             if (Build.VERSION.SDK_INT < 33 || ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED) {
-                NotificationManagerCompat.from(context).notify(NOTIF_ID, n)
+                NotificationManagerCompat.from(context).notify(NOTIF_BASE + slot, n)
             }
         }
-        reschedule()
     }
 
-    private fun fire(slot: Int, day: Int) = PendingIntent.getBroadcast(context, 0,
-        Intent(context, ReminderReceiver::class.java).setAction(ACTION_FIRE).putExtra(EXTRA_SLOT, slot).putExtra(EXTRA_DAY, day),
+    private fun fire(slot: Int, day: Int, snoozed: Boolean = false) = PendingIntent.getBroadcast(context, if (snoozed) 300 + slot else 0,
+        Intent(context, ReminderReceiver::class.java).setAction(ACTION_FIRE).putExtra(EXTRA_SNOOZED, snoozed).putExtra(EXTRA_SLOT, slot).putExtra(EXTRA_DAY, day),
         PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
 
     companion object {
         const val CHANNEL = "medicine_reminders"
-        const val NOTIF_ID = 5
+        const val NOTIF_BASE = 50
         const val ACTION_FIRE = "com.team1032.sehat5.MED_FIRE"
         const val ACTION_TAKEN = "com.team1032.sehat5.MED_TAKEN"
         const val EXTRA_SLOT = "med_slot"
+        const val EXTRA_PERSON = "med_person"
+        const val EXTRA_SNOOZED = "med_snoozed"
         const val EXTRA_DAY = "med_day"
         const val SNOOZE_MS = 15 * 60 * 1000L
 

@@ -110,8 +110,10 @@ class RoomTest : MeasurementTest {
             var n = 0
             while (n < pcm.size) { val r = rec.read(pcm, n, pcm.size - n); if (r <= 0) break; n += r }
             RoomNoise.dbfs(pcm, n).also { Log.i(TAG, "room: %.1f dBFS".format(it)) }
+        } catch (e: IllegalStateException) {
+            Log.w(TAG, "room: mic busy", e); null  // another app holds it; the check goes on without a level
         } finally {
-            rec.stop(); rec.release()
+            runCatching { rec.stop() }; rec.release()
             pcm.fill(0)
         }
     }

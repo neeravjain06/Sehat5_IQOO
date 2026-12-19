@@ -15,6 +15,7 @@ import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import org.json.JSONObject
 import org.vosk.Model
 import org.vosk.Recognizer
@@ -54,13 +55,18 @@ class VoskAsr(private val context: Context, private val perf: PerfSink? = null) 
     }
 
     override suspend fun listen(grammar: List<String>, timeoutMs: Long): AsrResult {
-        val m = model ?: return NOTHING
         // The bundled model is Hindi only; in English the app is tap-only (decision 12-18).
         if (AppCompatDelegate.getApplicationLocales().toLanguageTags().startsWith("en")) return NOTHING
         if (ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) return NOTHING
+        // Cold start from a reminder: the model may still be loading.
+        if (model == null && loadLock.isLocked) withTimeoutOrNull(timeoutMs) { loadLock.withLock { } }
+        val m = model ?: return NOTHING
         val t0 = System.currentTimeMillis()
-        val rec = Recognizer(m, SAMPLE_RATE, Grammars.json(grammar)).apply { setWords(true) }
-        val service = SpeechService(rec, SAMPLE_RATE)
+        val rec = runCatching { Recognizer(m, SAMPLE_RATE, Grammars.json(grammar)).apply { setWords(true) } }
+            .getOrElse { Log.w(TAG, "asr: recogniser failed; taps only", it); return NOTHING }
+        // Throws when another app (a call, a recorder) holds the mic: the tap buttons still work.
+        val service = runCatching { SpeechService(rec, SAMPLE_RATE) }
+            .getOrElse { Log.w(TAG, "asr: mic busy; taps only", it); rec.close(); return NOTHING }
         return try {
             suspendCancellableCoroutine { cont ->
                 fun finish(r: AsrResult) {
@@ -76,7 +82,8 @@ class VoskAsr(private val context: Context, private val perf: PerfSink? = null) 
                     override fun onResult(hypothesis: String?) { parse(hypothesis)?.let { finish(it) } }
                     override fun onFinalResult(hypothesis: String?) = finish(parse(hypothesis) ?: NOTHING)
                     override fun onError(e: Exception?) { Log.w(TAG, "asr: error", e); finish(NOTHING) }
-                    override fun onTimeout() = finish(NOTHING)
+                    // Time ran out mid-sentence: keep what was already heard (the mic thread has ended by now).
+                    override fun onTimeout() { if (cont.isActive) finish(parse(rec.finalResult) ?: NOTHING) }
                 }, timeoutMs.toInt())
                 cont.invokeOnCancellation { service.cancel() }  // user tapped instead: stop the mic now
             }

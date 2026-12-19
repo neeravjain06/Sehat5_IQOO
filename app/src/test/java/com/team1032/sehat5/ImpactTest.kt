@@ -60,4 +60,13 @@ class ImpactTest {
     }
 
     @Test fun medianOdd() = assertEquals(3.0, Impact.median(listOf(5, 1, 3))!!, 0.0)
+
+    /** 00:30 and 23:30 on one Indian day fall on two UTC days; it is still one referral. */
+    @Test fun daysAreLocalDays() {
+        val zone = java.time.ZoneId.of("Asia/Kolkata")
+        fun t(d: Int, h: Int) = java.time.LocalDateTime.of(2026, 12, d, h, 30).atZone(zone).toInstant().toEpochMilli()
+        fun ref(at: Long) = AlertLogEntity(personId = 1, at = at, kind = AlertKinds.ASHA_REFERRAL, capacities = "MOBILITY", text = "")
+        assertEquals(1, Impact.compute(emptyList(), listOf(ref(t(10, 0)), ref(t(10, 23))), emptySet(), zone = zone).referralsSent)
+        assertEquals(2, Impact.compute(emptyList(), listOf(ref(t(10, 4)), ref(t(11, 4))), emptySet(), zone = zone).referralsSent)
+    }
 }

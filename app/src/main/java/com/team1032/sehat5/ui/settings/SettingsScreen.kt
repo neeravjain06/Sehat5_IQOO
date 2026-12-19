@@ -38,6 +38,7 @@ fun SettingsScreen(
     onExport: () -> Unit,
     onWithdraw: () -> Unit,
     onDeleteAll: () -> Unit,
+    onPerformance: (() -> Unit)? = null,
 ) {
     var confirm by remember { mutableStateOf<String?>(null) }
     val speaker = LocalSpeaker.current
@@ -81,6 +82,7 @@ fun SettingsScreen(
         }
         BigButton(stringResource(R.string.settings_delete), { confirm = "delete" })
         if (!viewer) BigButton(stringResource(if (demoOn) R.string.settings_demo_off else R.string.settings_demo_on), { onDemo(!demoOn) }, outlined = true)
+        if (onPerformance != null) BigButton(stringResource(R.string.diag_title), onPerformance, outlined = true)
         Text(stringResource(R.string.settings_about), style = MaterialTheme.typography.titleLarge)
         Para(stringResource(R.string.about_body, stringResource(R.string.privacy_contact)))
     }

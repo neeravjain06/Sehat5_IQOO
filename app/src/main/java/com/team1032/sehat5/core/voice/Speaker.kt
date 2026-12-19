@@ -5,7 +5,9 @@ import android.speech.tts.TextToSpeech
 import android.util.Log
 import com.team1032.sehat5.TAG
 import android.speech.tts.UtteranceProgressListener
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlinx.coroutines.withTimeoutOrNull
 import java.util.Locale
 import java.util.concurrent.ConcurrentHashMap
 import kotlin.coroutines.Continuation
@@ -70,14 +72,20 @@ class Speaker(context: Context) {
      */
     suspend fun sayAndWait(text: String, locale: Locale = currentLocale()) {
         last = text to locale
+        pending = null
+        // Opened from a reminder, the app starts cold and the engine needs a moment: wait, don't skip the line.
+        if (!ready) withTimeoutOrNull(READY_MS) { hindiVoice.first { it != null } }
         val engine = tts
         if (engine == null || !ready || !voiceFor(engine, locale)) return
         val id = "w${seq++}"
-        suspendCancellableCoroutine { cont ->
-            waiting[id] = cont
-            cont.invokeOnCancellation { waiting.remove(id); engine.stop() }
-            engine.setSpeechRate(0.85f)
-            if (engine.speak(text, TextToSpeech.QUEUE_FLUSH, null, id) != TextToSpeech.SUCCESS) waiting.remove(id)?.resume(Unit)
+        // Some engines never report the end of a line; the step must go on anyway.
+        withTimeoutOrNull(5_000L + text.length * 200L) {
+            suspendCancellableCoroutine { cont ->
+                waiting[id] = cont
+                cont.invokeOnCancellation { waiting.remove(id); engine.stop() }
+                engine.setSpeechRate(0.85f)
+                if (engine.speak(text, TextToSpeech.QUEUE_FLUSH, null, id) != TextToSpeech.SUCCESS) waiting.remove(id)?.resume(Unit)
+            }
         }
     }
 
@@ -88,7 +96,13 @@ class Speaker(context: Context) {
 
     fun stop() { tts?.stop(); VoiceGate.done(null) }
 
-    fun shutdown() { tts?.shutdown(); tts = null }
+    fun shutdown() {
+        tts?.shutdown(); tts = null; ready = false
+        VoiceGate.done(null)  // no callback will come for a line that was cut off here
+        waiting.keys.toList().forEach { waiting.remove(it)?.resume(Unit) }
+    }
+
+    private companion object { const val READY_MS = 4_000L }
 
     private fun currentLocale(): Locale {
         val tag = androidx.appcompat.app.AppCompatDelegate.getApplicationLocales().toLanguageTags()

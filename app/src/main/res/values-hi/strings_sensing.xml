@@ -75,4 +75,14 @@
     <string name="diag_temp">सबसे ज़्यादा तापमान</string>
     <string name="diag_thermal">गर्मी का स्तर</string>
     <string name="diag_memory">सबसे ज़्यादा मेमोरी</string>
+    <string name="step_grip">हाथ की पकड़</string>
+    <string name="grip_intro">कृपया बैठ जाएँ। फ़ोन का निचला हिस्सा अपने मज़बूत हाथ में पकड़ें और बाँह गोद में टिका लें। फ़ोन काँपेगा। तीन बार, पहले इसे हल्के से पकड़ें, फिर ज़ोर से दबाएँ। साँस सामान्य रखें, और दर्द हो तो रुक जाएँ।</string>
+    <string name="grip_light">हल्के से पकड़ें</string>
+    <string name="grip_firm">अब पूरी ताकत से दबाएँ</string>
+    <string name="grip_rest">हाथ ढीला छोड़ दें</string>
+    <string name="grip_round">बारी %1$d, कुल %2$d</string>
+    <string name="grip_done">धन्यवाद। यह हिस्सा पूरा हुआ।</string>
+    <string name="grip_failed">इस बार फ़ोन नाप नहीं पाया। कोई बात नहीं।</string>
+    <string name="grip_skip">यह चरण छोड़ें</string>
+    <string name="grip_experimental">प्रायोगिक। यह आपकी तुलना सिर्फ़ आपसे ही करता है और आपके नतीजे नहीं बदलता।</string>
 </resources>

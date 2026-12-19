@@ -18,6 +18,7 @@ import com.team1032.sehat5.R
 import com.team1032.sehat5.TAG
 import com.team1032.sehat5.core.data.HealthRepo
 import com.team1032.sehat5.core.data.SettingsRepo
+import com.team1032.sehat5.core.data.db.PersonEntity
 import com.team1032.sehat5.core.model.Mode
 
 /**
@@ -28,19 +29,23 @@ import com.team1032.sehat5.core.model.Mode
 class CheckReminder(private val context: Context, private val health: () -> HealthRepo, private val settings: SettingsRepo, private val now: () -> Long = System::currentTimeMillis) {
     private val alarms = context.getSystemService(AlarmManager::class.java)
 
-    fun createChannel() {
-        val ch = NotificationChannel(CHANNEL, context.getString(R.string.check_channel), NotificationManager.IMPORTANCE_DEFAULT)
+    suspend fun createChannel() {
+        val ch = NotificationChannel(CHANNEL, context.inAppLanguage(settings.current().language).getString(R.string.check_channel), NotificationManager.IMPORTANCE_DEFAULT)
         context.getSystemService(NotificationManager::class.java).createNotificationChannel(ch)
     }
 
-    suspend fun lastCheckAt(personId: Long): Long? = health().history(personId).maxOfOrNull { it.takenAt }
+    suspend fun lastCheckAt(personId: Long): Long? = CheckDue.lastDone(health().history(personId))
+
+    /** Who to remind, or null: not on a viewer or ASHA phone, not when switched off, never after consent was withdrawn. */
+    private suspend fun remindFor(): PersonEntity? {
+        val s = settings.current()
+        if (s.viewer || !s.checkReminderOn || s.mode == Mode.ASHA) return null
+        return s.activePersonId?.let { health().person(it) }?.takeIf { it.withdrawnAt == null }
+    }
 
     suspend fun reschedule() {
         alarms.cancel(fire())
-        val s = settings.current()
-        if (s.viewer) return // alarm already cancelled above
-        val pid = s.activePersonId ?: return
-        if (!s.checkReminderOn || s.mode == Mode.ASHA) return
+        val pid = remindFor()?.id ?: return
         val at = CheckDue.nextRing(lastCheckAt(pid), now())
         alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, fire())
         Log.i(TAG, "check: next weekly reminder at ${java.util.Date(at)}")
@@ -48,20 +53,20 @@ class CheckReminder(private val context: Context, private val health: () -> Heal
 
     /** Called by [ReminderReceiver]. Rings only if a check really is due today (it may have been done since). */
     suspend fun notifyNow() {
-        val s = settings.current()
-        val pid = s.activePersonId
-        if (pid != null && s.checkReminderOn && s.mode != Mode.ASHA) {
-            val left = CheckDue.daysLeft(lastCheckAt(pid), now())
+        val person = remindFor()
+        if (person != null) {
+            val left = CheckDue.daysLeft(lastCheckAt(person.id), now())
             if (left == null || left <= 0) {
-                val person = health().person(pid)
-                val title = context.getString(R.string.check_due_title)
-                val text = context.getString(R.string.check_due_text, person?.name.orEmpty())
+                createChannel()
+                val local = context.inAppLanguage(settings.current().language)
+                val title = local.getString(R.string.check_due_title)
+                val text = local.getString(R.string.check_due_text, person.name)
                 val open = PendingIntent.getActivity(context, 11,
                     Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP),
                     PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
                 val n = NotificationCompat.Builder(context, CHANNEL)
                     .setSmallIcon(R.drawable.ic_launcher_fg)
-                    .setContentTitle(if (person?.isDemo == true) "[Demo] $title" else title)
+                    .setContentTitle(if (person.isDemo) "[Demo] $title" else title)
                     .setContentText(text)
                     .setStyle(NotificationCompat.BigTextStyle().bigText(text))
                     .setCategory(NotificationCompat.CATEGORY_REMINDER)

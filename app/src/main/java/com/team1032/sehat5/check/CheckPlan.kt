@@ -1,5 +1,6 @@
 package com.team1032.sehat5.check
 
+import com.team1032.sehat5.BuildConfig
 import com.team1032.sehat5.core.model.Capacity
 import com.team1032.sehat5.core.model.Measurement
 import com.team1032.sehat5.core.model.Metrics
@@ -19,13 +20,15 @@ data class StepDef(
 )
 
 object CheckPlan {
-    val steps = listOf(
+    val steps = listOfNotNull(
         StepDef("room", null, emptyList(), owner = "Neerav"),
         StepDef("memory_learn", Capacity.COGNITION, emptyList(), owner = "Sahil"),
         StepDef("chair_rise", Capacity.MOBILITY, listOf(Metrics.STS_TIME_S), physical = true, owner = "Neerav"),
         StepDef("hearing", Capacity.HEARING, listOf(Metrics.DIN_SRT_DB), owner = "Neerav"),
         StepDef("mood", Capacity.MOOD, listOf(Metrics.MOOD_YES), owner = "Sahil"),
         StepDef("vitality", Capacity.VITALITY, listOf(Metrics.VITALITY_YES), owner = "Sahil"),
+        // Experimental, only in builds made with -Psehat5.grip=true.
+        if (BuildConfig.GRIP) StepDef("grip", Capacity.VITALITY, listOf(Metrics.GRIP_INDEX), physical = true, owner = "Neerav") else null,
         // Vision before recall, so recall keeps the longest delay after learning the words.
         StepDef("vision", Capacity.VISION, listOf(com.team1032.sehat5.steps.questions.Vision.VISION_YES), owner = "Sahil"),
         StepDef("memory_recall", Capacity.COGNITION, listOf(Metrics.RECALL_WORDS, Metrics.ORIENTATION_CORRECT), owner = "Sahil"),
@@ -56,14 +59,19 @@ data class CheckRun(
     val startedAt: Long = 0L,
     val sessionId: Long = 0L,
     val lowBattery: Boolean = false,
+    /** Ended or abandoned before the last step: the rows count, the check itself doesn't count as finished. */
+    val endedEarly: Boolean = false,
 ) {
     val step: StepDef get() = CheckPlan.steps[index]
     val total: Int get() = CheckPlan.steps.size
     val isLast: Boolean get() = index == CheckPlan.steps.lastIndex
 
+    /** Only the step on screen may end itself, and only once: a late or repeated result is dropped. */
+    fun accepts(stepId: String): Boolean = phase == RunPhase.RUNNING && step.id == stepId
+
     /** A step finished with results: keep them and move on (or finish). */
     fun completed(results: List<Measurement>): CheckRun =
-        advance(collected + results)
+        if (phase == RunPhase.RUNNING) advance(collected + results) else this
 
     /**
      * The helper pressed STOP (or system back): this step is saved as NOT_DONE "stop" and we ask
@@ -71,17 +79,19 @@ data class CheckRun(
      * via onResult with a notDone row (convention agreed 12-18).
      */
     fun stopped(personId: Long, now: Long): CheckRun =
-        copy(collected = collected + CheckPlan.notDone(step, "stop", personId, sessionId, now), phase = RunPhase.STOPPED)
+        if (phase != RunPhase.RUNNING && phase != RunPhase.PAUSED) this
+        else copy(collected = collected + CheckPlan.notDone(step, "stop", personId, sessionId, now), phase = RunPhase.STOPPED)
 
     /** A step called onAbort: abandon the whole check. This step is saved as NOT_DONE [reason]; later steps are not recorded. */
     fun abandoned(reason: String, personId: Long, now: Long): CheckRun =
-        copy(collected = collected + CheckPlan.notDone(step, reason, personId, sessionId, now), phase = RunPhase.SAVING)
+        if (phase != RunPhase.RUNNING) this
+        else copy(collected = collected + CheckPlan.notDone(step, reason, personId, sessionId, now), phase = RunPhase.SAVING, endedEarly = !isLast)
 
-    /** After a STOP, the helper chose to carry on with the next step. */
-    fun continueAfterStop(): CheckRun = advance(collected)
+    /** After a STOP, the helper chose to carry on with the next step (after the last one, the check is over). */
+    fun continueAfterStop(): CheckRun = if (phase == RunPhase.STOPPED) advance(collected) else this
 
     /** After a STOP, the helper chose to end the check. Remaining steps are not recorded. */
-    fun endNow(): CheckRun = copy(phase = RunPhase.SAVING)
+    fun endNow(): CheckRun = if (phase == RunPhase.STOPPED) copy(phase = RunPhase.SAVING, endedEarly = !isLast) else this
 
     private fun advance(all: List<Measurement>): CheckRun =
         if (isLast) copy(collected = all, phase = RunPhase.SAVING)

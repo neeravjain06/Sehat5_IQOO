@@ -75,4 +75,14 @@
     <string name="diag_temp">Highest temperature</string>
     <string name="diag_thermal">Heat level</string>
     <string name="diag_memory">Peak memory</string>
+    <string name="step_grip">Grip</string>
+    <string name="grip_intro">Please sit down. Hold the lower half of the phone in your stronger hand, with your arm resting on your lap. The phone will buzz. Three times, you will hold it gently and then squeeze it hard. Keep breathing normally, and stop if it hurts.</string>
+    <string name="grip_light">Hold it gently</string>
+    <string name="grip_firm">Now squeeze as hard as you can</string>
+    <string name="grip_rest">Relax your hand</string>
+    <string name="grip_round">Round %1$d of %2$d</string>
+    <string name="grip_done">Thank you. This part is finished.</string>
+    <string name="grip_failed">The phone could not measure it this time. That is okay.</string>
+    <string name="grip_skip">Skip this step</string>
+    <string name="grip_experimental">Experimental. It compares you only with yourself and does not change your results.</string>
 </resources>

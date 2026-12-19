@@ -73,6 +73,7 @@ fun PoseCamera(front: Boolean, modifier: Modifier, onFrame: (PoseFrame, Long) ->
         val main = ContextCompat.getMainExecutor(ctx)
         var landmarker: PoseLandmarker? = null
         var modelFailed = false
+        var badFrames = 0
         var lastMs = 0L
         val ratio = ResolutionSelector.Builder().setAspectRatioStrategy(AspectRatioStrategy.RATIO_4_3_FALLBACK_AUTO_STRATEGY).build()
         val preview = Preview.Builder().setResolutionSelector(ratio).build().also { it.surfaceProvider = previewView.surfaceProvider }
@@ -97,7 +98,12 @@ fun PoseCamera(front: Boolean, modifier: Modifier, onFrame: (PoseFrame, Long) ->
                 }
                 val bmp = upright(it)
                 val t0 = SystemClock.elapsedRealtime()
-                val res = lm.detectForVideo(BitmapImageBuilder(bmp).build(), t)
+                val res = try { lm.detectForVideo(BitmapImageBuilder(bmp).build(), t).also { badFrames = 0 } } catch (e: Exception) {
+                    // Uncaught here it would close the app mid-check. Skip a bad frame; after a few, offer the tap counter.
+                    Log.w(TAG, "pose: frame failed", e)
+                    if (++badFrames >= 5) { modelFailed = true; main.execute { onError("model") } }
+                    return@setAnalyzer
+                }
                 val inferMs = SystemClock.elapsedRealtime() - t0
                 val pts = res.landmarks().firstOrNull()?.map { p ->
                     Landmark(p.x(), p.y(), p.visibility().orElse(0f))

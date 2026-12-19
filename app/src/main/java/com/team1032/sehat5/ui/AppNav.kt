@@ -32,6 +32,7 @@ import com.team1032.sehat5.R
 import com.team1032.sehat5.check.CheckViewModel
 import com.team1032.sehat5.core.data.toModel
 import com.team1032.sehat5.ui.check.CheckScreen
+import com.team1032.sehat5.ui.components.BigButton
 import com.team1032.sehat5.ui.components.DemoBanner
 import com.team1032.sehat5.ui.components.ElderScreen
 import com.team1032.sehat5.ui.components.Para
@@ -55,18 +56,20 @@ import com.team1032.sehat5.ui.results.ResultsScreen
 import com.team1032.sehat5.ui.results.ResultsViewModel
 import com.team1032.sehat5.ui.onboarding.OnboardingFlow
 import com.team1032.sehat5.ui.onboarding.OnboardingViewModel
+import com.team1032.sehat5.ui.settings.Confirm
 import com.team1032.sehat5.ui.settings.ContactScreen
 import com.team1032.sehat5.ui.settings.SettingsScreen
 import com.team1032.sehat5.ui.settings.YourDataScreen
 import com.team1032.sehat5.ui.settings.YourDataViewModel
+import com.team1032.sehat5.ui.theme.LocalSpeaker
 import kotlinx.coroutines.launch
 import kotlin.system.exitProcess
 
 @Composable
 fun container(): AppContainer = (LocalContext.current.applicationContext as App).container
 
-@Composable
 /** [pendingMed]: (slot, day) from a tapped medicine reminder; opens the medicine-time screen once. */
+@Composable
 fun AppNav(pendingMed: Pair<Int, Int>? = null, onMedHandled: () -> Unit = {}) {
     val c = container()
     val app: AppViewModel = viewModel { AppViewModel(c) }
@@ -83,143 +86,146 @@ fun AppNav(pendingMed: Pair<Int, Int>? = null, onMedHandled: () -> Unit = {}) {
     if (s.viewer) { com.team1032.sehat5.ui.link.ViewerNav(c, s, person); return }
     val p = person ?: return Box(Modifier.fillMaxSize())
 
-    if (p.withdrawnAt != null) {
-        WithdrawnFlow(onAgree = { optIn -> app.reconsent(optIn) }, asha = s.mode == Mode.ASHA)
-        return
-    }
-
     val nav = rememberNavController()
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
     val demo = s.demoMode || p.isDemo
-    LaunchedEffect(pendingMed) {
-        pendingMed?.let { (slot, day) -> nav.navigate("medtime/$slot/$day"); onMedHandled() }
+    val withdrawn = p.withdrawnAt != null
+    val export: () -> Unit = { scope.launch { ctx.startActivity(c.dataRights.exportIntent(c.health, System.currentTimeMillis())) } }
+    val deleteAll: () -> Unit = { scope.launch { c.dataRights.deleteAll(); restartApp(ctx as Activity) } }
+    LaunchedEffect(pendingMed, withdrawn) {
+        // After "stop using my data" only the withdrawn home is left; no check, results or medicine screen stays open.
+        if (withdrawn) nav.popBackStack("home", inclusive = false)
+        pendingMed?.let { (slot, day) -> if (!withdrawn) nav.go("medtime/$slot/$day"); onMedHandled() }
     }
     // COMPLIANCE §4: while demo data is on, every screen carries the banner, including the check.
     Column(Modifier.fillMaxSize()) {
     if (demo) DemoBanner(Modifier.statusBarsPadding())
     NavHost(nav, startDestination = "home", modifier = Modifier.weight(1f).then(if (demo) Modifier.consumeWindowInsets(WindowInsets.statusBars) else Modifier)) {
         composable("home") {
-            HomeScreen(
+            if (withdrawn) WithdrawnHome(
+                asha = s.mode == Mode.ASHA,
+                onAgree = { optIn -> app.reconsent(optIn) },
+                onPeople = { nav.go("people") },
+                demoOn = s.demoMode, onDemoOff = { app.setDemo(false) },
+                onExport = export, onDeleteAll = deleteAll,
+            ) else HomeScreen(
                 person = p,
                 lastCheckAt = lastCheckAt,
                 asha = s.mode == Mode.ASHA,
                 daysToCheck = if (s.mode == Mode.ASHA) null else com.team1032.sehat5.meds.CheckDue.daysLeft(lastCheckAt, System.currentTimeMillis()),
-                onReferrals = { nav.navigate("referrals") },
-                onPeople = { nav.navigate("people") },
-                onMedicines = { nav.navigate("meds") },
+                onReferrals = { nav.go("referrals") },
+                onPeople = { nav.go("people") },
+                onMedicines = { nav.go("meds") },
                 today = { if (s.mode != Mode.ASHA) TodayMeds(c, p.id) },
-                onStart = { nav.navigate("check") },
-                onResults = { nav.navigate("results") },
-                onSettings = { nav.navigate("settings") },
+                onStart = { nav.go("check") },
+                onResults = { nav.go("results") },
+                onSettings = { nav.go("settings") },
             )
         }
         composable("settings") {
             SettingsScreen(
                 demoOn = s.demoMode,
-                onDemo = { on -> app.setDemo(on); nav.popBackStack() },
+                onDemo = { on -> app.setDemo(on); nav.back("settings") },
                 asha = s.mode == Mode.ASHA,
                 onMode = { asha -> app.setMode(asha) },
                 onResetBaseline = { app.resetBaseline() },
-                onContact = { nav.navigate("contact") },
-                onMedicines = { nav.navigate("meds") },
-                onYourData = { nav.navigate("your_data") },
+                onContact = { nav.go("contact") },
+                onMedicines = { nav.go("meds") },
+                onYourData = { nav.go("your_data") },
                 elder = s.mode == Mode.FAMILY && !s.viewer,
-                onFamilyLink = { nav.navigate("family_link") },
+                onFamilyLink = { nav.go("family_link") },
                 checkReminderOn = s.checkReminderOn,
                 onCheckReminder = { on -> app.setCheckReminder(on) },
-                onBack = { nav.popBackStack() },
-                onExport = { scope.launch { ctx.startActivity(c.dataRights.exportIntent(c.health, System.currentTimeMillis())) } },
+                onBack = { nav.back("settings") },
+                onExport = export,
                 onWithdraw = { app.withdraw() },
-                onDeleteAll = {
-                    scope.launch {
-                        c.dataRights.deleteAll()
-                        restartApp(ctx as Activity)
-                    }
-                },
+                onDeleteAll = deleteAll,
+                onPerformance = { nav.go("performance") },
             )
         }
         composable("your_data") {
             val vm: YourDataViewModel = viewModel { YourDataViewModel(c) }
             YourDataScreen(
                 vm,
-                onExport = { scope.launch { ctx.startActivity(c.dataRights.exportIntent(c.health, System.currentTimeMillis())) } },
-                onBack = { nav.popBackStack() },
+                onExport = export,
+                onBack = { nav.back("your_data") },
             )
         }
+        composable("performance") { com.team1032.sehat5.perf.DiagnosticsScreen(c.perf, onBack = { nav.back("performance") }) }
         composable("check") {
             val person = p.toModel()
             val vm: CheckViewModel = viewModel { CheckViewModel(c, person, s) }
-            CheckScreen(vm, onExit = { nav.popBackStack() }, onDone = {
-                nav.navigate("results") { popUpTo("home") }
+            CheckScreen(vm, onExit = { nav.back("check") }, onDone = {
+                nav.navigate("results") { popUpTo("home"); launchSingleTop = true }
             })
         }
         composable("meds") {
             val vm: MedsViewModel = viewModel { MedsViewModel(c, p.id) }
-            MedicinesScreen(vm, onBack = { nav.popBackStack() }, onScan = { nav.navigate("meds_scan") },
-                onStrip = { nav.navigate("meds_strip") }, onTimes = { nav.navigate("meds_times") })
+            MedicinesScreen(vm, onBack = { nav.back("meds") }, onScan = { nav.go("meds_scan") },
+                onStrip = { nav.go("meds_strip") }, onTimes = { nav.go("meds_times") })
         }
-        composable("meds_times") { ReminderTimesScreen(c, onBack = { nav.popBackStack() }) }
+        composable("meds_times") { ReminderTimesScreen(c, onBack = { nav.back("meds_times") }) }
         composable("meds_strip") {
             val meds by c.health.observeMedicines(p.id).collectAsState(initial = emptyList())
-            StripCheckScreen(meds, onBack = { nav.popBackStack() })
+            StripCheckScreen(meds, onBack = { nav.back("meds_strip") })
         }
         composable("meds_scan") {
             ScanScreen(onAdd = { names, slots ->
-                scope.launch {
+                // Only the first tap adds: the second would list every medicine twice.
+                if (nav.back("meds_scan")) scope.launch {
                     names.forEach { n -> c.health.addMedicine(MedicineEntity(personId = p.id, name = n.trim(), slots = slots, createdAt = System.currentTimeMillis())) }
                     c.reminders.reschedule()
                 }
-                nav.popBackStack()
-            }, onBack = { nav.popBackStack() })
+            }, onBack = { nav.back("meds_scan") })
         }
         composable("medtime/{slot}/{day}") { e ->
             val slot = e.arguments?.getString("slot")?.toIntOrNull() ?: 0
             val day = e.arguments?.getString("day")?.toIntOrNull() ?: 0
-            MedicineTimeScreen(c, p.id, p.name, slot, day, onDone = { nav.popBackStack("home", inclusive = false) })
+            MedicineTimeScreen(c, p.id, p.name, slot, day, onDone = { nav.back("medtime/{slot}/{day}") })
         }
         composable("people") {
-            PeopleScreen(c, p.id, onPick = { id -> app.setActive(id); nav.popBackStack() }, onAdd = { nav.navigate("add_person") }, onBack = { nav.popBackStack() })
+            PeopleScreen(c, p.id, onPick = { id -> app.setActive(id); nav.back("people") }, onAdd = { nav.go("add_person") }, onBack = { nav.back("people") })
         }
         composable("add_person") {
             val ob: OnboardingViewModel = viewModel { OnboardingViewModel(c, addPerson = true) }
-            OnboardingFlow(ob, onFinished = { nav.popBackStack("home", inclusive = false) }, onCancel = { nav.popBackStack() })
+            OnboardingFlow(ob, onFinished = { nav.popBackStack("home", inclusive = false) }, onCancel = { nav.back("add_person") })
         }
         composable("contact") {
-            ContactScreen(c, p.id, asha = s.mode == Mode.ASHA, onDone = { nav.popBackStack() })
+            ContactScreen(c, p.id, asha = s.mode == Mode.ASHA, onDone = { nav.back("contact") })
         }
         composable("referrals") {
             val vm: ReferralViewModel = viewModel { ReferralViewModel(c) }
-            ReferralScreen(vm, onBack = { nav.popBackStack() })
+            ReferralScreen(vm, onBack = { nav.back("referrals") })
         }
         composable("results") {
             val person = p.toModel()
             val vm: ResultsViewModel = viewModel { ResultsViewModel(c, person, s.mode) }
             val linked by produceState(false, p.id) { value = !s.viewer && c.health.outgoingLink(p.id) != null }
-            ResultsScreen(vm, onBack = { nav.popBackStack() },
+            ResultsScreen(vm, onBack = { nav.back("results") },
                 onSendUpdate = if (linked) ({ scope.launch { shareUpdate(ctx, c, p.id) } }) else null)
         }
         composable("family_link") {
-            FamilyLinkScreen(c, p.id, p.name, onBack = { nav.popBackStack() })
+            FamilyLinkScreen(c, p.id, p.name, onBack = { nav.back("family_link") })
         }
     }
     }
 }
 
-/** After a withdrawal, nothing is collected until the person reads the notice and agrees again. */
+/**
+ * After a withdrawal nothing is collected until the person reads the notice and agrees again. The other
+ * data rights stay one tap away (copy, delete), and an ASHA can go on to the next person.
+ */
 @Composable
-private fun WithdrawnFlow(onAgree: (Boolean) -> Unit, asha: Boolean) {
+private fun WithdrawnHome(
+    asha: Boolean, onAgree: (Boolean) -> Unit, onPeople: () -> Unit,
+    demoOn: Boolean, onDemoOff: () -> Unit, onExport: () -> Unit, onDeleteAll: () -> Unit,
+) {
     var reading by remember { mutableStateOf(false) }
     var optIn by remember { mutableStateOf(false) }
-    if (!reading) {
-        val title = stringResource(R.string.withdrawn_title)
-        val body = stringResource(R.string.withdrawn_body)
-        ElderScreen(
-            title = title,
-            speak = "$title. $body",
-            primary = stringResource(R.string.withdrawn_agree_again) to { reading = true },
-        ) { Para(body) }
-    } else {
+    var confirmDelete by remember { mutableStateOf(false) }
+    if (reading) {
+        androidx.activity.compose.BackHandler { reading = false }
         ConsentScreen(
             asha = asha,
             alertsOptIn = optIn,
@@ -227,6 +233,22 @@ private fun WithdrawnFlow(onAgree: (Boolean) -> Unit, asha: Boolean) {
             onAgree = { onAgree(optIn) },
             onDecline = { reading = false },
         )
+        return
+    }
+    val title = stringResource(R.string.withdrawn_title)
+    val body = stringResource(R.string.withdrawn_body)
+    ElderScreen(title = title, speak = "$title. $body", primary = stringResource(R.string.withdrawn_agree_again) to { reading = true }) {
+        Para(body)
+        if (asha) BigButton(stringResource(R.string.people_switch), onPeople, outlined = true)
+        if (demoOn) BigButton(stringResource(R.string.settings_demo_off), onDemoOff, outlined = true)
+        BigButton(stringResource(R.string.settings_export), onExport, outlined = true)
+        BigButton(stringResource(R.string.settings_delete), { confirmDelete = true }, outlined = true)
+    }
+    if (confirmDelete) {
+        val speaker = LocalSpeaker.current
+        val text = stringResource(R.string.settings_delete_body)
+        Confirm(text, stringResource(R.string.settings_delete_confirm), onConfirm = { confirmDelete = false; onDeleteAll() },
+            onDismiss = { confirmDelete = false }, onShow = { speaker?.say(text) })
     }
 }
 

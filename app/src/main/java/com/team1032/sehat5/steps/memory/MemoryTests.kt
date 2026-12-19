@@ -33,9 +33,11 @@ import com.team1032.sehat5.core.model.PerfSink
 import com.team1032.sehat5.core.model.Person
 import com.team1032.sehat5.core.voice.Grammars
 import com.team1032.sehat5.core.voice.VoiceQuality
+import com.team1032.sehat5.core.voice.hearWords
 import com.team1032.sehat5.sensing.room.RoomNoise
 import com.team1032.sehat5.ui.components.BigButton
 import com.team1032.sehat5.ui.components.Para
+import com.team1032.sehat5.ui.components.TapGuard
 import com.team1032.sehat5.ui.theme.Brand
 import com.team1032.sehat5.ui.theme.LocalSpeaker
 
@@ -58,7 +60,7 @@ class MemoryLearnTest(private val asr: Asr? = null) : MeasurementTest {
         LaunchedEffect(replays) {
             speaker?.sayAndWait(prompt)
             val a = asr ?: return@LaunchedEffect
-            val heard = Grammars.recall(a.listen(Grammars.RECALL, LEARN_LISTEN_MS).text)
+            val heard = a.hearWords(LEARN_LISTEN_MS, enough = { it.containsAll(targets) })
             if (heard.containsAll(targets)) onResult(emptyList())
         }
         Para(prompt)
@@ -87,6 +89,7 @@ class MemoryRecallTest(private val asr: Asr? = null, private val now: () -> Long
         var weekday by remember { mutableIntStateOf(0) }
         var byVoice by remember { mutableStateOf(false) }
         val order = remember { MemoryScoring.gridOrder(now()) }
+        val taps = remember { TapGuard() }  // a double tap must not answer the next question too
         val words = stringArrayResource(R.array.memory_words)
         val months = stringArrayResource(R.array.months)
         val days = stringArrayResource(R.array.weekdays)
@@ -113,10 +116,12 @@ class MemoryRecallTest(private val asr: Asr? = null, private val now: () -> Long
         // Speak, then listen. Words: voice adds to the taps and the person confirms with the button.
         // Month, weekday, place: a confident voice answer moves on, exactly like a tap.
         LaunchedEffect(part) {
+            taps.touch()
             speaker?.sayAndWait(prompt)
             val a = asr ?: return@LaunchedEffect
             when (part) {
-                0 -> Grammars.recall(a.listen(Grammars.RECALL, RECALL_MS).text).takeIf { it.isNotEmpty() }?.let { byVoice = true; picked = picked + it }
+                // People say the words with gaps between them: keep listening, adding each as it is heard.
+                0 -> a.hearWords(RECALL_MS, enough = { it.containsAll(MemorySession.targets) }) { new -> byVoice = true; picked = picked + new }
                 1 -> Grammars.month(a.listen(Grammars.MONTH, ANSWER_MS).text)?.let { byVoice = true; month = it; part = 2 }
                 2 -> Grammars.weekday(a.listen(Grammars.WEEKDAY, ANSWER_MS).text)?.let { byVoice = true; weekday = it; part = 3 }
                 else -> Grammars.place(a.listen(Grammars.PLACE, ANSWER_MS).text)?.let { byVoice = true; finish(it) }
@@ -130,11 +135,11 @@ class MemoryRecallTest(private val asr: Asr? = null, private val now: () -> Long
                     val w = order[i]
                     picked = if (w in picked) picked - w else picked + w
                 }
-                BigButton(stringResource(R.string.mem_recall_done), { part = 1 })
+                BigButton(stringResource(R.string.mem_recall_done), { if (taps.allow()) part = 1 })
             }
-            1 -> TileGrid(months.toList(), selected = { false }, cols = 3) { i -> month = i + 1; part = 2 }
-            2 -> TileGrid(days.toList(), selected = { false }, cols = 2) { i -> weekday = i + 1; part = 3 }
-            else -> TileGrid(places.toList(), selected = { false }, cols = 1) { i -> finish(PLACE_KEYS[i]) }
+            1 -> TileGrid(months.toList(), selected = { false }, cols = 3) { i -> if (taps.allow()) { month = i + 1; part = 2 } }
+            2 -> TileGrid(days.toList(), selected = { false }, cols = 2) { i -> if (taps.allow()) { weekday = i + 1; part = 3 } }
+            else -> TileGrid(places.toList(), selected = { false }, cols = 1) { i -> if (taps.allow()) finish(PLACE_KEYS[i]) }
         }
     }
 

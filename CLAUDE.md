@@ -33,6 +33,8 @@ Read the relevant section before writing code:
 - Release APK: `./gradlew assembleRelease` (signing in the git-ignored `keystore.properties`)
 - Smaller release APK (opt-in): `./gradlew assembleRelease -Psehat5.shrink=true` (R8 with keep rules in `app/proguard-rules.pro`; 115 MB → 82 MB on 18 Dec). Run a full check on a phone, chair rise included, before shipping it.
 - Tests and lint: `./gradlew testDebugUnitTest` · `./gradlew lintDebug`
+- Device tests (migrations, demo, reminders, full check flow): `ANDROID_SERIAL=emulator-5554 ./gradlew connectedDebugAndroidTest`. **Emulator only:** they wipe the app's data, and Gradle uninstalls the app afterwards.
+- Grip step in the check (experimental, off by default): add `-Psehat5.grip=true`. Grip trial on a phone (debug build): `adb shell am start -n com.team1032.sehat5/.sensing.grip.GripTrialActivity`. Set `GripTest.VALIDATED = true` only after it says PASS (PRD §5.6).
 - Logs: `adb logcat -s Sehat5`
 
 ## Hard rules
@@ -70,4 +72,4 @@ Read the relevant section before writing code:
 - Brand theme: navy #0F2340, glacier #EAF3F9, glacier-deep #D4E6F2, steel #2E6290, slate #34465F, snow #F7FBFE, and lemon #F2E85C as an accent only. Fonts are Domine (headings) and Nunito Sans (body), bundled in `res/font/`.
 
 ## Demo mode
-Settings → Demo mode seeds 3 weeks of checks for "Amma, 72" (chair-rise time and grip slipping over the last 10 days), so the sustained-decline alert fires on the next check. It shows a permanent "Demo data" banner. A unit test (`DemoSeedTriggersAlertTest`) guards it, because the video depends on it.
+Settings → Demo mode seeds 3 weeks of checks for "Amma, 72" (chair-rise time slipping over the last 10 days), so the sustained-decline alert fires on the next check. It shows a permanent "Demo data" banner. A unit test (`DemoSeedTriggersAlertTest`) guards it, because the video depends on it.

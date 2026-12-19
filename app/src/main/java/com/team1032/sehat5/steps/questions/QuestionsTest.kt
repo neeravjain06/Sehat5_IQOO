@@ -31,6 +31,7 @@ import com.team1032.sehat5.core.voice.VoiceQuality
 import com.team1032.sehat5.sensing.room.RoomNoise
 import com.team1032.sehat5.ui.components.BigButton
 import com.team1032.sehat5.ui.components.Para
+import com.team1032.sehat5.ui.components.TapGuard
 import com.team1032.sehat5.ui.theme.Brand
 import com.team1032.sehat5.ui.theme.LocalSpeaker
 
@@ -57,6 +58,7 @@ class QuestionsTest(
         var showSupport by remember { mutableStateOf(false) }
         var byVoice by remember { mutableStateOf(false) }
         val speaker = LocalSpeaker.current
+        val taps = remember { TapGuard() }  // a double tap must not answer the next question too
 
         fun finish() {
             val yes = answers.count { it }
@@ -78,7 +80,7 @@ class QuestionsTest(
             Surface(color = Brand.Glacier, shape = MaterialTheme.shapes.large) {
                 Text(msg, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(20.dp))
             }
-            BigButton(stringResource(R.string.next), { finish() })
+            BigButton(stringResource(R.string.next), { if (taps.allow()) finish() })
             return
         }
 
@@ -86,6 +88,7 @@ class QuestionsTest(
         val retry = stringResource(R.string.voice_retry_yes_no)
 
         fun answer(value: Boolean) {
+            taps.touch()
             answers.add(value)
             if (i < questions.lastIndex) i++
             else if (answers.any { it } && supportOnYes != null) showSupport = true
@@ -106,7 +109,7 @@ class QuestionsTest(
         Para(q)
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
             listOf(true to R.string.yes, false to R.string.no).forEach { (value, label) ->
-                BigButton(stringResource(label), { answer(value) }, modifier = Modifier.weight(1f), outlined = !value)
+                BigButton(stringResource(label), { if (taps.allow()) answer(value) }, modifier = Modifier.weight(1f), outlined = !value)
             }
         }
     }

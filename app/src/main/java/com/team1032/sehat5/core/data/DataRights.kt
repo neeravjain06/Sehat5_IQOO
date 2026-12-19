@@ -3,6 +3,7 @@ package com.team1032.sehat5.core.data
 import android.content.Context
 import android.content.Intent
 import android.util.Log
+import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.FileProvider
 import com.team1032.sehat5.TAG
 import com.team1032.sehat5.core.data.db.Sehat5Database
@@ -23,6 +24,7 @@ class DataRights(
         context.deleteDatabase(Sehat5Database.NAME)  // also removes -wal, -shm, -journal
         keyStore.destroy()
         settings.clear()
+        NotificationManagerCompat.from(context).cancelAll()  // a shown reminder still has a name and medicines on it
         File(context.cacheDir, EXPORT_DIR).deleteRecursively()
         Log.i(TAG, "data: delete-all done")
     }

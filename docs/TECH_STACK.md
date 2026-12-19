@@ -160,8 +160,9 @@ Room tables: `person`, `check_session` (id, personId, startedAt, durationS, perf
 
 ### 7.4 Grip, vibration damping (`sensing/grip`, P1)
 - Requires `hasAmplitudeControl()`. Play a constant 2 s vibration and sample the accelerometer at the fastest rate.
-- High-pass about 20 Hz, then take the RMS of the magnitude. `gripIndex = 1 − RMS_squeeze / RMS_light`, median of 3 trials.
+- High-pass each axis at 20 Hz, then take the RMS over all three (filtering the magnitude would lose any shaking at right angles to gravity). `gripIndex = 1 − RMS_squeeze / RMS_light`, median of 3 trials.
 - This is a relative index only. Related research: UC San Diego preprint (Dec 2025), pinch force from motor plus IMU damping.
+- In the check only with `-Psehat5.grip=true`. Until the PRD §5.6 trial passes on the test phone, rows are saved with quality 0.4, below `Thresholds.MIN_QUALITY`, so grip can't reach a result or an alert.
 
 ### 7.5 Scoring (`scoring`, pure Kotlin, 100% rule coverage)
 Implement PRD §6 exactly; constants go in `Thresholds.kt`. Include `DemoSeedTriggersAlertTest`, which uses the same seed function as `demo/`.

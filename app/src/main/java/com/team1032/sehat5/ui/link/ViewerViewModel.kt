@@ -38,7 +38,7 @@ class ViewerViewModel(private val c: AppContainer) : ViewModel() {
 
     fun onCode(text: String, onImported: (Long) -> Unit) {
         _message.value = null
-        val bytes = _pending.value ?: return
+        val bytes = _pending.value ?: run { _message.value = R.string.viewer_failed; return }  // the app was closed in between: pick the file again
         val key = LinkCode.parse(text)
         if (key == null) { _message.value = R.string.viewer_bad_code; return }
         viewModelScope.launch { import(bytes, key, onImported) }

@@ -33,7 +33,7 @@ fun PeopleScreen(c: AppContainer, activeId: Long, onPick: (Long) -> Unit, onAdd:
     val people by c.health.observePeople().collectAsState(initial = emptyList())
     var last by remember { mutableStateOf<Map<Long, Long>>(emptyMap()) }
     LaunchedEffect(people) {
-        last = people.associate { p -> p.id to (c.health.history(p.id).maxOfOrNull { it.takenAt } ?: 0L) }
+        last = people.associate { p -> p.id to (com.team1032.sehat5.meds.CheckDue.lastDone(c.health.history(p.id)) ?: 0L) }
     }
     val title = stringResource(R.string.people_title)
     ElderScreen(

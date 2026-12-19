@@ -190,7 +190,7 @@
     <string name="alert_change_hearing">शोर में बात सुनना सामान्य से मुश्किल रहा है।</string>
     <string name="alert_change_vision">नज़र की जाँच की ज़रूरत हो सकती है।</string>
     <string name="alert_change_mood">मन उदास रहा है।</string>
-    <string name="alert_change_vitality">भूख, वज़न या पकड़ की ताक़त कम हुई है।</string>
+    <string name="alert_change_vitality">भूख या वज़न कम हुआ है।</string>
     <string name="alert_next_family">कृपया %1$s की डॉक्टर से जाँच करवाएँ, या स्थानीय आशा से बात करें।</string>
     <string name="alert_next_asha">कृपया %1$s को अगली विज़िट में पूरी जाँच के लिए जोड़ें।</string>
     <string name="alert_footer">सेहत5 जाँच में मदद है, निदान नहीं।</string>

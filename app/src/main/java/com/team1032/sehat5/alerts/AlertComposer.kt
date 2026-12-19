@@ -54,6 +54,7 @@ class AlertComposer(private val context: Context) {
         Capacity.HEARING -> R.string.alert_change_hearing
         Capacity.VISION -> R.string.alert_change_vision
         Capacity.MOOD -> R.string.alert_change_mood
+        // Grip joins this line only once GripTest.VALIDATED: until then it can never be the reason for an alert.
         Capacity.VITALITY -> R.string.alert_change_vitality
     }
 }

@@ -9,6 +9,7 @@ import com.team1032.sehat5.core.data.db.ContactEntity
 import com.team1032.sehat5.core.model.AlertDecision
 import com.team1032.sehat5.core.model.Mode
 import com.team1032.sehat5.core.model.Person
+import com.team1032.sehat5.meds.MedicineReview
 import com.team1032.sehat5.scoring.applyResets
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -24,6 +25,8 @@ data class Referral(
     val contact: ContactEntity? = null,
     /** Set when the ASHA marked "saw the doctor" after the latest check. A newer flagged check re-opens it. */
     val doneAt: Long? = null,
+    val medicines: List<String> = emptyList(),
+    val medsReview: Boolean = false,
 )
 
 data class ReferralState(
@@ -53,7 +56,9 @@ class ReferralViewModel(private val c: AppContainer, private val now: () -> Long
             val alerts = c.health.alerts(p.id)
             val sent = alerts.filter { it.kind == AlertKinds.ASHA_REFERRAL && it.at >= last }.maxOfOrNull { it.at }
             val contact = c.health.contacts(p.id).let { cs -> cs.firstOrNull { it.role == "asha" } ?: cs.firstOrNull() }
-            Referral(p, d, last, sent, contact, doneAt = Impact.doneAt(alerts, last))
+            val meds = c.health.medicines(p.id).map { it.name }
+            Referral(p, d, last, sent, contact, doneAt = Impact.doneAt(alerts, last), medicines = meds,
+                medsReview = MedicineReview.needsReview(meds.size, c.health.person(p.id)?.medsCountBand))
         }.sortedWith(compareBy<Referral> { it.doneAt != null }.thenBy { it.sentAt != null }.thenByDescending { it.lastCheckAt })
         val demoIds = people.filter { it.isDemo }.map { it.id }.toSet()
         val sessions = c.health.allSessions()

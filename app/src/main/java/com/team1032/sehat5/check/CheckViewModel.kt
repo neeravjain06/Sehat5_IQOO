@@ -12,9 +12,11 @@ import com.team1032.sehat5.core.model.Measurement
 import com.team1032.sehat5.core.model.MeasurementTest
 import com.team1032.sehat5.core.model.Person
 import com.team1032.sehat5.steps.memory.MemorySession
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.joinAll
 import kotlinx.coroutines.launch
 
 /**
@@ -40,7 +42,18 @@ class CheckViewModel(
     val perf get() = c.perf
     val thePerson get() = person
 
-    fun start() = viewModelScope.launch {
+    private var starting = false
+    private var finishing = false
+    private val saves = mutableListOf<Job>()
+
+    /** A double tap on Start must not open two sessions. */
+    fun start() {
+        if (starting || _run.value.phase != RunPhase.PRECHECK) return
+        starting = true
+        viewModelScope.launch { begin() }
+    }
+
+    private suspend fun begin() {
         val t = now()
         MemorySession.newCheck(t)  // 3 new words for this check
         val sid = c.health.startSession(person.id, settings.mode, t, isDemo = person.isDemo)
@@ -52,8 +65,10 @@ class CheckViewModel(
     /** Called when a step's UI starts, including again after a pause, so step times stay honest. */
     fun stepStarted() = c.perf.mark("${_run.value.step.id}:start")
 
-    fun onResult(results: List<Measurement>) {
+    /** [stepId] is the step that is reporting: a late answer from a step already stopped or finished is dropped. */
+    fun onResult(stepId: String, results: List<Measurement>) {
         val r = _run.value
+        if (!r.accepts(stepId)) { Log.w(TAG, "check: late result from $stepId ignored (${r.phase}, ${r.step.id})"); return }
         // Tests don't know the session; stamp ids here so every row lands in the right check.
         val stamped = results.map { it.copy(personId = person.id, sessionId = r.sessionId) }
         c.perf.mark("${r.step.id}:end")
@@ -64,7 +79,7 @@ class CheckViewModel(
 
     /** The helper pressed STOP (or back). Saved as NOT_DONE "stop"; then "next step or end?". */
     fun stopPressed() {
-        if (_run.value.phase != RunPhase.RUNNING) return
+        if (_run.value.phase != RunPhase.RUNNING && _run.value.phase != RunPhase.PAUSED) return
         c.perf.mark("${_run.value.step.id}:end")
         Log.i(TAG, "check: ${_run.value.step.id} stopped by helper")
         val before = _run.value.collected.size
@@ -73,8 +88,8 @@ class CheckViewModel(
     }
 
     /** A step's onAbort: abandon the whole check (e.g. safety). The step is saved as NOT_DONE [reason]. */
-    fun onAbort(reason: String) {
-        if (_run.value.phase != RunPhase.RUNNING) return
+    fun onAbort(stepId: String, reason: String) {
+        if (!_run.value.accepts(stepId)) return
         c.perf.mark("${_run.value.step.id}:end")
         Log.i(TAG, "check: abandoned at ${_run.value.step.id} ($reason)")
         val before = _run.value.collected.size
@@ -83,7 +98,7 @@ class CheckViewModel(
         finishIfDone()
     }
 
-    fun continueAfterStop() = _run.update { it.continueAfterStop() }
+    fun continueAfterStop() { _run.update { it.continueAfterStop() }; finishIfDone() }
 
     fun endNow() { _run.update { it.endNow() }; finishIfDone() }
 
@@ -94,16 +109,18 @@ class CheckViewModel(
     /** Each step is saved as soon as it ends, so a crash or a killed app never loses a finished step. */
     private fun persist(rows: List<Measurement>) {
         if (rows.isEmpty()) return
-        viewModelScope.launch { c.health.saveMeasurements(rows) }
+        saves += viewModelScope.launch { c.health.saveMeasurements(rows) }
     }
 
     private fun finishIfDone() {
         val r = _run.value
-        if (r.phase != RunPhase.SAVING) return
+        if (r.phase != RunPhase.SAVING || finishing) return
+        finishing = true
         viewModelScope.launch {
+            saves.joinAll()  // the results screen scores what is stored, so every row goes in first
             val secs = ((now() - r.startedAt) / 1000).toInt()
             c.perf.mark("check:end")
-            c.health.finishSession(r.sessionId, secs, perfJson = c.perf.sessionJson())  // Neerav's PerfLogger, for Diagnostics
+            c.health.finishSession(r.sessionId, secs, perfJson = c.perf.sessionJson(), completed = !r.endedEarly)  // Neerav's PerfLogger, for Diagnostics
             Log.i(TAG, "check: session ${r.sessionId} saved, ${r.collected.size} rows, ${secs}s")
             _run.update { it.copy(phase = RunPhase.DONE) }
             runCatching { c.checkReminder.checkDone() }  // next week's reminder counts from this check

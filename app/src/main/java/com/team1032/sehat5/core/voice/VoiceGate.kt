@@ -7,11 +7,14 @@ package com.team1032.sehat5.core.voice
  */
 object VoiceGate {
     const val TAIL_MS = 400L
+
+    /** If the engine never says it finished, the mic works again after this long instead of never. */
+    const val MAX_SHUT_MS = 30_000L
     @Volatile private var quietFrom = 0L
     @Volatile private var current: String? = null
 
     /** Utterance [id] started. */
-    @Synchronized fun speaking(id: String?) { current = id; quietFrom = Long.MAX_VALUE }
+    @Synchronized fun speaking(id: String?, now: Long = System.currentTimeMillis()) { current = id; quietFrom = now + MAX_SHUT_MS }
 
     /**
      * Utterance [id] ended. A late "stopped" callback for a line that was cut off by a newer one is
