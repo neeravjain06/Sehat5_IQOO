@@ -61,7 +61,7 @@ internal fun capName(c: Capacity) = when (c) {
 
 /** PRD §5.7: one tile per capacity with status, the change in plain words and the next step. */
 @Composable
-fun ResultsScreen(vm: ResultsViewModel, onBack: () -> Unit) {
+fun ResultsScreen(vm: ResultsViewModel, onBack: () -> Unit, onSendUpdate: (() -> Unit)? = null) {
     val s by vm.state.collectAsState()
     val ctx = LocalContext.current
     var preview by remember { mutableStateOf<String?>(null) }
@@ -91,6 +91,7 @@ fun ResultsScreen(vm: ResultsViewModel, onBack: () -> Unit) {
         shown.forEach { cap -> Tile(cap, s.assessments.firstOrNull { it.capacity == cap }, s.history) }
         if (s.medsReview) com.team1032.sehat5.ui.meds.ReviewCard()
         s.medsWeek?.let { (taken, expected) -> Para(stringResource(R.string.meds_week, taken, expected)) }
+        onSendUpdate?.let { BigButton(stringResource(R.string.link_send_update), it, outlined = true) }
         if (s.history.isNotEmpty()) com.team1032.sehat5.alerts.DoctorSheetButton(com.team1032.sehat5.ui.container(), vm.person.id)
         Para(stringResource(R.string.screening_disclaimer))
     }

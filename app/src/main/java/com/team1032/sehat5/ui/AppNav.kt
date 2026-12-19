@@ -14,6 +14,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.rememberCoroutineScope
@@ -41,6 +42,8 @@ import com.team1032.sehat5.ui.asha.ReferralScreen
 import com.team1032.sehat5.ui.asha.ReferralViewModel
 import com.team1032.sehat5.core.data.db.MedicineEntity
 import com.team1032.sehat5.ui.home.HomeScreen
+import com.team1032.sehat5.ui.link.FamilyLinkScreen
+import com.team1032.sehat5.ui.link.shareUpdate
 import com.team1032.sehat5.ui.meds.MedicineTimeScreen
 import com.team1032.sehat5.ui.meds.MedicinesScreen
 import com.team1032.sehat5.ui.meds.MedsViewModel
@@ -120,6 +123,8 @@ fun AppNav(pendingMed: Pair<Int, Int>? = null, onMedHandled: () -> Unit = {}) {
                 onContact = { nav.navigate("contact") },
                 onMedicines = { nav.navigate("meds") },
                 onYourData = { nav.navigate("your_data") },
+                elder = s.mode == Mode.FAMILY && !s.viewer,
+                onFamilyLink = { nav.navigate("family_link") },
                 checkReminderOn = s.checkReminderOn,
                 onCheckReminder = { on -> app.setCheckReminder(on) },
                 onBack = { nav.popBackStack() },
@@ -189,7 +194,12 @@ fun AppNav(pendingMed: Pair<Int, Int>? = null, onMedHandled: () -> Unit = {}) {
         composable("results") {
             val person = p.toModel()
             val vm: ResultsViewModel = viewModel { ResultsViewModel(c, person, s.mode) }
-            ResultsScreen(vm, onBack = { nav.popBackStack() })
+            val linked by produceState(false, p.id) { value = !s.viewer && c.health.outgoingLink(p.id) != null }
+            ResultsScreen(vm, onBack = { nav.popBackStack() },
+                onSendUpdate = if (linked) ({ scope.launch { shareUpdate(ctx, c, p.id) } }) else null)
+        }
+        composable("family_link") {
+            FamilyLinkScreen(c, p.id, p.name, onBack = { nav.popBackStack() })
         }
     }
     }

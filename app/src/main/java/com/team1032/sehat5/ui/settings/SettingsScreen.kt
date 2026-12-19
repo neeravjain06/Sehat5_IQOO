@@ -29,6 +29,8 @@ fun SettingsScreen(
     onContact: () -> Unit,
     onMedicines: () -> Unit = {},
     onYourData: () -> Unit = {},
+    elder: Boolean = false,
+    onFamilyLink: () -> Unit = {},
     checkReminderOn: Boolean = true,
     onCheckReminder: (Boolean) -> Unit = {},
     onBack: () -> Unit,
@@ -63,6 +65,7 @@ fun SettingsScreen(
                 if (needAsk) ask.launch(android.Manifest.permission.POST_NOTIFICATIONS) else onCheckReminder(!checkReminderOn)
             }, outlined = true)
         }
+        if (elder) BigButton(stringResource(R.string.link_settings_button), onFamilyLink, outlined = true)
         BigButton(stringResource(R.string.settings_contact), onContact, outlined = true)
         BigButton(stringResource(R.string.home_medicines), onMedicines, outlined = true)
         BigButton(stringResource(R.string.settings_your_data), onYourData, outlined = true)
@@ -104,7 +107,7 @@ fun SettingsScreen(
 }
 
 @Composable
-private fun Confirm(body: String, confirmLabel: String, onConfirm: () -> Unit, onDismiss: () -> Unit, onShow: () -> Unit) {
+internal fun Confirm(body: String, confirmLabel: String, onConfirm: () -> Unit, onDismiss: () -> Unit, onShow: () -> Unit) {
     androidx.compose.runtime.LaunchedEffect(body) { onShow() }
     AlertDialog(
         onDismissRequest = onDismiss,

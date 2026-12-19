@@ -422,4 +422,25 @@
     <string name="sheet_reason_sustained_who">Outside the WHO Step 1 range on two separate checks.</string>
     <string name="sheet_reason_not_done">Not done on the latest check.</string>
     <string name="sheet_reason_not_done_twice">Not done on the last two checks.</string>
+    <string name="link_settings_button">Family member\'s phone</string>
+    <string name="link_title">Family member\'s phone</string>
+    <string name="link_notice_body">Your name, age, check results and medicine list will be copied to the family member\'s phone. They see the same results screen you see. Removing the link stops new updates; it cannot delete the copy already on their phone.</string>
+    <string name="link_agree_check">I agree to share my results with one family member</string>
+    <string name="link_make_code">Make a code</string>
+    <string name="link_code_intro">Your code</string>
+    <string name="link_code_note">The code is shown only now. Make a new one if it is lost.</string>
+    <string name="link_send_code">Send the code</string>
+    <string name="link_send_first">Send first update</string>
+    <string name="link_code_share_text">Sehat5 code for %1$s: %2$s. Install Sehat5, choose \'Family member\', then open the update file I send.</string>
+    <string name="link_update_share_text">Sehat5 update. Open this file in Sehat5 on your phone.</string>
+    <string name="link_linked_since">Linked since %1$s. Last update sent: %2$s.</string>
+    <string name="link_never">never</string>
+    <string name="link_send_now">Send update now</string>
+    <string name="link_new_code">Make a new code (the old one stops working)</string>
+    <string name="link_new_code_confirm">Make a new code? The old code and the old link will stop working.</string>
+    <string name="link_new_code_yes">Make new code</string>
+    <string name="link_remove">Remove link</string>
+    <string name="link_remove_confirm">Remove the link? No new updates will be sent. The copy already on the family member\'s phone stays there.</string>
+    <string name="link_remove_yes">Remove</string>
+    <string name="link_send_update">Send update to family</string>
 </resources>
