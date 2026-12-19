@@ -87,7 +87,7 @@ fun ViewerNav(c: AppContainer, s: AppSettings, person: PersonEntity?) {
             modifier = Modifier.weight(1f).then(if (demo) Modifier.consumeWindowInsets(WindowInsets.statusBars) else Modifier)) {
             composable("viewer_home") {
                 val msg by vm.message.collectAsState()
-                ViewerHomeScreen(c, person, msg, onOpen = openFile, onResults = { nav.navigate("results") },
+                ViewerHomeScreen(c, person, msg, onOpen = openFile, onConnect = { t -> vm.onConnect(t) {} }, onResults = { nav.navigate("results") },
                     onSettings = { nav.navigate("settings") },
                     onRemove = { id -> scope.launch { c.health.deletePerson(id); c.settings.update { it.copy(activePersonId = null) } } })
             }
@@ -125,18 +125,39 @@ fun ViewerNav(c: AppContainer, s: AppSettings, person: PersonEntity?) {
 @Composable
 fun ViewerHomeScreen(
     c: AppContainer, person: PersonEntity?, message: Int?,
-    onOpen: () -> Unit, onResults: () -> Unit, onSettings: () -> Unit, onRemove: (Long) -> Unit,
+    onOpen: () -> Unit, onConnect: (String) -> Unit, onResults: () -> Unit, onSettings: () -> Unit, onRemove: (Long) -> Unit,
 ) {
     val speaker = LocalSpeaker.current
     var confirm by remember { mutableStateOf(false) }
     val msg = message?.let { stringResource(it) }
     if (person == null) {
-        val title = stringResource(R.string.viewer_title)
-        val body = stringResource(R.string.viewer_body)
+        var code by remember { mutableStateOf("") }
+        val title = stringResource(R.string.viewer_connect_title)
+        val body = stringResource(R.string.viewer_connect_body)
+        ElderScreen(title = title, speak = "$title. $body", primary = stringResource(R.string.viewer_connect) to { onConnect(code) }) {
+            Para(body)
+            ElderTextField(code, { code = it }, stringResource(R.string.viewer_code_label))
+            msg?.let { Para(it) }
+            BigButton(stringResource(R.string.viewer_settings), onSettings, outlined = true)
+            Para(stringResource(R.string.screening_disclaimer))
+        }
+        return
+    }
+    if (person.name.isBlank()) {
+        val title = stringResource(R.string.viewer_connected_title)
+        val body = stringResource(R.string.viewer_connected_body)
         ElderScreen(title = title, speak = "$title. $body", primary = stringResource(R.string.viewer_open_file) to onOpen) {
             Para(body)
             msg?.let { Para(it) }
+            BigButton(stringResource(R.string.viewer_remove_short), { confirm = true }, outlined = true)
             BigButton(stringResource(R.string.viewer_settings), onSettings, outlined = true)
+            Para(stringResource(R.string.screening_disclaimer))
+        }
+        if (confirm) {
+            val cb = stringResource(R.string.viewer_remove_blank_confirm)
+            Confirm(cb, stringResource(R.string.viewer_remove_yes),
+                onConfirm = { confirm = false; onRemove(person.id) }, onDismiss = { confirm = false },
+                onShow = { speaker?.say(cb) })
         }
         return
     }

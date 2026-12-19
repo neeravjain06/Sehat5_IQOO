@@ -431,7 +431,7 @@
     <string name="link_code_note">The code is shown only now. Make a new one if it is lost.</string>
     <string name="link_send_code">Send the code</string>
     <string name="link_send_first">Send first update</string>
-    <string name="link_code_share_text">Sehat5 code for %1$s: %2$s. Install Sehat5, choose \'Family member\', then open the update file I send.</string>
+    <string name="link_code_share_text">Sehat5 code for %1$s: %2$s. Install Sehat5, choose \'Family member\' and paste this code. Then open the update files I send.</string>
     <string name="link_update_share_text">Sehat5 update. Open this file in Sehat5 on your phone.</string>
     <string name="link_linked_since">Linked since %1$s. Last update sent: %2$s.</string>
     <string name="link_never">never</string>
@@ -444,6 +444,13 @@
     <string name="link_remove_yes">Remove</string>
     <string name="link_send_update">Send update to family</string>
     <string name="results_alert_viewer">Something has been below %1$s\'s usual for more than a week. It is a good idea to talk to them and plan a doctor visit together.</string>
+    <string name="viewer_connect_title">Connect to an elder</string>
+    <string name="viewer_connect_body">On the elder\'s phone: Settings → Family member\'s phone → Make a code, and send it to you. Paste it here.</string>
+    <string name="viewer_connect">Connect</string>
+    <string name="viewer_connected_title">Connected</string>
+    <string name="viewer_connected_body">Waiting for the first update. When the elder sends an update file, open it here.</string>
+    <string name="viewer_remove_short">Remove</string>
+    <string name="viewer_remove_blank_confirm">Remove this connection from this phone?</string>
     <string name="viewer_title">Family view</string>
     <string name="viewer_body">Ask your family member to send you a code and an update file from the Sehat5 app. Open the file here and type the code once. After that you can see their results on this phone.</string>
     <string name="viewer_open_file">Open update file</string>

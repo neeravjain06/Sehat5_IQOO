@@ -411,7 +411,7 @@
     <string name="link_code_note">कोड सिर्फ़ अभी दिखता है। खो जाए तो नया कोड बनाएँ।</string>
     <string name="link_send_code">कोड भेजें</string>
     <string name="link_send_first">पहला अपडेट भेजें</string>
-    <string name="link_code_share_text">%1$s के लिए Sehat5 कोड: %2$s। Sehat5 इंस्टॉल करें, \'परिवार का सदस्य\' चुनें, फिर मेरी भेजी अपडेट फ़ाइल खोलें।</string>
+    <string name="link_code_share_text">%1$s के लिए Sehat5 कोड: %2$s। Sehat5 इंस्टॉल करें, \'परिवार का सदस्य\' चुनें और यह कोड चिपकाएँ। फिर मेरी भेजी अपडेट फ़ाइलें खोलें।</string>
     <string name="link_update_share_text">Sehat5 अपडेट। इस फ़ाइल को अपने फ़ोन में Sehat5 से खोलें।</string>
     <string name="link_linked_since">%1$s से जुड़े हैं। आखिरी अपडेट भेजा: %2$s।</string>
     <string name="link_never">कभी नहीं</string>
@@ -424,6 +424,13 @@
     <string name="link_remove_yes">हटाएँ</string>
     <string name="link_send_update">परिवार को अपडेट भेजें</string>
     <string name="results_alert_viewer">एक हफ़्ते से ज़्यादा से %1$s का कुछ उनके सामान्य से कम है। उनसे बात करना और साथ मिलकर डॉक्टर को दिखाने की योजना बनाना अच्छा रहेगा।</string>
+    <string name="viewer_connect_title">बुज़ुर्ग से जुड़ें</string>
+    <string name="viewer_connect_body">बुज़ुर्ग के फ़ोन पर: सेटिंग → परिवार के सदस्य का फ़ोन → कोड बनाएँ, और उसे आपको भेजें। उसे यहाँ चिपकाएँ।</string>
+    <string name="viewer_connect">जोड़ें</string>
+    <string name="viewer_connected_title">जुड़ गए</string>
+    <string name="viewer_connected_body">पहले अपडेट का इंतज़ार है। जब बुज़ुर्ग अपडेट फ़ाइल भेजें, उसे यहाँ खोलें।</string>
+    <string name="viewer_remove_short">हटाएँ</string>
+    <string name="viewer_remove_blank_confirm">इस जुड़ाव को इस फ़ोन से हटाएँ?</string>
     <string name="viewer_title">परिवार का दृश्य</string>
     <string name="viewer_body">अपने परिवार के सदस्य से कहें कि वे Sehat5 ऐप से आपको एक कोड और अपडेट फ़ाइल भेजें। फ़ाइल यहाँ खोलें और कोड एक बार लिखें। फिर आप इस फ़ोन पर उनके नतीजे देख सकेंगे।</string>
     <string name="viewer_open_file">अपडेट फ़ाइल खोलें</string>

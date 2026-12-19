@@ -39,6 +39,19 @@ class ViewerViewModel(private val c: AppContainer) : ViewModel() {
         viewModelScope.launch { import(bytes, key, onImported) }
     }
 
+    fun onConnect(text: String, onConnected: (Long) -> Unit) {
+        _message.value = null
+        val key = LinkCode.parse(text)
+        if (key == null) { _message.value = R.string.viewer_bad_code; return }
+        viewModelScope.launch {
+            try {
+                val id = c.health.connectIncoming(key, System.currentTimeMillis())
+                c.settings.update { it.copy(activePersonId = id) }
+                onConnected(id)
+            } catch (e: Exception) { _message.value = R.string.viewer_failed }
+        }
+    }
+
     fun clearMessage() { _message.value = null }
 
     private suspend fun import(bytes: ByteArray, key: ByteArray, onImported: (Long) -> Unit) {

@@ -111,6 +111,15 @@ class HealthRepo(private val db: Sehat5Database) {
         LinkCode.format(key)
     }
 
+    /** Viewer phone: store the pasted code against a blank placeholder person; the first import fills it in. */
+    suspend fun connectIncoming(key: ByteArray, now: Long): Long = db.withTransaction {
+        val id = LinkFile.linkId(key)
+        db.links().get(id)?.let { return@withTransaction it.personId }
+        val pid = db.persons().insert(PersonEntity(name = "", age = 0, sex = "", heightCm = null, weightKg = null, consentAt = null, createdAt = now))
+        db.links().insert(LinkEntity(id, pid, key, outgoing = false, createdAt = now))
+        pid
+    }
+
     suspend fun incomingLink(personId: Long): LinkEntity? = db.links().incoming().firstOrNull { it.personId == personId }
 
     /** Viewer phone: remove a followed person; the family_link row cascades. */
