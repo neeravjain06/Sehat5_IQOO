@@ -35,6 +35,25 @@ class SnapshotCodecTest {
         assertTrue(d.person.isDemo)
     }
 
+    @Test fun presentNullablesRoundTrip() {
+        val b = sample()
+        val s = b.copy(
+            person = b.person.copy(guardianName = "Ravi"),
+            measurements = b.measurements.map { it.copy(notDoneReason = "stop", whoFlag = true) },
+        )
+        val d = SnapshotCodec.decode(SnapshotCodec.encode(s))
+        assertEquals("Ravi", d.person.guardianName)
+        assertEquals("stop", d.measurements[0].notDoneReason)
+        assertEquals(true, d.measurements[0].whoFlag)
+        assertEquals(202712, d.medicines[0].expiry)
+    }
+
+    @Test fun longString() {
+        val name = "अ".repeat(30_000)
+        val s = sample().let { it.copy(person = it.person.copy(name = name)) }
+        assertEquals(name, SnapshotCodec.decode(SnapshotCodec.encode(s)).person.name)
+    }
+
     @Test fun emptyHistory() {
         val s = sample().copy(sessions = emptyList(), measurements = emptyList(), medicines = emptyList(), doses = emptyList(), resets = emptyList())
         assertEquals(0, SnapshotCodec.decode(SnapshotCodec.encode(s)).sessions.size)
