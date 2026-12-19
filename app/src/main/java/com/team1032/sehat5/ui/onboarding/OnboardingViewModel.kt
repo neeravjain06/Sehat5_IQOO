@@ -19,6 +19,7 @@ data class ObState(
     val language: String = "hi",
     val mode: Mode = Mode.FAMILY,
     val viewer: Boolean = false,
+    val rolePicked: Boolean = false, // no role tile looks chosen until one is tapped
     val guardianLegal: Boolean = false,
     val guardianName: String = "",
     val alertsOptIn: Boolean = false,

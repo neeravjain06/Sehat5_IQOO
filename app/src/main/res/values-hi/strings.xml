@@ -322,6 +322,8 @@
     <string name="data_count_taps">“ले ली” के टैप</string>
     <string name="data_count_contacts">आपके सेव किए नंबर</string>
     <string name="data_count_sent">आपके भेजे संदेश और पन्ने</string>
+    <string name="viewer_connect_failed">जुड़ नहीं सके। कृपया फिर कोशिश करें।</string>
+    <string name="data_count_links">परिवार से जुड़ाव (कोड)</string>
     <string name="data_size">फ़ोन पर जगह: %1$s</string>
     <string name="data_where_title">कहाँ</string>
     <string name="data_where_body">सिर्फ़ इसी फ़ोन पर, ताले में (एन्क्रिप्टेड)। उसकी चाबी Android के सुरक्षित भंडार में है। क्लाउड बैकअप बंद है।</string>
@@ -431,8 +433,6 @@
     <string name="viewer_connected_body">पहले अपडेट का इंतज़ार है। जब बुज़ुर्ग अपडेट फ़ाइल भेजें, उसे यहाँ खोलें।</string>
     <string name="viewer_remove_short">हटाएँ</string>
     <string name="viewer_remove_blank_confirm">इस जुड़ाव को इस फ़ोन से हटाएँ?</string>
-    <string name="viewer_title">परिवार का दृश्य</string>
-    <string name="viewer_body">अपने परिवार के सदस्य से कहें कि वे Sehat5 ऐप से आपको एक कोड और अपडेट फ़ाइल भेजें। फ़ाइल यहाँ खोलें और कोड एक बार लिखें। फिर आप इस फ़ोन पर उनके नतीजे देख सकेंगे।</string>
     <string name="viewer_open_file">अपडेट फ़ाइल खोलें</string>
     <string name="viewer_open_new">नया अपडेट खोलें</string>
     <string name="viewer_last_check">पिछली जाँच: %1$s</string>
@@ -451,4 +451,17 @@
     <string name="viewer_wrong_code">यह कोड इस फ़ाइल से मेल नहीं खाता। कोड दोबारा माँगें।</string>
     <string name="viewer_already">यह अपडेट या इससे नया अपडेट आपके पास पहले से है।</string>
     <string name="viewer_failed">यह फ़ाइल नहीं खुल सकी। कृपया फिर कोशिश करें।</string>
+    <!-- परिवार के सदस्य का फ़ोन: बुज़ुर्ग के बारे में वही बातें, "उनके" के साथ -->
+    <string name="reason_ok_v">उनके सामान्य जैसा।</string>
+    <string name="reason_watch_change_v">इस बार उनके सामान्य से थोड़ा कम। एक दिन से कुछ तय नहीं होता: वे कुछ दिन बाद फिर जाँच कर सकते हैं।</string>
+    <string name="reason_watch_who_v">इस बार सामान्य दायरे से बाहर। वे कुछ दिन बाद फिर जाँच कर सकते हैं।</string>
+    <string name="reason_sustained_change_v">एक हफ़्ते से ज़्यादा से उनके सामान्य से कम। कृपया उन्हें डॉक्टर को दिखाने या उनकी आशा से बात करने में मदद करें।</string>
+    <string name="reason_sustained_who_v">दो जाँचों में सामान्य दायरे से बाहर। कृपया उन्हें डॉक्टर को दिखाने या उनकी आशा से बात करने में मदद करें।</string>
+    <string name="reason_not_done_v">इस बार नापा नहीं गया। यह कभी उनके ख़िलाफ़ नहीं गिना जाता।</string>
+    <string name="reason_not_done_twice_v">इसे दो बार नापा नहीं जा सका। आशा या डॉक्टर से पूछने के बारे में सोचें।</string>
+    <string name="status_ok_line_v">उनके सामान्य जैसा।</string>
+    <string name="status_watch_line_v">इस बार थोड़ा अलग। वे कुछ दिन बाद फिर जाँच कर सकते हैं।</string>
+    <string name="status_attention_line_v">एक हफ़्ते से ज़्यादा से उनके सामान्य से कम। कृपया उन्हें डॉक्टर को दिखाने या उनकी आशा से बात करने में मदद करें।</string>
+    <string name="status_not_done_line_v">इस बार नापा नहीं गया। यह कभी उनके ख़िलाफ़ नहीं गिना जाता।</string>
+    <string name="trend_usual_vs_latest_v">उनका सामान्य: %1$s %3$s · इस बार: %2$s %3$s</string>
 </resources>

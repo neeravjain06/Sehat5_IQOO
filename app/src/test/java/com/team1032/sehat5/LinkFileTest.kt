@@ -26,4 +26,11 @@ class LinkFileTest {
     }
     @Test(expected = LinkError.NotAnUpdate::class) fun notAnUpdate() { LinkFile.open(key, "%PDF-1.7 hello world padding padding padding".toByteArray()) }
     @Test fun peekNullOnJunk() { assertNull(LinkFile.peekLinkId(byteArrayOf(1, 2, 3))) }
+    @Test(expected = LinkError.NotAnUpdate::class) fun longFileWithWrongMagic() {
+        val f = LinkFile.seal(key, ByteArray(64)); f[0] = 'X'.code.toByte(); LinkFile.open(key, f)
+    }
+    @Test(expected = LinkError.WrongCode::class) fun headerIvTamperFails() {
+        // The 32-byte header (magic, link id, iv) is the AAD: changing the iv must not decrypt.
+        val f = LinkFile.seal(key, ByteArray(64)); f[25] = (f[25] + 1).toByte(); LinkFile.open(key, f)
+    }
 }

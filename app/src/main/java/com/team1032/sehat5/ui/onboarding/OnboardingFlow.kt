@@ -32,14 +32,14 @@ fun OnboardingFlow(vm: OnboardingViewModel, onFinished: () -> Unit, onCancel: ()
             title = stringResource(R.string.ob_mode_title),
             onBack = vm::back,
         ) {
-            ChoiceTile(stringResource(R.string.ob_mode_family), !s.viewer && s.mode == Mode.FAMILY, {
-                vm.edit { it.copy(mode = Mode.FAMILY, viewer = false) }; vm.go(ObStep.GUARDIAN)
+            ChoiceTile(stringResource(R.string.ob_mode_family), s.rolePicked && !s.viewer && s.mode == Mode.FAMILY, {
+                vm.edit { it.copy(mode = Mode.FAMILY, viewer = false, rolePicked = true) }; vm.go(ObStep.GUARDIAN)
             }, sub = stringResource(R.string.ob_mode_family_sub))
-            ChoiceTile(stringResource(R.string.ob_mode_asha), s.mode == Mode.ASHA, {
-                vm.edit { it.copy(mode = Mode.ASHA, viewer = false) }; vm.go(ObStep.GUARDIAN)
+            ChoiceTile(stringResource(R.string.ob_mode_asha), s.rolePicked && !s.viewer && s.mode == Mode.ASHA, {
+                vm.edit { it.copy(mode = Mode.ASHA, viewer = false, rolePicked = true) }; vm.go(ObStep.GUARDIAN)
             }, sub = stringResource(R.string.ob_mode_asha_sub))
-            ChoiceTile(stringResource(R.string.ob_mode_viewer), s.viewer, {
-                vm.edit { it.copy(viewer = true) }; vm.go(ObStep.VIEWER_NOTICE)
+            ChoiceTile(stringResource(R.string.ob_mode_viewer), s.rolePicked && s.viewer, {
+                vm.edit { it.copy(viewer = true, rolePicked = true) }; vm.go(ObStep.VIEWER_NOTICE)
             }, sub = stringResource(R.string.ob_mode_viewer_sub))
         }
         ObStep.GUARDIAN -> {

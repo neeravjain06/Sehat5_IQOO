@@ -10,6 +10,7 @@ import com.team1032.sehat5.core.data.db.PersonEntity
 import com.team1032.sehat5.core.data.db.LinkEntity
 import com.team1032.sehat5.core.data.db.Sehat5Database
 import com.team1032.sehat5.link.LinkCode
+import com.team1032.sehat5.link.LinkError
 import com.team1032.sehat5.link.LinkFile
 import com.team1032.sehat5.link.Snapshot
 import com.team1032.sehat5.link.SnapshotCodec
@@ -114,7 +115,7 @@ class HealthRepo(private val db: Sehat5Database) {
     /** Viewer phone: store the pasted code against a blank placeholder person; the first import fills it in. */
     suspend fun connectIncoming(key: ByteArray, now: Long): Long = db.withTransaction {
         val id = LinkFile.linkId(key)
-        db.links().get(id)?.let { return@withTransaction it.personId }
+        db.links().get(id)?.let { if (it.outgoing) throw LinkError.WrongCode else return@withTransaction it.personId } // own code
         val pid = db.persons().insert(PersonEntity(name = "", age = 0, sex = "", heightCm = null, weightKg = null, consentAt = null, createdAt = now))
         db.links().insert(LinkEntity(id, pid, key, outgoing = false, createdAt = now))
         pid
@@ -155,6 +156,7 @@ class HealthRepo(private val db: Sehat5Database) {
         return db.withTransaction {
             val linkId = LinkFile.linkId(key)
             val link = db.links().get(linkId)
+            if (link?.outgoing == true) throw LinkError.WrongCode // a file this phone sent, never an incoming one
             if (link != null && !isNewer(snap.exportedAt, link.lastImportedAt)) return@withTransaction ImportResult.AlreadyHave
             val local = if (link != null) {
                 db.persons().update(snap.person.copy(id = link.personId, withdrawnAt = null))

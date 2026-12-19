@@ -3,7 +3,9 @@ package com.team1032.sehat5.ui.link
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.team1032.sehat5.AppContainer
+import android.util.Log
 import com.team1032.sehat5.R
+import com.team1032.sehat5.TAG
 import com.team1032.sehat5.core.data.ImportResult
 import com.team1032.sehat5.link.LinkCode
 import com.team1032.sehat5.link.LinkError
@@ -48,7 +50,7 @@ class ViewerViewModel(private val c: AppContainer) : ViewModel() {
                 val id = c.health.connectIncoming(key, System.currentTimeMillis())
                 c.settings.update { it.copy(activePersonId = id) }
                 onConnected(id)
-            } catch (e: Exception) { _message.value = R.string.viewer_failed }
+            } catch (e: Exception) { Log.w(TAG, "link: connect failed", e); _message.value = R.string.viewer_connect_failed }
         }
     }
 

@@ -47,6 +47,7 @@ fun YourDataScreen(vm: YourDataViewModel, onExport: () -> Unit, onBack: () -> Un
             Count(R.string.data_count_taps, c.medicineTaps)
             Count(R.string.data_count_contacts, c.contacts)
             Count(R.string.data_count_sent, c.messagesSent)
+            Count(R.string.data_count_links, c.links)
             Line(stringResource(R.string.data_size, DataInventory.size(s.dbBytes)))
         }
         Section(stringResource(R.string.data_where_title)) { Line(stringResource(R.string.data_where_body)) }

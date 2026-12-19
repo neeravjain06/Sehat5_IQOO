@@ -342,6 +342,8 @@
     <string name="data_count_taps">“Taken” taps</string>
     <string name="data_count_contacts">Contacts you saved</string>
     <string name="data_count_sent">Messages and sheets you sent</string>
+    <string name="viewer_connect_failed">Could not connect. Please try again.</string>
+    <string name="data_count_links">Family links (codes)</string>
     <string name="data_size">Size on the phone: %1$s</string>
     <string name="data_where_title">Where</string>
     <string name="data_where_body">Only on this phone, locked (encrypted). The key is kept by Android\'s secure key store. Cloud backup is off.</string>
@@ -451,8 +453,6 @@
     <string name="viewer_connected_body">Waiting for the first update. When the elder sends an update file, open it here.</string>
     <string name="viewer_remove_short">Remove</string>
     <string name="viewer_remove_blank_confirm">Remove this connection from this phone?</string>
-    <string name="viewer_title">Family view</string>
-    <string name="viewer_body">Ask your family member to send you a code and an update file from the Sehat5 app. Open the file here and type the code once. After that you can see their results on this phone.</string>
     <string name="viewer_open_file">Open update file</string>
     <string name="viewer_open_new">Open new update</string>
     <string name="viewer_last_check">Last check: %1$s</string>
@@ -471,4 +471,17 @@
     <string name="viewer_wrong_code">This code doesn\'t match this file. Ask for the code again.</string>
     <string name="viewer_already">You already have this update, or a newer one.</string>
     <string name="viewer_failed">Could not open this file. Please try again.</string>
+    <!-- family member's phone (viewer): the same lines about the elder, in the third person -->
+    <string name="reason_ok_v">Same as their usual.</string>
+    <string name="reason_watch_change_v">A little below their usual this time. One day is not a pattern: they can check again in a few days.</string>
+    <string name="reason_watch_who_v">Outside the usual range this time. They can check again in a few days.</string>
+    <string name="reason_sustained_change_v">Below their usual for more than a week. Please help them see a doctor or talk to their ASHA.</string>
+    <string name="reason_sustained_who_v">Outside the usual range on two checks. Please help them see a doctor or talk to their ASHA.</string>
+    <string name="reason_not_done_v">Not measured this time. That never counts against them.</string>
+    <string name="reason_not_done_twice_v">This could not be measured twice. Consider asking the ASHA or a doctor.</string>
+    <string name="status_ok_line_v">Same as their usual.</string>
+    <string name="status_watch_line_v">A little different this time. They can check again in a few days.</string>
+    <string name="status_attention_line_v">Below their usual for more than a week. Please help them see a doctor or talk to their ASHA.</string>
+    <string name="status_not_done_line_v">Not measured this time. That never counts against them.</string>
+    <string name="trend_usual_vs_latest_v">Their usual: %1$s %3$s · This time: %2$s %3$s</string>
 </resources>
