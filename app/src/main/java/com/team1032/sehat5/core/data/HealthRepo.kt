@@ -7,7 +7,14 @@ import com.team1032.sehat5.core.data.db.DoseLogEntity
 import com.team1032.sehat5.core.data.db.MedicineEntity
 import com.team1032.sehat5.core.data.db.ContactEntity
 import com.team1032.sehat5.core.data.db.PersonEntity
+import com.team1032.sehat5.core.data.db.LinkEntity
 import com.team1032.sehat5.core.data.db.Sehat5Database
+import com.team1032.sehat5.link.LinkCode
+import com.team1032.sehat5.link.LinkFile
+import com.team1032.sehat5.link.Snapshot
+import com.team1032.sehat5.link.SnapshotCodec
+import com.team1032.sehat5.link.isNewer
+import androidx.room.withTransaction
 import com.team1032.sehat5.core.model.Measurement
 import com.team1032.sehat5.core.model.Mode
 import com.team1032.sehat5.core.model.Person
@@ -15,6 +22,11 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
 /** The one door to stored health data. ViewModels and the orchestrator talk to this, never to DAOs. */
+sealed interface ImportResult {
+    data class Imported(val personId: Long) : ImportResult
+    object AlreadyHave : ImportResult
+}
+
 class HealthRepo(private val db: Sehat5Database) {
 
     // People
@@ -72,6 +84,7 @@ class HealthRepo(private val db: Sehat5Database) {
         medicineTaps = db.meds().doseCount(),
         contacts = db.contacts().count(),
         messagesSent = db.checks().sentCount(),
+        links = db.links().count(),
     )
     suspend fun allSessions() = db.checks().allSessions()
     suspend fun allAlerts() = db.checks().allAlerts()
@@ -86,5 +99,72 @@ class HealthRepo(private val db: Sehat5Database) {
             alerts = db.checks().alertsFor(p.id),
             medicines = db.meds().allFor(p.id),
         )
+    }
+
+    // Family link (DB v3)
+    suspend fun outgoingLink(personId: Long): LinkEntity? = db.links().outgoingFor(personId)
+
+    suspend fun createLink(personId: Long, now: Long): String = db.withTransaction {
+        val key = LinkCode.newKey()
+        db.links().deleteOutgoing(personId)
+        db.links().insert(LinkEntity(LinkFile.linkId(key), personId, key, outgoing = true, createdAt = now))
+        LinkCode.format(key)
+    }
+
+    suspend fun unlink(personId: Long) = db.links().deleteAllFor(personId)
+
+    suspend fun sealUpdate(personId: Long, now: Long): ByteArray = db.withTransaction {
+        val link = db.links().outgoingFor(personId) ?: throw IllegalStateException("no link for person $personId")
+        val person = db.persons().get(personId) ?: throw IllegalStateException("no person $personId")
+        val snap = Snapshot(
+            exportedAt = now,
+            person = person,
+            sessions = db.checks().sessionsFor(personId),
+            measurements = db.checks().measurementsFor(personId),
+            resets = db.checks().resetsFor(personId),
+            medicines = db.meds().allFor(personId),
+            doses = db.meds().dosesSince(personId, 0),
+        )
+        val sealed = LinkFile.seal(link.key, SnapshotCodec.encode(snap))
+        db.links().setSent(link.linkId, now)
+        sealed
+    }
+
+    suspend fun incomingKeyFor(file: ByteArray): ByteArray? {
+        val id = LinkFile.peekLinkId(file) ?: return null
+        return db.links().incoming().firstOrNull { it.linkId == id }?.key
+    }
+
+    /** Throws [com.team1032.sehat5.link.LinkError] for a wrong code or a file that is not an update. */
+    suspend fun importUpdate(file: ByteArray, key: ByteArray, now: Long): ImportResult {
+        val snap = SnapshotCodec.decode(LinkFile.open(key, file))
+        return db.withTransaction {
+            val linkId = LinkFile.linkId(key)
+            val link = db.links().get(linkId)
+            if (link != null && !isNewer(snap.exportedAt, link.lastImportedAt)) return@withTransaction ImportResult.AlreadyHave
+            val local = if (link != null) {
+                db.persons().update(snap.person.copy(id = link.personId, withdrawnAt = null))
+                link.personId
+            } else {
+                val id = db.persons().insert(snap.person.copy(id = 0, withdrawnAt = null))
+                db.links().insert(LinkEntity(linkId, id, key, outgoing = false, createdAt = now))
+                id
+            }
+            db.checks().deleteSessionsFor(local) // cascades measurements
+            db.checks().deleteResetsFor(local)
+            db.meds().deleteAllFor(local) // cascades doses
+            val sessionMap = HashMap<Long, Long>()
+            snap.sessions.forEach { sessionMap[it.id] = db.checks().insertSession(it.copy(id = 0, personId = local)) }
+            // A measurement whose session is missing would break the FK; skip it.
+            db.checks().insertMeasurements(snap.measurements.mapNotNull { m ->
+                sessionMap[m.sessionId]?.let { m.copy(id = 0, personId = local, sessionId = it) }
+            })
+            snap.resets.forEach { db.checks().insertReset(it.copy(id = 0, personId = local)) }
+            val medMap = HashMap<Long, Long>()
+            snap.medicines.forEach { medMap[it.id] = db.meds().insert(it.copy(id = 0, personId = local)) }
+            snap.doses.forEach { d -> medMap[d.medicineId]?.let { db.meds().logDose(d.copy(id = 0, medicineId = it)) } }
+            db.links().setImported(linkId, snap.exportedAt)
+            ImportResult.Imported(local)
+        }
     }
 }

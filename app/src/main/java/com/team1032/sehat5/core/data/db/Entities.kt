@@ -170,3 +170,22 @@ object Slots {
     const val NIGHT = 8
     val ALL = listOf(MORNING, NOON, EVENING, NIGHT)
 }
+
+/**
+ * DB v3. One family link: the shared key for one person. [outgoing] = this phone is the elder side and seals
+ * updates; false = this phone imports them. The [key] is a BLOB; equals/hashCode are not used (looked up by [linkId]).
+ */
+@Entity(
+    tableName = "family_link",
+    foreignKeys = [ForeignKey(PersonEntity::class, ["id"], ["personId"], onDelete = ForeignKey.CASCADE)],
+    indices = [Index("personId")],
+)
+data class LinkEntity(
+    @PrimaryKey val linkId: String,
+    val personId: Long,
+    val key: ByteArray,
+    val outgoing: Boolean,
+    val createdAt: Long,
+    val lastSentAt: Long? = null,
+    val lastImportedAt: Long? = null,
+)
