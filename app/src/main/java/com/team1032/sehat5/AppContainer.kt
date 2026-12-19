@@ -18,6 +18,7 @@ import com.team1032.sehat5.meds.Reminders
 import com.team1032.sehat5.perf.PerfLogger
 import com.team1032.sehat5.perf.androidDeviceStats
 import com.team1032.sehat5.scoring.RulesScoringEngine
+import com.team1032.sehat5.sensing.grip.GripTest
 import com.team1032.sehat5.sensing.hearing.HearingTest
 import com.team1032.sehat5.sensing.pose.ChairRiseTest
 import com.team1032.sehat5.sensing.room.RoomTest
@@ -25,12 +26,18 @@ import com.team1032.sehat5.steps.memory.MemoryLearnTest
 import com.team1032.sehat5.steps.memory.MemoryRecallTest
 import com.team1032.sehat5.steps.questions.QuestionsTest
 import com.team1032.sehat5.steps.questions.VitalityTest
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 
 /**
  * Manual DI: one instance per app, created in [App]. No Hilt.
  * Each line names its owner. Swap your own stub for the real thing; leave the other owner's lines alone.
  */
 class AppContainer(val context: Context) {
+    /** For short writes that must finish even if the screen that asked for them has closed. */
+    val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+
     // Neerav: PerfLogger. A PerfSink for the steps; the orchestrator also calls perf.sessionJson() for perfJson.
     val perf = PerfLogger(device = androidDeviceStats(context), log = { Log.d(TAG, it) })
     val scoring: ScoringEngine = RulesScoringEngine() // Neerav: scoring engine
@@ -61,6 +68,7 @@ class AppContainer(val context: Context) {
             history = { id -> health.history(id) },
             saveProfileWeight = { id, kg -> health.person(id)?.let { health.updatePerson(it.copy(weightKg = kg)) } },
         ),
+        "grip" to GripTest(),                                // sensing/grip, only reached when the plan includes it
         "vision" to QuestionsTest.vision(asr),               // Sahil: ICOPE eye question (6th capacity)
         "memory_recall" to MemoryRecallTest(asr),            // Sahil
     )

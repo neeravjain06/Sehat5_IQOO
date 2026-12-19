@@ -48,6 +48,7 @@ import com.team1032.sehat5.check.CheckViewModel
 import com.team1032.sehat5.check.RunPhase
 import com.team1032.sehat5.ui.components.ElderScreen
 import com.team1032.sehat5.ui.components.Para
+import com.team1032.sehat5.ui.components.ignoreTouchesAtFirst
 import com.team1032.sehat5.ui.theme.Brand
 import com.team1032.sehat5.ui.theme.LocalSpeaker
 
@@ -55,7 +56,7 @@ private val stepTitles = mapOf(
     "room" to R.string.step_room, "memory_learn" to R.string.step_memory_learn,
     "chair_rise" to R.string.step_chair_rise, "hearing" to R.string.step_hearing,
     "mood" to R.string.step_mood, "vitality" to R.string.step_vitality, "vision" to R.string.step_vision,
-    "memory_recall" to R.string.step_memory_recall,
+    "memory_recall" to R.string.step_memory_recall, "grip" to R.string.step_grip,
 )
 
 /** Steps where the app talking over the mic or the earphones would spoil the measurement. */
@@ -99,34 +100,42 @@ fun CheckScreen(vm: CheckViewModel, onExit: () -> Unit, onDone: () -> Unit) {
             // "Hear again" replays the last spoken line. Not in the room check (it measures the room's noise)
             // or the hearing test (its audio must stay clean).
             val repeat: (() -> Unit)? = if (r.step.id in NO_REPLAY) null else ({ speaker?.repeatLast() })
-            StepFrame(index = r.index, total = r.total, title = stringResource(stepTitles.getValue(r.step.id)), onStop = {
+            StepFrame(index = r.index, attempt = attempt, total = r.total, title = stringResource(stepTitles.getValue(r.step.id)), onStop = {
                 speaker?.stop(); vm.stopPressed()
             }, onRepeat = repeat) {
                 key(r.index, attempt) {
+                    val stepId = remember { r.step.id }
                     LaunchedEffect(Unit) { vm.stepStarted() }
-                    test.Run(vm.thePerson, vm.perf, vm::onResult, vm::onAbort)
+                    test.Run(vm.thePerson, vm.perf, { vm.onResult(stepId, it) }, { vm.onAbort(stepId, it) })
                 }
             }
         }
         RunPhase.STOPPED -> {
             val title = stringResource(R.string.stopped_title)
             val body = stringResource(R.string.stopped_body)
+            BackHandler { vm.endNow() }  // leaving here still closes the check, so what was done gets scored
+            val end = stringResource(R.string.stopped_end) to vm::endNow
             ElderScreen(
                 title = title, speak = "$title. $body",
-                primary = stringResource(R.string.stopped_continue) to vm::continueAfterStop,
-                secondary = stringResource(R.string.stopped_end) to vm::endNow,
+                primary = if (r.isLast) end else stringResource(R.string.stopped_continue) to vm::continueAfterStop,
+                secondary = if (r.isLast) null else end,
             ) { Para(body) }
         }
         RunPhase.PAUSED -> {
             val title = stringResource(R.string.paused_title)
             val body = stringResource(R.string.paused_body)
+            BackHandler { vm.stopPressed() }
             ElderScreen(
                 title = title, speak = "$title. $body",
                 primary = stringResource(R.string.paused_resume) to { attempt++; vm.resume() },
             ) { Para(body) }
         }
-        RunPhase.SAVING -> ElderScreen(title = stringResource(R.string.saving), speak = null) {}
+        RunPhase.SAVING -> {
+            BackHandler { }  // a moment only; leaving now would lose the end of the check
+            ElderScreen(title = stringResource(R.string.saving), speak = null) {}
+        }
         RunPhase.DONE -> {
+            BackHandler(onBack = onDone)
             val title = stringResource(R.string.check_saved_title)
             val body = stringResource(R.string.check_saved_body)
             val ctx = LocalContext.current
@@ -156,7 +165,7 @@ fun CheckScreen(vm: CheckViewModel, onExit: () -> Unit, onDone: () -> Unit) {
 
 /** Progress, step name and the always-visible STOP for the helper (rule 3). */
 @Composable
-private fun StepFrame(index: Int, total: Int, title: String, onStop: () -> Unit, onRepeat: (() -> Unit)? = null, content: @Composable () -> Unit) {
+private fun StepFrame(index: Int, attempt: Int, total: Int, title: String, onStop: () -> Unit, onRepeat: (() -> Unit)? = null, content: @Composable () -> Unit) {
     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
             Row(
@@ -180,8 +189,10 @@ private fun StepFrame(index: Int, total: Int, title: String, onStop: () -> Unit,
                     colors = ButtonDefaults.buttonColors(containerColor = Brand.Attention),
                 ) { Text(stringResource(R.string.stop), style = MaterialTheme.typography.titleLarge) }
             }
+            // Each step starts at the top, and the second half of a double tap never answers the new step.
+            val scroll = key(index, attempt) { rememberScrollState() }
             Column(
-                Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 24.dp),
+                Modifier.weight(1f).ignoreTouchesAtFirst(index, attempt).verticalScroll(scroll).padding(horizontal = 24.dp),
                 verticalArrangement = Arrangement.spacedBy(20.dp),
             ) {
                 Text(title, style = MaterialTheme.typography.headlineLarge, color = MaterialTheme.colorScheme.primary)

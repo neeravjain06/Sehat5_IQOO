@@ -44,4 +44,11 @@ class DemoSeedTest {
         assertTrue(seed.filter { it.metric == Metrics.RECALL_WORDS }.all { it.value == 3.0 })
         assertTrue(seed.all { it.personId == 7L && !it.notDone && it.quality >= 0.5f })
     }
+
+    @Test fun leavingDemoAlwaysFindsARealPerson() {
+        assertEquals(3L, com.team1032.sehat5.demo.DemoSeeder.restore(3, listOf(2, 3)))
+        assertEquals(2L, com.team1032.sehat5.demo.DemoSeeder.restore(99, listOf(5, 2)))  // 99 was a demo person, now deleted
+        assertEquals(2L, com.team1032.sehat5.demo.DemoSeeder.restore(null, listOf(2)))
+        assertEquals(null, com.team1032.sehat5.demo.DemoSeeder.restore(99, emptyList()))
+    }
 }

@@ -12,6 +12,7 @@ data class DataCounts(
     val medicineTaps: Int = 0,
     val contacts: Int = 0,
     val messagesSent: Int = 0,
+    val links: Int = 0,
 )
 
 /** One permission the app asks for, why, and whether it is granted right now. */

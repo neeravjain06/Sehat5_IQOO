@@ -31,6 +31,18 @@ object ReminderPlan {
         return null
     }
 
+    /**
+     * The slots to remind about when the alarm for [slot] rings at [now]. Alarms are inexact, so by the
+     * time it rings another slot (set to the same time, or a few minutes later) may be due as well; it
+     * would never get its own alarm, because [next] only looks ahead.
+     */
+    fun ringNow(slot: Int, day: Int, now: Long, usedSlots: Int, minutes: Map<Int, Int> = DEFAULTS, zone: ZoneId = ZoneId.systemDefault()): List<Int> {
+        if (day != dayKey(now, zone)) return listOf(slot)
+        val date = Instant.ofEpochMilli(now).atZone(zone).toLocalDate()
+        val from = minutes.getValue(slot)
+        return listOf(slot) + Slots.ALL.filter { it != slot && usedSlots and it != 0 && minutes.getValue(it) >= from && at(date, minutes.getValue(it), zone) <= now }
+    }
+
     fun at(date: LocalDate, minuteOfDay: Int, zone: ZoneId): Long =
         date.atStartOfDay(zone).plusMinutes(minuteOfDay.toLong()).toInstant().toEpochMilli()
 
@@ -43,7 +55,7 @@ object ReminderPlan {
 
     fun decode(s: String?): Map<Int, Int> {
         val parts = s?.split(",")?.mapNotNull { p -> p.split(":").takeIf { it.size == 2 }?.let { (h, m) -> h.toIntOrNull()?.times(60)?.plus(m.toIntOrNull() ?: 0) } }
-        return if (parts == null || parts.size != 4) DEFAULTS else Slots.ALL.zip(parts).toMap()
+        return if (parts == null || parts.size != 4 || parts.any { it !in 0 until 24 * 60 }) DEFAULTS else Slots.ALL.zip(parts).toMap()
     }
 
     /** Taken doses / expected doses over the last 7 days (information only, never scored). */

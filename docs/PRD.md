@@ -87,6 +87,8 @@ Cloud accounts, doctor dashboards, wearables, iOS, diagnosing any condition, and
 
 **Moved into Round 2 (Sahil, 18 Dec):** medicines — list (names + times), polypharmacy review nudge (5+ a day), spoken reminders with "taken", strip expiry check by camera, prescription reading (experimental). See COMPLIANCE §2.
 
+**Added in Round 2 (Neerav, 19 Dec):** family link. A third onboarding role, *Family member*, pastes a one-time code from the elder's phone (Settings → Family member's phone) and then opens encrypted update files the elder sends after each check. It sees read-only Results and the doctor PDF; no checks, no reminders. Offline, no server. See COMPLIANCE §1.
+
 ## 5. Functional requirements and acceptance criteria
 
 ### 5.1 Room check

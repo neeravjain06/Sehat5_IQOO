@@ -44,12 +44,45 @@
     <string name="din_start">Start listening</string>
     <string name="din_progress">%1$d of %2$d</string>
     <string name="din_listen">Listen…</string>
-    <string name="din_tap">Tap the three numbers you heard.</string>
+    <string name="din_tap">Tap the three numbers you heard, then Done.</string>
     <string name="din_replay">Hear it once more</string>
+    <string name="din_erase">⌫  Erase last</string>
+    <string name="din_ok">Done</string>
     <string name="din_done">Thank you. That\'s the listening done.</string>
     <string name="din_no_voice">The listening test can\'t run on this phone right now, so we will skip it. It never counts against you.</string>
     <string-array name="din_digit_words">
         <item>one</item><item>two</item><item>three</item><item>four</item><item>five</item>
         <item>six</item><item>seven</item><item>eight</item><item>nine</item>
     </string-array>
+
+    <!-- Phone performance screen (perf/) -->
+    <string name="diag_title">Phone performance</string>
+    <string name="diag_none">-</string>
+    <string name="diag_export">Share these numbers</string>
+    <string name="diag_device">Phone</string>
+    <string name="diag_airplane">Airplane mode</string>
+    <string name="diag_internet">Internet</string>
+    <string name="diag_on">On</string>
+    <string name="diag_off">Off</string>
+    <string name="diag_yes">Allowed</string>
+    <string name="diag_no_internet">Not allowed, app cannot go online</string>
+    <string name="diag_no_check">No check yet since the app opened. Run a check, then come back.</string>
+    <string name="diag_check_time">Last check</string>
+    <string name="diag_fps">Camera speed (FPS)</string>
+    <string name="diag_infer">Pose time per frame</string>
+    <string name="diag_asr">Voice answer time</string>
+    <string name="diag_battery">Battery used</string>
+    <string name="diag_temp">Highest temperature</string>
+    <string name="diag_thermal">Heat level</string>
+    <string name="diag_memory">Peak memory</string>
+    <string name="step_grip">Grip</string>
+    <string name="grip_intro">Please sit down. Hold the lower half of the phone in your stronger hand, with your arm resting on your lap. The phone will buzz. Three times, you will hold it gently and then squeeze it hard. Keep breathing normally, and stop if it hurts.</string>
+    <string name="grip_light">Hold it gently</string>
+    <string name="grip_firm">Now squeeze as hard as you can</string>
+    <string name="grip_rest">Relax your hand</string>
+    <string name="grip_round">Round %1$d of %2$d</string>
+    <string name="grip_done">Thank you. This part is finished.</string>
+    <string name="grip_failed">The phone could not measure it this time. That is okay.</string>
+    <string name="grip_skip">Skip this step</string>
+    <string name="grip_experimental">Experimental. It compares you only with yourself and does not change your results.</string>
 </resources>

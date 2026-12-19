@@ -5,6 +5,9 @@ import android.content.pm.PackageManager
 import android.os.SystemClock
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.material3.MaterialTheme
@@ -82,13 +85,15 @@ private fun SafetyGate(onGo: () -> Unit, onNo: () -> Unit) {
     LaunchedEffect(Unit) { speaker?.say((listOf(intro) + items + question).joinToString(". ")) }
     var ticked by remember { mutableStateOf(setOf<Int>()) }
     var canStand by remember { mutableStateOf<Boolean?>(null) }
-    Para(intro)
+    // The intro is spoken, not shown: on a 6.4" screen with the demo banner the yes/no fell below the fold.
     items.forEachIndexed { i, s ->
         ChoiceTile((if (i in ticked) "✓ " else "◻ ") + s, i in ticked, { ticked = if (i in ticked) ticked - i else ticked + i })
     }
     Para(question)
-    ChoiceTile(stringResource(R.string.yes), canStand == true, { canStand = true })
-    ChoiceTile(stringResource(R.string.no), canStand == false, { canStand = false; onNo() })
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Box(Modifier.weight(1f)) { ChoiceTile(stringResource(R.string.yes), canStand == true, { canStand = true }) }
+        Box(Modifier.weight(1f)) { ChoiceTile(stringResource(R.string.no), canStand == false, { canStand = false; onNo() }) }
+    }
     // Chair and floor are required; a helper beside them is recommended, not required (many elders live alone).
     BigButton(stringResource(R.string.next), onGo, enabled = ticked.containsAll(REQUIRED) && canStand == true)
 }

@@ -78,7 +78,8 @@ fun ReferralScreen(vm: ReferralViewModel, onBack: () -> Unit) {
                         r.sentAt != null -> Text(stringResource(R.string.referral_sent, ago(r.sentAt)),
                             style = MaterialTheme.typography.titleMedium, color = Brand.Ok)
                         else -> BigButton(stringResource(R.string.results_share_asha), {
-                            preview = r to AlertComposer(ctx).compose(r.person.name, r.decision, asha = true, isDemo = r.person.isDemo)
+                            preview = r to AlertComposer(ctx).compose(r.person.name, r.decision, asha = true, isDemo = r.person.isDemo,
+                                medsReview = r.medsReview, medicines = r.medicines)
                         })
                     }
                     com.team1032.sehat5.alerts.DoctorSheetButton(com.team1032.sehat5.ui.container(), r.person.id, compact = true)

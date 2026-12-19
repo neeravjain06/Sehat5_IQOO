@@ -44,12 +44,45 @@
     <string name="din_start">सुनना शुरू करें</string>
     <string name="din_progress">%2$d में से %1$d</string>
     <string name="din_listen">सुनिए…</string>
-    <string name="din_tap">जो तीन अंक सुने, उन्हें दबाइए।</string>
+    <string name="din_tap">जो तीन अंक सुने, उन्हें दबाइए, फिर “हो गया” दबाइए।</string>
     <string name="din_replay">एक बार और सुनें</string>
+    <string name="din_erase">⌫  पिछला मिटाएँ</string>
+    <string name="din_ok">हो गया</string>
     <string name="din_done">धन्यवाद। सुनने वाला हिस्सा पूरा हुआ।</string>
     <string name="din_no_voice">यह सुनने वाली जाँच अभी इस फ़ोन पर नहीं चल सकती, इसलिए इसे छोड़ देते हैं। इससे आपका कोई नुकसान नहीं होगा।</string>
     <string-array name="din_digit_words">
         <item>एक</item><item>दो</item><item>तीन</item><item>चार</item><item>पाँच</item>
         <item>छह</item><item>सात</item><item>आठ</item><item>नौ</item>
     </string-array>
+
+    <!-- Phone performance screen (perf/) -->
+    <string name="diag_title">फ़ोन का प्रदर्शन</string>
+    <string name="diag_none">-</string>
+    <string name="diag_export">ये आँकड़े भेजें</string>
+    <string name="diag_device">फ़ोन</string>
+    <string name="diag_airplane">हवाई जहाज़ मोड</string>
+    <string name="diag_internet">इंटरनेट</string>
+    <string name="diag_on">चालू</string>
+    <string name="diag_off">बंद</string>
+    <string name="diag_yes">अनुमति है</string>
+    <string name="diag_no_internet">अनुमति नहीं, ऐप ऑनलाइन नहीं जा सकता</string>
+    <string name="diag_no_check">ऐप खुलने के बाद अभी कोई जाँच नहीं हुई। जाँच कीजिए, फिर यहाँ आइए।</string>
+    <string name="diag_check_time">पिछली जाँच</string>
+    <string name="diag_fps">कैमरे की गति (FPS)</string>
+    <string name="diag_infer">हर फ़्रेम पर पोज़ का समय</string>
+    <string name="diag_asr">आवाज़ से जवाब का समय</string>
+    <string name="diag_battery">बैटरी लगी</string>
+    <string name="diag_temp">सबसे ज़्यादा तापमान</string>
+    <string name="diag_thermal">गर्मी का स्तर</string>
+    <string name="diag_memory">सबसे ज़्यादा मेमोरी</string>
+    <string name="step_grip">हाथ की पकड़</string>
+    <string name="grip_intro">कृपया बैठ जाएँ। फ़ोन का निचला हिस्सा अपने मज़बूत हाथ में पकड़ें और बाँह गोद में टिका लें। फ़ोन काँपेगा। तीन बार, पहले इसे हल्के से पकड़ें, फिर ज़ोर से दबाएँ। साँस सामान्य रखें, और दर्द हो तो रुक जाएँ।</string>
+    <string name="grip_light">हल्के से पकड़ें</string>
+    <string name="grip_firm">अब पूरी ताकत से दबाएँ</string>
+    <string name="grip_rest">हाथ ढीला छोड़ दें</string>
+    <string name="grip_round">बारी %1$d, कुल %2$d</string>
+    <string name="grip_done">धन्यवाद। यह हिस्सा पूरा हुआ।</string>
+    <string name="grip_failed">इस बार फ़ोन नाप नहीं पाया। कोई बात नहीं।</string>
+    <string name="grip_skip">यह चरण छोड़ें</string>
+    <string name="grip_experimental">प्रायोगिक। यह आपकी तुलना सिर्फ़ आपसे ही करता है और आपके नतीजे नहीं बदलता।</string>
 </resources>

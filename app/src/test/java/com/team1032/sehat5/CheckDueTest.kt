@@ -33,4 +33,12 @@ class CheckDueTest {
     @Test fun beforeNineOnOverdueDayRingsToday() = assertEquals(t(12, 9), CheckDue.nextRing(t(1, 20), t(12, 7), zone = zone))
 
     @Test fun customTime() = assertEquals(t(8, 18, 30), CheckDue.nextRing(t(1, 20), t(2, 10), minuteOfDay = 18 * 60 + 30, zone = zone))
+
+    @Test fun aCheckStoppedAtOnceDoesNotPushTheReminderOut() {
+        fun m(at: Long, notDone: Boolean) = com.team1032.sehat5.core.model.Measurement(1, 1, com.team1032.sehat5.core.model.Capacity.MOOD,
+            "mood_yes", 0.0, "", null, 1f, notDone = notDone, takenAt = at)
+        assertEquals(5L, CheckDue.lastDone(listOf(m(5, false), m(9, true))))
+        assertNull(CheckDue.lastDone(listOf(m(9, true))))
+        assertNull(CheckDue.lastDone(emptyList()))
+    }
 }

@@ -25,6 +25,9 @@ android {
         versionCode = 1
         versionName = "0.1.0"
         ndk { abiFilters += listOf("arm64-v8a") }
+        // The grip step is experimental and stays out of the check until it passes PRD §5.6: -Psehat5.grip=true
+        buildConfigField("boolean", "GRIP", "${providers.gradleProperty("sehat5.grip").orNull == "true"}")
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
     signingConfigs {
@@ -56,7 +59,10 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 
-    buildFeatures { compose = true }
+    buildFeatures { compose = true; buildConfig = true }
+
+    // Old database versions, for the migration test only.
+    sourceSets.getByName("androidTest").assets.directories.add("$projectDir/schemas")
 
     // Models (pose, Vosk) are large and already compressed; keep them stored as-is.
     androidResources { noCompress += listOf("task", "tflite") }
@@ -107,4 +113,7 @@ dependencies {
 
     testImplementation(libs.junit)
     testImplementation(libs.coroutines.test)
+
+    androidTestImplementation(libs.androidx.test.runner)
+    androidTestImplementation(libs.androidx.test.junit)
 }

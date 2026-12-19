@@ -30,12 +30,16 @@ class DigitBank(val rate: Int, val digits: Map<Int, FloatArray>)
 suspend fun loadDigits(ctx: Context, locale: Locale, words: List<String>): DigitBank? = withContext(Dispatchers.IO) {
     val dir = File(ctx.cacheDir, "din_${locale.toLanguageTag()}").apply { mkdirs() }
     val files = (1..9).associateWith { File(dir, "d$it.wav") }
-    if (files.values.any { !it.exists() || it.length() < 1000 }) {
+    // "complete" is written only after all nine: leaving the step mid-render must not keep half a digit for good.
+    val complete = File(dir, "complete")
+    if (!complete.exists() || files.values.any { !it.exists() || it.length() < 1000 }) {
+        complete.delete()
         if (!synthesize(ctx, locale, words, files)) return@withContext null
+        complete.createNewFile()
     }
-    val parsed = files.mapValues { (_, f) -> Din.parseWav(f.readBytes()) ?: return@withContext null }
+    val parsed = files.mapValues { (_, f) -> Din.parseWav(f.readBytes()) ?: run { complete.delete(); return@withContext null } }
     val rate = parsed.values.first().first
-    if (parsed.values.any { it.first != rate }) return@withContext null
+    if (parsed.values.any { it.first != rate }) { complete.delete(); return@withContext null }
     DigitBank(rate, parsed.mapValues { Din.trimAndEqualise(it.value.second) })
 }
 

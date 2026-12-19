@@ -18,6 +18,13 @@ data class DetectorConfig(
     val standRise: Double = 0.65,        // hip risen this many thigh lengths...
     val standKneeDeg: Double = 145.0,    // ...and knee at least this straight (relaxed for elders)
     val sitRise: Double = 0.25,
+    // Side-on camera (the recommended set-up): the hip only rises ~0.4-0.6 thigh lengths on screen and the seat
+    // baseline drifts as the person shifts, so a stand is also counted when the thigh turns vertical. Baseline-free:
+    // (knee y - hip y) / thigh is ~0.9 standing, ~0.1-0.35 seated side-on (fixtures sts_1797681677837, 19 Dec).
+    val standThighVert: Double = 0.82,   // real side stands ~0.88; a 40° partial rise on a 30°-turned camera ~0.74
+    val sitThighVert: Double = 0.45,
+    val standKneeSideDeg: Double = 110.0, // knee must also be fairly open on the side path
+    val seatKneeMaxDeg: Double = 125.0,   // calibrate only on a seated pose: a standing baseline counts nothing
     val calibMs: Long = 2_000,
     val calibStillFrac: Double = 0.05,   // std dev of 5-frame-averaged hip height, as a fraction of the thigh
     val calibGapMs: Long = 500,          // tracking gap this long restarts calibration (single dropped frames don't)
@@ -56,7 +63,7 @@ data class StsResult(
  * Pure Kotlin: no Android, no MediaPipe types, so it is unit-tested on synthetic and recorded landmarks.
  */
 class SitToStandDetector(private val cfg: DetectorConfig = DetectorConfig()) {
-    private class Sample(val t: Long, val hipY: Double, val thigh: Double)
+    private class Sample(val t: Long, val hipY: Double, val thigh: Double, val knee: Double)
 
     private var side = 0 // 0 = left (23, 25, 27), 1 = right (24, 26, 28)
     private val calib = ArrayDeque<Sample>()
@@ -69,7 +76,9 @@ class SitToStandDetector(private val cfg: DetectorConfig = DetectorConfig()) {
     private var prevT = -1L
     private var rise: Double? = null
     private var knee: Double? = null
+    private var vert: Double? = null
     private var standing = false
+    private var viaSide = false // this stand was counted on the thigh-vertical path, so it ends on that path too
     var rises = 0
         private set
     private var tStand5: Long? = null
@@ -107,15 +116,25 @@ class SitToStandDetector(private val cfg: DetectorConfig = DetectorConfig()) {
         val (hip, kn, ank) = pts
         val rawRise = (hipYSeat - hip.second) / thigh
         val rawKnee = angleDeg(hip, kn, ank)
+        val rawVert = (kn.second - hip.second) / thigh
         // Already up when the cue ends (jumped the gun): that stand doesn't count; they must sit first.
-        if (rise == null) standing = rawRise > cfg.standRise && rawKnee > cfg.standKneeDeg
+        if (rise == null) {
+            val frontUp = rawRise > cfg.standRise && rawKnee > cfg.standKneeDeg
+            val sideUp = rawVert > cfg.standThighVert && rawKnee > cfg.standKneeSideDeg
+            standing = frontUp || sideUp
+            viaSide = !frontUp && sideUp
+        }
         rise = ema(rise, rawRise, dt)
         knee = ema(knee, rawKnee, dt)
+        vert = ema(vert, rawVert, dt)
 
         var event: StsEvent? = if (resumed) StsEvent.TrackingResumed else null
+        val front = rise!! > cfg.standRise && knee!! > cfg.standKneeDeg
+        val side = vert!! > cfg.standThighVert && knee!! > cfg.standKneeSideDeg
         val nowStanding = when {
-            !standing && rise!! > cfg.standRise && knee!! > cfg.standKneeDeg -> true
-            standing && rise!! < cfg.sitRise -> false
+            !standing && (front || side) -> true.also { viaSide = !front }
+            standing && !viaSide && rise!! < cfg.sitRise -> false
+            standing && viaSide && vert!! < cfg.sitThighVert -> false
             else -> standing
         }
         if (nowStanding != standing) {
@@ -170,7 +189,7 @@ class SitToStandDetector(private val cfg: DetectorConfig = DetectorConfig()) {
         if (calib.isNotEmpty() && (s != side || f.tMs - calib.last().t > cfg.calibGapMs)) calib.clear()
         side = s
         val (hip, kn, _) = pts
-        calib.addLast(Sample(f.tMs, hip.second, dist(hip, kn)))
+        calib.addLast(Sample(f.tMs, hip.second, dist(hip, kn), angleDeg(hip, kn, pts.third)))
         // Keep the shortest tail that still spans calibMs; the window slides until the person is still.
         while (calib.size > 1 && f.tMs - calib[1].t >= cfg.calibMs) calib.removeFirst()
         if (f.tMs - calib.first().t < cfg.calibMs) return null
@@ -183,6 +202,7 @@ class SitToStandDetector(private val cfg: DetectorConfig = DetectorConfig()) {
         val mean = ma.average()
         val sd = kotlin.math.sqrt(ma.sumOf { (it - mean) * (it - mean) } / ma.size)
         if (th <= 0 || sd > cfg.calibStillFrac * th) return null
+        if (median(calib.map { it.knee }) > cfg.seatKneeMaxDeg) return null // standing still: wait until seated
         hipYSeat = median(ys)
         thigh = th
         calibrated = true

@@ -33,7 +33,6 @@ object Thresholds {
         Metrics.DIN_SRT_DB to Decline(limit = +3.0, percent = false),    // dB, above test-retest noise
         Metrics.RECALL_WORDS to Decline(limit = -1.0, percent = false),  // words
         Metrics.GRIP_INDEX to Decline(limit = -20.0, percent = true),
-        Vitality.MEALS_PER_DAY to Decline(limit = -1.0, percent = false), // a whole meal a day fewer than usual
     )
 }
 

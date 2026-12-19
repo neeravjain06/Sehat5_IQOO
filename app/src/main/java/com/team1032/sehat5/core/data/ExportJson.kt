@@ -1,8 +1,10 @@
 package com.team1032.sehat5.core.data
 
 import com.team1032.sehat5.core.data.db.AlertLogEntity
+import com.team1032.sehat5.core.data.db.BaselineResetEntity
 import com.team1032.sehat5.core.data.db.CheckSessionEntity
 import com.team1032.sehat5.core.data.db.ContactEntity
+import com.team1032.sehat5.core.data.db.DoseLogEntity
 import com.team1032.sehat5.core.data.db.MeasurementEntity
 import com.team1032.sehat5.core.data.db.MedicineEntity
 import com.team1032.sehat5.core.data.db.PersonEntity
@@ -15,6 +17,8 @@ data class PersonExport(
     val measurements: List<MeasurementEntity>,
     val alerts: List<AlertLogEntity>,
     val medicines: List<MedicineEntity> = emptyList(),
+    val doses: List<DoseLogEntity> = emptyList(),
+    val resets: List<BaselineResetEntity> = emptyList(),
 )
 
 /**
@@ -34,6 +38,7 @@ object ExportJson {
                     field("name", e.name); field("age", e.age); field("sex", e.sex)
                     field("heightCm", e.heightCm); field("weightKg", e.weightKg); field("chairCm", e.chairCm)
                     field("consentAt", e.consentAt); field("guardianName", e.guardianName)
+                    field("withdrawnAt", e.withdrawnAt); field("alertsOptIn", e.alertsOptIn); field("medsConsentAt", e.medsConsentAt)
                     field("isDemo", e.isDemo); field("usualPlace", e.usualPlace)
                     arr("contacts", p.contacts) { c -> obj { field("name", c.name); field("phone", c.phone); field("role", c.role) } }
                     arr("checks", p.sessions) { s ->
@@ -54,6 +59,11 @@ object ExportJson {
                         obj { field("name", m.name); field("slots", m.slots); field("active", m.active); field("expiryYyyymm", m.expiry) }
                     }
                     field("medicinesCountBand", e.medsCountBand)
+                    val names = p.medicines.associate { it.id to it.name }
+                    arr("medicinesTaken", p.doses) { d ->
+                        obj { field("medicine", names[d.medicineId]); field("day", d.day); field("slot", d.slot); field("takenAt", d.takenAt) }
+                    }
+                    arr("usualLevelResets", p.resets) { r -> obj { field("metric", r.metric); field("at", r.at) } }
                     arr("alertsShared", p.alerts) { a ->
                         obj { field("at", a.at); field("kind", a.kind); field("capacities", a.capacities); field("text", a.text) }
                     }

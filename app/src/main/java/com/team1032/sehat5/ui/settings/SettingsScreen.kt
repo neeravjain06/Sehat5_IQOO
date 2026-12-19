@@ -29,12 +29,16 @@ fun SettingsScreen(
     onContact: () -> Unit,
     onMedicines: () -> Unit = {},
     onYourData: () -> Unit = {},
+    viewer: Boolean = false,
+    elder: Boolean = false,
+    onFamilyLink: () -> Unit = {},
     checkReminderOn: Boolean = true,
     onCheckReminder: (Boolean) -> Unit = {},
     onBack: () -> Unit,
     onExport: () -> Unit,
     onWithdraw: () -> Unit,
     onDeleteAll: () -> Unit,
+    onPerformance: (() -> Unit)? = null,
 ) {
     var confirm by remember { mutableStateOf<String?>(null) }
     val speaker = LocalSpeaker.current
@@ -48,9 +52,11 @@ fun SettingsScreen(
         BigButton(stringResource(R.string.settings_switch_language), {
             AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(if (isEnglish) "hi" else "en"))
         }, outlined = true)
-        Para(stringResource(if (asha) R.string.settings_mode_asha else R.string.settings_mode_family))
-        BigButton(stringResource(if (asha) R.string.settings_switch_family else R.string.settings_switch_asha), { onMode(!asha) }, outlined = true)
-        if (!asha) {
+        if (!viewer) {
+            Para(stringResource(if (asha) R.string.settings_mode_asha else R.string.settings_mode_family))
+            BigButton(stringResource(if (asha) R.string.settings_switch_family else R.string.settings_switch_asha), { onMode(!asha) }, outlined = true)
+        }
+        if (!asha && !viewer) {
             val ctx = androidx.compose.ui.platform.LocalContext.current
             val ask = androidx.activity.compose.rememberLauncherForActivityResult(
                 androidx.activity.result.contract.ActivityResultContracts.RequestPermission(),
@@ -63,14 +69,20 @@ fun SettingsScreen(
                 if (needAsk) ask.launch(android.Manifest.permission.POST_NOTIFICATIONS) else onCheckReminder(!checkReminderOn)
             }, outlined = true)
         }
-        BigButton(stringResource(R.string.settings_contact), onContact, outlined = true)
-        BigButton(stringResource(R.string.home_medicines), onMedicines, outlined = true)
+        if (elder) BigButton(stringResource(R.string.link_settings_button), onFamilyLink, outlined = true)
+        if (!viewer) {
+            BigButton(stringResource(R.string.settings_contact), onContact, outlined = true)
+            BigButton(stringResource(R.string.home_medicines), onMedicines, outlined = true)
+        }
         BigButton(stringResource(R.string.settings_your_data), onYourData, outlined = true)
         BigButton(stringResource(R.string.settings_export), onExport, outlined = true)
-        BigButton(stringResource(R.string.settings_reset_baseline), { confirm = "reset" }, outlined = true)
-        BigButton(stringResource(R.string.settings_withdraw), { confirm = "withdraw" }, outlined = true)
+        if (!viewer) {
+            BigButton(stringResource(R.string.settings_reset_baseline), { confirm = "reset" }, outlined = true)
+            BigButton(stringResource(R.string.settings_withdraw), { confirm = "withdraw" }, outlined = true)
+        }
         BigButton(stringResource(R.string.settings_delete), { confirm = "delete" })
-        BigButton(stringResource(if (demoOn) R.string.settings_demo_off else R.string.settings_demo_on), { onDemo(!demoOn) }, outlined = true)
+        if (!viewer) BigButton(stringResource(if (demoOn) R.string.settings_demo_off else R.string.settings_demo_on), { onDemo(!demoOn) }, outlined = true)
+        if (onPerformance != null) BigButton(stringResource(R.string.diag_title), onPerformance, outlined = true)
         Text(stringResource(R.string.settings_about), style = MaterialTheme.typography.titleLarge)
         Para(stringResource(R.string.about_body, stringResource(R.string.privacy_contact)))
     }
@@ -104,7 +116,7 @@ fun SettingsScreen(
 }
 
 @Composable
-private fun Confirm(body: String, confirmLabel: String, onConfirm: () -> Unit, onDismiss: () -> Unit, onShow: () -> Unit) {
+internal fun Confirm(body: String, confirmLabel: String, onConfirm: () -> Unit, onDismiss: () -> Unit, onShow: () -> Unit) {
     androidx.compose.runtime.LaunchedEffect(body) { onShow() }
     AlertDialog(
         onDismissRequest = onDismiss,

@@ -16,6 +16,7 @@ interface PersonDao {
     @Query("SELECT * FROM person") suspend fun all(): List<PersonEntity>
     @Query("DELETE FROM person WHERE isDemo = 1") suspend fun deleteDemo()
     @Query("SELECT COUNT(*) FROM person") suspend fun count(): Int
+    @Query("DELETE FROM person WHERE id = :id") suspend fun delete(id: Long)
 }
 
 @Dao
@@ -29,8 +30,8 @@ interface ContactDao {
 @Dao
 interface CheckDao {
     @Insert suspend fun insertSession(s: CheckSessionEntity): Long
-    @Query("UPDATE check_session SET durationS = :durationS, perfJson = :perfJson, completed = 1 WHERE id = :id")
-    suspend fun finishSession(id: Long, durationS: Int, perfJson: String?)
+    @Query("UPDATE check_session SET durationS = :durationS, perfJson = :perfJson, completed = :completed WHERE id = :id")
+    suspend fun finishSession(id: Long, durationS: Int, perfJson: String?, completed: Boolean)
     @Query("SELECT * FROM check_session WHERE personId = :personId ORDER BY startedAt")
     suspend fun sessionsFor(personId: Long): List<CheckSessionEntity>
 
@@ -39,6 +40,9 @@ interface CheckDao {
     suspend fun measurementsFor(personId: Long): List<MeasurementEntity>
     @Query("SELECT * FROM measurement WHERE personId = :personId ORDER BY takenAt")
     fun observeMeasurements(personId: Long): Flow<List<MeasurementEntity>>
+
+    @Query("DELETE FROM check_session WHERE personId = :personId") suspend fun deleteSessionsFor(personId: Long)
+    @Query("DELETE FROM baseline_reset WHERE personId = :personId") suspend fun deleteResetsFor(personId: Long)
 
     @Insert suspend fun insertReset(r: BaselineResetEntity): Long
     @Query("SELECT * FROM baseline_reset WHERE personId = :personId ORDER BY at")
@@ -68,6 +72,8 @@ interface MedicineDao {
     @Query("SELECT * FROM medicine WHERE personId = :personId ORDER BY createdAt")
     suspend fun allFor(personId: Long): List<MedicineEntity>
 
+    @Query("DELETE FROM medicine WHERE personId = :personId") suspend fun deleteAllFor(personId: Long)
+
     @Insert suspend fun logDose(d: DoseLogEntity): Long
     @Query("SELECT d.* FROM dose_log d JOIN medicine m ON m.id = d.medicineId WHERE m.personId = :personId AND d.day >= :fromDay")
     fun observeDoses(personId: Long, fromDay: Int): Flow<List<DoseLogEntity>>
@@ -75,4 +81,18 @@ interface MedicineDao {
     suspend fun dosesSince(personId: Long, fromDay: Int): List<DoseLogEntity>
     @Query("SELECT COUNT(*) FROM medicine") suspend fun count(): Int
     @Query("SELECT COUNT(*) FROM dose_log") suspend fun doseCount(): Int
+}
+
+@Dao
+interface LinkDao {
+    @Insert suspend fun insert(l: LinkEntity)
+    @Query("SELECT * FROM family_link WHERE personId = :personId AND outgoing = 1 LIMIT 1")
+    suspend fun outgoingFor(personId: Long): LinkEntity?
+    @Query("SELECT * FROM family_link WHERE linkId = :linkId") suspend fun get(linkId: String): LinkEntity?
+    @Query("SELECT * FROM family_link WHERE outgoing = 0") suspend fun incoming(): List<LinkEntity>
+    @Query("DELETE FROM family_link WHERE personId = :personId AND outgoing = 1") suspend fun deleteOutgoing(personId: Long)
+    @Query("DELETE FROM family_link WHERE personId = :personId") suspend fun deleteAllFor(personId: Long)
+    @Query("UPDATE family_link SET lastSentAt = :at WHERE linkId = :linkId") suspend fun setSent(linkId: String, at: Long)
+    @Query("UPDATE family_link SET lastImportedAt = :at WHERE linkId = :linkId") suspend fun setImported(linkId: String, at: Long)
+    @Query("SELECT COUNT(*) FROM family_link") suspend fun count(): Int
 }

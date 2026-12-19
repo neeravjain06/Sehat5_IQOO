@@ -136,13 +136,16 @@ class HearingTest(private val now: () -> Long = System::currentTimeMillis) : Mea
                     (0 until 3).joinToString("  ") { entered.getOrNull(it)?.toString() ?: "_" },
                     style = MaterialTheme.typography.displayLarge, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth(),
                 )
-                Keypad(enabled = !playing && entered.size < 3) { d ->
-                    entered = entered + d
-                    if (entered.size == 3) {
+                // No auto-submit on the third digit: a wrong tap can be erased, then Done sends the answer.
+                Keypad(enabled = !playing && entered.size < 3) { d -> entered = entered + d }
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    BigButton(stringResource(R.string.din_erase), { entered = entered.dropLast(1) }, Modifier.weight(1f),
+                        outlined = true, enabled = entered.isNotEmpty() && !playing, compact = true)
+                    BigButton(stringResource(R.string.din_ok), {
                         stair.answer(entered == current)
                         triplet++
                         if (stair.done) { phase = Phase.DONE; finish() } else nextTriplet()
-                    }
+                    }, Modifier.weight(1f), enabled = entered.size == 3 && !playing, compact = true)
                 }
                 BigButton(stringResource(R.string.din_replay), { replayed = true; entered = emptyList(); playCurrent() },
                     outlined = true, enabled = !replayed && !playing)

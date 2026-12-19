@@ -33,4 +33,10 @@ class VoiceGateTest {
         VoiceGate.done(null, now = 5_000)
         assertTrue(VoiceGate.open(now = 6_000))
     }
+
+    @Test fun reopensIfTheEngineNeverReportsTheEnd() {
+        VoiceGate.speaking("s1", now = 1_000)
+        assertFalse(VoiceGate.open(now = 1_000 + VoiceGate.MAX_SHUT_MS - 1))
+        assertTrue(VoiceGate.open(now = 1_000 + VoiceGate.MAX_SHUT_MS))
+    }
 }

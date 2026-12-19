@@ -43,9 +43,13 @@ fun MedicineTimeScreen(c: AppContainer, personId: Long, personName: String, slot
     fun taken() {
         if (done) return
         done = true
-        scope.launch { c.reminders.markTaken(personId, slot, day); speaker?.sayAndWait(thanks); onDone() }
+        c.scope.launch { c.reminders.markTaken(personId, slot, day) }  // saved even if they leave at once
+        scope.launch { speaker?.sayAndWait(thanks); onDone() }
     }
-    LaunchedEffect(Unit) { meds = c.reminders.dueIn(personId, slot) }
+    LaunchedEffect(Unit) {
+        meds = c.reminders.dueIn(personId, slot)
+        if (meds.isEmpty()) onDone()  // removed since the reminder rang: nothing to show
+    }
     LaunchedEffect(names) {
         if (names.isEmpty()) return@LaunchedEffect
         speaker?.sayAndWait(prompt)

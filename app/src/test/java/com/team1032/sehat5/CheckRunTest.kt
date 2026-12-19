@@ -14,8 +14,9 @@ class CheckRunTest {
     private fun run(at: String) = CheckRun(phase = RunPhase.RUNNING, index = CheckPlan.steps.indexOfFirst { it.id == at }, sessionId = 9)
 
     @Test
-    fun eightStepsRecallLast() = assertEquals(
-        listOf("room", "memory_learn", "chair_rise", "hearing", "mood", "vitality", "vision", "memory_recall"),
+    fun stepsInOrderRecallLast() = assertEquals(
+        // The experimental grip step is only in builds made with -Psehat5.grip=true.
+        listOfNotNull("room", "memory_learn", "chair_rise", "hearing", "mood", "vitality", "grip".takeIf { BuildConfig.GRIP }, "vision", "memory_recall"),
         CheckPlan.steps.map { it.id },
     )
 

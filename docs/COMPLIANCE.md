@@ -19,6 +19,7 @@ The rules were notified on 14 Nov 2025, with obligations phasing in over 18 mont
 | ASHA mode | The ASHA reads the notice aloud to each elder and records consent per person (spoken हाँ plus a tap). Data stays on the ASHA's phone. In a real rollout the health department would be the data fiduciary, which the About screen notes | `ui/asha` |
 | Grievance | The About screen lists a privacy contact (the team email for the prototype) | `ui/settings` |
 | Sharing alerts | Every alert is previewed and sent by the user through the share sheet. There is no server, so nothing is sent silently | `alerts` |
+| Family link (added 19 Dec) | The elder opts in on a separate notice (unticked box) before a code is made. The code is a 128-bit key shown once; update files are AES-GCM sealed with it and sent by the elder through the share sheet, still with no server. The family phone shows its own notice, keeps an encrypted copy, never schedules reminders, and can remove the elder or delete everything. Removing the link or making a new code stops new files opening. The key is never exported; links are counted in Your data | `link`, `ui/link` |
 
 ## 2. Medical-claims boundary
 - Sehat5 is a **screening and wellness aid**. It never names a disease or gives a diagnosis, and it always points to a doctor or the ASHA for anything flagged.

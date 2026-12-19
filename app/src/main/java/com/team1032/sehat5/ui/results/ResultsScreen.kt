@@ -61,36 +61,39 @@ internal fun capName(c: Capacity) = when (c) {
 
 /** PRD §5.7: one tile per capacity with status, the change in plain words and the next step. */
 @Composable
-fun ResultsScreen(vm: ResultsViewModel, onBack: () -> Unit) {
+fun ResultsScreen(vm: ResultsViewModel, onBack: () -> Unit, onSendUpdate: (() -> Unit)? = null, viewer: Boolean = false) {
     val s by vm.state.collectAsState()
     val ctx = LocalContext.current
     var preview by remember { mutableStateOf<String?>(null) }
-    val asha = vm.mode == Mode.ASHA
+    val asha = vm.mode == Mode.ASHA && !viewer
     val d = s.decision
     val shouldShare = d != null && (if (asha) d.ashaReferral else d.familyAlert)
 
     val title = stringResource(R.string.results_title)
     val summary = when {
         !s.loaded -> ""
-        s.history.isEmpty() -> stringResource(R.string.results_none)
+        s.history.isEmpty() -> stringResource(if (viewer) R.string.results_none_v else R.string.results_none)
         // Never say "all fine" without evidence: no assessments means nothing was scored yet.
-        s.assessments.none { it.status != Status.NOT_DONE } && !shouldShare -> stringResource(R.string.results_not_scored)
+        s.assessments.none { it.status != Status.NOT_DONE } && !shouldShare ->
+            stringResource(if (viewer) R.string.results_not_scored_v else R.string.results_not_scored)
+        shouldShare && viewer -> stringResource(R.string.results_alert_viewer, vm.person.name)
         shouldShare -> stringResource(if (asha) R.string.results_refer else R.string.results_alert)
-        s.assessments.any { it.status == Status.WATCH } -> stringResource(R.string.results_watch)
-        else -> stringResource(R.string.results_ok)
+        s.assessments.any { it.status == Status.WATCH } -> stringResource(if (viewer) R.string.results_watch_v else R.string.results_watch)
+        else -> stringResource(if (viewer) R.string.results_ok_v else R.string.results_ok)
     }
     ElderScreen(
         title = title,
         speak = if (s.loaded) "$title. $summary" else null,
         onBack = onBack,
-        primary = if (shouldShare) stringResource(if (asha) R.string.results_share_asha else R.string.results_share_family) to {
+        primary = if (shouldShare && !viewer) stringResource(if (asha) R.string.results_share_asha else R.string.results_share_family) to {
             preview = AlertComposer(ctx).compose(vm.person.name, d!!, asha, isDemo = vm.person.isDemo, medsReview = s.medsReview, medicines = s.medicineNames)
         } else null,
     ) {
         Para(summary)
-        shown.forEach { cap -> Tile(cap, s.assessments.firstOrNull { it.capacity == cap }, s.history) }
+        shown.forEach { cap -> Tile(cap, s.assessments.firstOrNull { it.capacity == cap }, s.history, viewer) }
         if (s.medsReview) com.team1032.sehat5.ui.meds.ReviewCard()
         s.medsWeek?.let { (taken, expected) -> Para(stringResource(R.string.meds_week, taken, expected)) }
+        onSendUpdate?.let { BigButton(stringResource(R.string.link_send_update), it, outlined = true) }
         if (s.history.isNotEmpty()) com.team1032.sehat5.alerts.DoctorSheetButton(com.team1032.sehat5.ui.container(), vm.person.id)
         Para(stringResource(R.string.screening_disclaimer))
     }
@@ -105,25 +108,28 @@ fun ResultsScreen(vm: ResultsViewModel, onBack: () -> Unit) {
     }
 }
 
-/** Scoring's reasonKey is "<capacity>_<kind>" (Neerav, 12-18); the kind picks the plain-words line. */
-private fun reasonLine(reasonKey: String): Int? = when (reasonKey.substringAfter('_')) {
-    "ok" -> R.string.reason_ok
-    "watch_change" -> R.string.reason_watch_change
-    "watch_who" -> R.string.reason_watch_who
-    "sustained_change" -> R.string.reason_sustained_change
-    "sustained_who" -> R.string.reason_sustained_who
-    "not_done" -> R.string.reason_not_done
-    "not_done_twice" -> R.string.reason_not_done_twice
+/**
+ * Scoring's reasonKey is "<capacity>_<kind>" (Neerav, 12-18); the kind picks the plain-words line.
+ * [v] = family member's phone: the "_v" lines speak about the elder ("their usual"), not to them.
+ */
+private fun reasonLine(reasonKey: String, v: Boolean): Int? = when (reasonKey.substringAfter('_')) {
+    "ok" -> if (v) R.string.reason_ok_v else R.string.reason_ok
+    "watch_change" -> if (v) R.string.reason_watch_change_v else R.string.reason_watch_change
+    "watch_who" -> if (v) R.string.reason_watch_who_v else R.string.reason_watch_who
+    "sustained_change" -> if (v) R.string.reason_sustained_change_v else R.string.reason_sustained_change
+    "sustained_who" -> if (v) R.string.reason_sustained_who_v else R.string.reason_sustained_who
+    "not_done" -> if (v) R.string.reason_not_done_v else R.string.reason_not_done
+    "not_done_twice" -> if (v) R.string.reason_not_done_twice_v else R.string.reason_not_done_twice
     else -> null
 }
 
 @Composable
-private fun Tile(cap: Capacity, a: CapacityAssessment?, history: List<Measurement>) {
+private fun Tile(cap: Capacity, a: CapacityAssessment?, history: List<Measurement>, v: Boolean) {
     val (label, color, statusLine) = when (a?.status) {
-        Status.OK -> Triple(R.string.status_ok, Brand.Ok, R.string.status_ok_line)
-        Status.WATCH -> Triple(R.string.status_watch, Brand.Watch, R.string.status_watch_line)
-        Status.NEEDS_ATTENTION -> Triple(R.string.status_attention, Brand.Attention, R.string.status_attention_line)
-        Status.NOT_DONE -> Triple(R.string.status_not_done, Brand.Slate, R.string.status_not_done_line)
+        Status.OK -> Triple(R.string.status_ok, Brand.Ok, if (v) R.string.status_ok_line_v else R.string.status_ok_line)
+        Status.WATCH -> Triple(R.string.status_watch, Brand.Watch, if (v) R.string.status_watch_line_v else R.string.status_watch_line)
+        Status.NEEDS_ATTENTION -> Triple(R.string.status_attention, Brand.Attention, if (v) R.string.status_attention_line_v else R.string.status_attention_line)
+        Status.NOT_DONE -> Triple(R.string.status_not_done, Brand.Slate, if (v) R.string.status_not_done_line_v else R.string.status_not_done_line)
         null -> Triple(R.string.status_none, Brand.Slate, R.string.status_none_line)
     }
     Surface(
@@ -137,10 +143,10 @@ private fun Tile(cap: Capacity, a: CapacityAssessment?, history: List<Measuremen
                 Text(stringResource(capName(cap)), style = MaterialTheme.typography.titleLarge)
                 StatusChip(stringResource(label), color)
             }
-            Text(stringResource(a?.let { reasonLine(it.reasonKey) } ?: statusLine), style = MaterialTheme.typography.bodyLarge)
+            Text(stringResource(a?.let { reasonLine(it.reasonKey, v) } ?: statusLine), style = MaterialTheme.typography.bodyLarge)
             TrendKind.of(cap)?.let { kind ->
                 val points = trendPoints(history, kind.metric)
-                if (points.size >= 2) TrendBlock(kind, points, a?.baseline, color)
+                if (points.size >= 2) TrendBlock(kind, points, a?.baseline, color, v)
             }
         }
     }
@@ -153,12 +159,12 @@ private fun StatusChip(text: String, color: Color) = Surface(color = color, cont
 
 /** "Your usual vs this time" and a small line of the last checks, with the usual level dashed. */
 @Composable
-private fun TrendBlock(kind: TrendKind, points: List<TrendPoint>, baseline: Double?, accent: Color) {
+private fun TrendBlock(kind: TrendKind, points: List<TrendPoint>, baseline: Double?, accent: Color, v: Boolean) {
     val latest = points.last().value
     if (kind.showNumber && baseline != null) {
         val unit = stringResource(if (kind == TrendKind.STANDING) R.string.unit_seconds else R.string.unit_words)
         Text(
-            stringResource(R.string.trend_usual_vs_latest, formatValue(kind, baseline), formatValue(kind, latest), unit),
+            stringResource(if (v) R.string.trend_usual_vs_latest_v else R.string.trend_usual_vs_latest, formatValue(kind, baseline), formatValue(kind, latest), unit),
             style = MaterialTheme.typography.bodyLarge,
             color = Brand.Slate,
         )
