@@ -36,7 +36,7 @@ object SnapshotCodec {
             with(s.person) {
                 writeLong(id); str(name); writeInt(age); str(sex); opt(heightCm) { writeInt(it) }
                 opt(weightKg) { writeDouble(it) }; writeInt(chairCm); opt(consentAt) { writeLong(it) }
-                opt(guardianName) { str(it) }; writeBoolean(isDemo); opt(usualPlace) { str(it) }
+                opt<String>(null) { str(it) }; writeBoolean(isDemo); opt(usualPlace) { str(it) } // guardian name never leaves the elder's phone
                 writeBoolean(shareNumbers); writeBoolean(alertsOptIn); writeBoolean(false) // withdrawnAt absent
                 writeLong(createdAt); opt(medsConsentAt) { writeLong(it) }; opt(medsCountBand) { writeInt(it) }
             }

@@ -72,13 +72,14 @@ fun ResultsScreen(vm: ResultsViewModel, onBack: () -> Unit, onSendUpdate: (() ->
     val title = stringResource(R.string.results_title)
     val summary = when {
         !s.loaded -> ""
-        s.history.isEmpty() -> stringResource(R.string.results_none)
+        s.history.isEmpty() -> stringResource(if (viewer) R.string.results_none_v else R.string.results_none)
         // Never say "all fine" without evidence: no assessments means nothing was scored yet.
-        s.assessments.none { it.status != Status.NOT_DONE } && !shouldShare -> stringResource(R.string.results_not_scored)
+        s.assessments.none { it.status != Status.NOT_DONE } && !shouldShare ->
+            stringResource(if (viewer) R.string.results_not_scored_v else R.string.results_not_scored)
         shouldShare && viewer -> stringResource(R.string.results_alert_viewer, vm.person.name)
         shouldShare -> stringResource(if (asha) R.string.results_refer else R.string.results_alert)
-        s.assessments.any { it.status == Status.WATCH } -> stringResource(R.string.results_watch)
-        else -> stringResource(R.string.results_ok)
+        s.assessments.any { it.status == Status.WATCH } -> stringResource(if (viewer) R.string.results_watch_v else R.string.results_watch)
+        else -> stringResource(if (viewer) R.string.results_ok_v else R.string.results_ok)
     }
     ElderScreen(
         title = title,

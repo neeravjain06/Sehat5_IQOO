@@ -118,8 +118,15 @@ class HealthRepo(private val db: Sehat5Database) {
         db.links().get(id)?.let { if (it.outgoing) throw LinkError.WrongCode else return@withTransaction it.personId } // own code
         val pid = db.persons().insert(PersonEntity(name = "", age = 0, sex = "", heightCm = null, weightKg = null, consentAt = null, createdAt = now))
         db.links().insert(LinkEntity(id, pid, key, outgoing = false, createdAt = now))
+        dropOthers(pid)
         pid
     }
+
+    /**
+     * A family phone follows one elder (its home shows one person). A new code, or a file from a new code,
+     * replaces the earlier copy, so no hidden copies stay behind and "Remove" really removes everything.
+     */
+    private suspend fun dropOthers(keep: Long) = db.persons().all().filter { it.id != keep }.forEach { db.persons().delete(it.id) }
 
     suspend fun incomingLink(personId: Long): LinkEntity? = db.links().incoming().firstOrNull { it.personId == personId }
 
@@ -164,6 +171,7 @@ class HealthRepo(private val db: Sehat5Database) {
             } else {
                 val id = db.persons().insert(snap.person.copy(id = 0, withdrawnAt = null))
                 db.links().insert(LinkEntity(linkId, id, key, outgoing = false, createdAt = now))
+                dropOthers(id)
                 id
             }
             db.checks().deleteSessionsFor(local) // cascades measurements

@@ -426,7 +426,7 @@
     <string name="sheet_reason_not_done_twice">Not done on the last two checks.</string>
     <string name="link_settings_button">Family member\'s phone</string>
     <string name="link_title">Family member\'s phone</string>
-    <string name="link_notice_body">Your name, age, check results and medicine list will be copied to the family member\'s phone. They see the same results screen you see. Removing the link stops new updates; it cannot delete the copy already on their phone.</string>
+    <string name="link_notice_body">Your name, age, sex, height and weight (if given), check results and usual levels, medicine list and the medicines you marked taken will be copied to the family member\'s phone. They see the same results screen you see. Removing the link stops new updates; it cannot delete the copy already on their phone.</string>
     <string name="link_agree_check">I agree to share my results with one family member</string>
     <string name="link_make_code">Make a code</string>
     <string name="link_code_intro">Your code</string>
@@ -484,4 +484,9 @@
     <string name="status_attention_line_v">Below their usual for more than a week. Please help them see a doctor or talk to their ASHA.</string>
     <string name="status_not_done_line_v">Not measured this time. That never counts against them.</string>
     <string name="trend_usual_vs_latest_v">Their usual: %1$s %3$s · This time: %2$s %3$s</string>
+    <string name="results_none_v">No checks yet. Results appear here after the elder does a check and sends you an update.</string>
+    <string name="results_not_scored_v">Their answers are saved. There isn\'t enough measured yet to compare with their usual.</string>
+    <string name="results_ok_v">Everything looks like their usual.</string>
+    <string name="results_watch_v">Something was a little different this time. One day is not a pattern: they can check again in a few days.</string>
+    <string name="viewer_imported">Update opened. These are the newest results.</string>
 </resources>

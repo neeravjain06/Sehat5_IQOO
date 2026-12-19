@@ -87,7 +87,8 @@ fun ViewerNav(c: AppContainer, s: AppSettings, person: PersonEntity?) {
             modifier = Modifier.weight(1f).then(if (demo) Modifier.consumeWindowInsets(WindowInsets.statusBars) else Modifier)) {
             composable("viewer_home") {
                 val msg by vm.message.collectAsState()
-                ViewerHomeScreen(c, person, msg, onOpen = openFile, onConnect = { t -> vm.onConnect(t) {} }, onResults = { nav.navigate("results") },
+                val imports by vm.imports.collectAsState()
+                ViewerHomeScreen(c, person, msg, imports, onOpen = openFile, onConnect = { t -> vm.onConnect(t) {} }, onResults = { nav.navigate("results") },
                     onSettings = { nav.navigate("settings") },
                     onRemove = { id -> scope.launch { c.health.deletePerson(id); c.settings.update { it.copy(activePersonId = null) } } })
             }
@@ -124,7 +125,7 @@ fun ViewerNav(c: AppContainer, s: AppSettings, person: PersonEntity?) {
 
 @Composable
 fun ViewerHomeScreen(
-    c: AppContainer, person: PersonEntity?, message: Int?,
+    c: AppContainer, person: PersonEntity?, message: Int?, imports: Int,
     onOpen: () -> Unit, onConnect: (String) -> Unit, onResults: () -> Unit, onSettings: () -> Unit, onRemove: (Long) -> Unit,
 ) {
     val speaker = LocalSpeaker.current
@@ -161,7 +162,7 @@ fun ViewerHomeScreen(
         }
         return
     }
-    val link by produceState<com.team1032.sehat5.core.data.db.LinkEntity?>(null, person.id, message) { value = c.health.incomingLink(person.id) }
+    val link by produceState<com.team1032.sehat5.core.data.db.LinkEntity?>(null, person.id, message, imports) { value = c.health.incomingLink(person.id) }
     val ctx = LocalContext.current
     val none = stringResource(R.string.viewer_none)
     val lastCheck by produceState<Long?>(null, person.id, link) {

@@ -42,7 +42,7 @@ class SnapshotCodecTest {
             measurements = b.measurements.map { it.copy(notDoneReason = "stop", whoFlag = true) },
         )
         val d = SnapshotCodec.decode(SnapshotCodec.encode(s))
-        assertEquals("Ravi", d.person.guardianName)
+        assertEquals(null, d.person.guardianName) // minimisation: the guardian name is never sent to the family phone
         assertEquals("stop", d.measurements[0].notDoneReason)
         assertEquals(true, d.measurements[0].whoFlag)
         assertEquals(202712, d.medicines[0].expiry)

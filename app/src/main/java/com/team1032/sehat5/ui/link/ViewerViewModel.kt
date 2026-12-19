@@ -21,6 +21,9 @@ class ViewerViewModel(private val c: AppContainer) : ViewModel() {
     private val _message = MutableStateFlow<Int?>(null)
     /** String resource id of the line to show, or null. */
     val message: StateFlow<Int?> = _message
+    private val _imports = MutableStateFlow(0)
+    /** Bumped after every successful import, so the home screen reloads its dates. */
+    val imports: StateFlow<Int> = _imports
 
     fun onFilePicked(bytes: ByteArray?, onNeedCode: () -> Unit, onImported: (Long) -> Unit) {
         _message.value = null
@@ -62,6 +65,8 @@ class ViewerViewModel(private val c: AppContainer) : ViewModel() {
                 is ImportResult.Imported -> {
                     _pending.value = null
                     c.settings.update { it.copy(activePersonId = r.personId) }
+                    _imports.value++ // home re-reads "update received" / "last check"
+                    _message.value = R.string.viewer_imported
                     onImported(r.personId)
                 }
                 ImportResult.AlreadyHave -> { _pending.value = null; _message.value = R.string.viewer_already }
