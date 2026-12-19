@@ -30,7 +30,6 @@ import com.team1032.sehat5.R
 import com.team1032.sehat5.core.data.AppSettings
 import com.team1032.sehat5.core.data.db.PersonEntity
 import com.team1032.sehat5.core.data.toModel
-import com.team1032.sehat5.ui.AppViewModel
 import com.team1032.sehat5.ui.components.BigButton
 import com.team1032.sehat5.ui.components.DemoBanner
 import com.team1032.sehat5.ui.components.ElderScreen
@@ -50,9 +49,21 @@ import kotlinx.coroutines.withContext
 
 private const val MAX_FILE = 20 * 1024 * 1024
 
+/** Reads at most [MAX_FILE] bytes; returns null (without loading the rest) if the stream is bigger. */
+private fun readCapped(input: java.io.InputStream): ByteArray? {
+    val out = java.io.ByteArrayOutputStream()
+    val buf = ByteArray(64 * 1024)
+    while (true) {
+        val n = input.read(buf)
+        if (n < 0) return out.toByteArray()
+        if (out.size() + n > MAX_FILE) return null
+        out.write(buf, 0, n)
+    }
+}
+
 /** The family-member phone's whole app: home, enter code, read-only results, settings. */
 @Composable
-fun ViewerNav(c: AppContainer, app: AppViewModel, s: AppSettings, person: PersonEntity?) {
+fun ViewerNav(c: AppContainer, s: AppSettings, person: PersonEntity?) {
     val nav = rememberNavController()
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -62,8 +73,8 @@ fun ViewerNav(c: AppContainer, app: AppViewModel, s: AppSettings, person: Person
         if (uri == null) return@rememberLauncherForActivityResult
         scope.launch {
             val bytes = withContext(Dispatchers.IO) {
-                runCatching { ctx.contentResolver.openInputStream(uri)?.use { it.readBytes() } }.getOrNull()
-            }?.takeIf { it.size <= MAX_FILE }
+                runCatching { ctx.contentResolver.openInputStream(uri)?.use { readCapped(it) } }.getOrNull()
+            }
             vm.onFilePicked(bytes, onNeedCode = { nav.navigate("enter_code") }, onImported = {
                 nav.popBackStack("viewer_home", inclusive = false)
             })

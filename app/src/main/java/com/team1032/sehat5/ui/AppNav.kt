@@ -80,7 +80,7 @@ fun AppNav(pendingMed: Pair<Int, Int>? = null, onMedHandled: () -> Unit = {}) {
         OnboardingFlow(ob, onFinished = { /* settings flow flips onboarded and recomposes */ })
         return
     }
-    if (s.viewer) { com.team1032.sehat5.ui.link.ViewerNav(c, app, s, person); return }
+    if (s.viewer) { com.team1032.sehat5.ui.link.ViewerNav(c, s, person); return }
     val p = person ?: return Box(Modifier.fillMaxSize())
 
     if (p.withdrawnAt != null) {

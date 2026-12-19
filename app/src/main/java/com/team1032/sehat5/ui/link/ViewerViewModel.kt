@@ -22,7 +22,8 @@ class ViewerViewModel(private val c: AppContainer) : ViewModel() {
 
     fun onFilePicked(bytes: ByteArray?, onNeedCode: () -> Unit, onImported: (Long) -> Unit) {
         _message.value = null
-        if (bytes == null || LinkFile.peekLinkId(bytes) == null) { _message.value = R.string.viewer_not_update; return }
+        if (bytes == null) { _message.value = R.string.viewer_failed; return } // unreadable or too big
+        if (LinkFile.peekLinkId(bytes) == null) { _message.value = R.string.viewer_not_update; return }
         viewModelScope.launch {
             val key = runCatching { c.health.incomingKeyFor(bytes) }.getOrNull()
             if (key != null) import(bytes, key, onImported)
