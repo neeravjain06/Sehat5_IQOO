@@ -423,4 +423,25 @@
     <string name="link_remove_confirm">लिंक हटाएँ? नए अपडेट नहीं भेजे जाएँगे। परिवार के सदस्य के फ़ोन पर मौजूद कॉपी वहीं रहेगी।</string>
     <string name="link_remove_yes">हटाएँ</string>
     <string name="link_send_update">परिवार को अपडेट भेजें</string>
+    <string name="results_alert_viewer">एक हफ़्ते से ज़्यादा से %1$s का कुछ उनके सामान्य से कम है। उनसे बात करना और साथ मिलकर डॉक्टर को दिखाने की योजना बनाना अच्छा रहेगा।</string>
+    <string name="viewer_title">परिवार का दृश्य</string>
+    <string name="viewer_body">अपने परिवार के सदस्य से कहें कि वे Sehat5 ऐप से आपको एक कोड और अपडेट फ़ाइल भेजें। फ़ाइल यहाँ खोलें और कोड एक बार लिखें। फिर आप इस फ़ोन पर उनके नतीजे देख सकेंगे।</string>
+    <string name="viewer_open_file">अपडेट फ़ाइल खोलें</string>
+    <string name="viewer_open_new">नया अपडेट खोलें</string>
+    <string name="viewer_last_check">पिछली जाँच: %1$s</string>
+    <string name="viewer_received">अपडेट मिला: %1$s</string>
+    <string name="viewer_none">अभी नहीं</string>
+    <string name="viewer_see_results">नतीजे देखें</string>
+    <string name="viewer_remove">%1$s को इस फ़ोन से हटाएँ</string>
+    <string name="viewer_remove_confirm">%1$s और उनके सभी नतीजे इस फ़ोन से हटाएँ? नई अपडेट फ़ाइल और कोड से आप उन्हें फिर जोड़ सकते हैं।</string>
+    <string name="viewer_remove_yes">हटाएँ</string>
+    <string name="viewer_settings">सेटिंग</string>
+    <string name="viewer_code_title">कोड लिखें</string>
+    <string name="viewer_code_label">कोड (26 अक्षर और अंक)</string>
+    <string name="viewer_next">आगे</string>
+    <string name="viewer_not_update">यह Sehat5 की अपडेट फ़ाइल नहीं है।</string>
+    <string name="viewer_bad_code">कृपया पूरा कोड लिखें या चिपकाएँ (26 अक्षर और अंक)।</string>
+    <string name="viewer_wrong_code">यह कोड इस फ़ाइल से मेल नहीं खाता। कोड दोबारा माँगें।</string>
+    <string name="viewer_already">यह अपडेट या इससे नया अपडेट आपके पास पहले से है।</string>
+    <string name="viewer_failed">यह फ़ाइल नहीं खुल सकी। कृपया फिर कोशिश करें।</string>
 </resources>

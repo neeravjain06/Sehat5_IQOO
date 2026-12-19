@@ -80,6 +80,7 @@ fun AppNav(pendingMed: Pair<Int, Int>? = null, onMedHandled: () -> Unit = {}) {
         OnboardingFlow(ob, onFinished = { /* settings flow flips onboarded and recomposes */ })
         return
     }
+    if (s.viewer) { com.team1032.sehat5.ui.link.ViewerNav(c, app, s, person); return }
     val p = person ?: return Box(Modifier.fillMaxSize())
 
     if (p.withdrawnAt != null) {
@@ -230,7 +231,7 @@ private fun WithdrawnFlow(onAgree: (Boolean) -> Unit, asha: Boolean) {
 }
 
 /** Delete-all leaves the DB closed and the key gone, so start a fresh process at onboarding. */
-private fun restartApp(activity: Activity) {
+internal fun restartApp(activity: Activity) {
     activity.startActivity(
         Intent(activity, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK),
     )

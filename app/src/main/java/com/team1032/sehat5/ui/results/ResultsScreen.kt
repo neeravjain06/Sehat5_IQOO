@@ -61,11 +61,11 @@ internal fun capName(c: Capacity) = when (c) {
 
 /** PRD §5.7: one tile per capacity with status, the change in plain words and the next step. */
 @Composable
-fun ResultsScreen(vm: ResultsViewModel, onBack: () -> Unit, onSendUpdate: (() -> Unit)? = null) {
+fun ResultsScreen(vm: ResultsViewModel, onBack: () -> Unit, onSendUpdate: (() -> Unit)? = null, viewer: Boolean = false) {
     val s by vm.state.collectAsState()
     val ctx = LocalContext.current
     var preview by remember { mutableStateOf<String?>(null) }
-    val asha = vm.mode == Mode.ASHA
+    val asha = vm.mode == Mode.ASHA && !viewer
     val d = s.decision
     val shouldShare = d != null && (if (asha) d.ashaReferral else d.familyAlert)
 
@@ -75,6 +75,7 @@ fun ResultsScreen(vm: ResultsViewModel, onBack: () -> Unit, onSendUpdate: (() ->
         s.history.isEmpty() -> stringResource(R.string.results_none)
         // Never say "all fine" without evidence: no assessments means nothing was scored yet.
         s.assessments.none { it.status != Status.NOT_DONE } && !shouldShare -> stringResource(R.string.results_not_scored)
+        shouldShare && viewer -> stringResource(R.string.results_alert_viewer, vm.person.name)
         shouldShare -> stringResource(if (asha) R.string.results_refer else R.string.results_alert)
         s.assessments.any { it.status == Status.WATCH } -> stringResource(R.string.results_watch)
         else -> stringResource(R.string.results_ok)
@@ -83,7 +84,7 @@ fun ResultsScreen(vm: ResultsViewModel, onBack: () -> Unit, onSendUpdate: (() ->
         title = title,
         speak = if (s.loaded) "$title. $summary" else null,
         onBack = onBack,
-        primary = if (shouldShare) stringResource(if (asha) R.string.results_share_asha else R.string.results_share_family) to {
+        primary = if (shouldShare && !viewer) stringResource(if (asha) R.string.results_share_asha else R.string.results_share_family) to {
             preview = AlertComposer(ctx).compose(vm.person.name, d!!, asha, isDemo = vm.person.isDemo, medsReview = s.medsReview, medicines = s.medicineNames)
         } else null,
     ) {

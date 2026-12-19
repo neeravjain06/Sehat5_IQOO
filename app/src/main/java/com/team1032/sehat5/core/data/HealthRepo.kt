@@ -111,6 +111,11 @@ class HealthRepo(private val db: Sehat5Database) {
         LinkCode.format(key)
     }
 
+    suspend fun incomingLink(personId: Long): LinkEntity? = db.links().incoming().firstOrNull { it.personId == personId }
+
+    /** Viewer phone: remove a followed person; the family_link row cascades. */
+    suspend fun deletePerson(id: Long) = db.persons().delete(id)
+
     suspend fun unlink(personId: Long) = db.links().deleteAllFor(personId)
 
     suspend fun sealUpdate(personId: Long, now: Long): ByteArray = db.withTransaction {

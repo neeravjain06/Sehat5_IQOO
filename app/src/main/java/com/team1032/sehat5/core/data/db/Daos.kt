@@ -16,6 +16,7 @@ interface PersonDao {
     @Query("SELECT * FROM person") suspend fun all(): List<PersonEntity>
     @Query("DELETE FROM person WHERE isDemo = 1") suspend fun deleteDemo()
     @Query("SELECT COUNT(*) FROM person") suspend fun count(): Int
+    @Query("DELETE FROM person WHERE id = :id") suspend fun delete(id: Long)
 }
 
 @Dao

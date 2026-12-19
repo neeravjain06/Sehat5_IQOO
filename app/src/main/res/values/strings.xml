@@ -443,4 +443,25 @@
     <string name="link_remove_confirm">Remove the link? No new updates will be sent. The copy already on the family member\'s phone stays there.</string>
     <string name="link_remove_yes">Remove</string>
     <string name="link_send_update">Send update to family</string>
+    <string name="results_alert_viewer">Something has been below %1$s\'s usual for more than a week. It is a good idea to talk to them and plan a doctor visit together.</string>
+    <string name="viewer_title">Family view</string>
+    <string name="viewer_body">Ask your family member to send you a code and an update file from the Sehat5 app. Open the file here and type the code once. After that you can see their results on this phone.</string>
+    <string name="viewer_open_file">Open update file</string>
+    <string name="viewer_open_new">Open new update</string>
+    <string name="viewer_last_check">Last check: %1$s</string>
+    <string name="viewer_received">Update received: %1$s</string>
+    <string name="viewer_none">none yet</string>
+    <string name="viewer_see_results">See results</string>
+    <string name="viewer_remove">Remove %1$s from this phone</string>
+    <string name="viewer_remove_confirm">Remove %1$s and all their results from this phone? You can add them again with a new update file and code.</string>
+    <string name="viewer_remove_yes">Remove</string>
+    <string name="viewer_settings">Settings</string>
+    <string name="viewer_code_title">Enter the code</string>
+    <string name="viewer_code_label">Code (26 letters and numbers)</string>
+    <string name="viewer_next">Next</string>
+    <string name="viewer_not_update">This is not a Sehat5 update file.</string>
+    <string name="viewer_bad_code">Please paste the whole code (26 letters and numbers).</string>
+    <string name="viewer_wrong_code">This code doesn\'t match this file. Ask for the code again.</string>
+    <string name="viewer_already">You already have this update, or a newer one.</string>
+    <string name="viewer_failed">Could not open this file. Please try again.</string>
 </resources>
