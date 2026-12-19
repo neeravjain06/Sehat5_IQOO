@@ -1,0 +1,118 @@
+package com.team1032.sehat5.link
+
+import com.team1032.sehat5.core.data.db.BaselineResetEntity
+import com.team1032.sehat5.core.data.db.CheckSessionEntity
+import com.team1032.sehat5.core.data.db.DoseLogEntity
+import com.team1032.sehat5.core.data.db.MeasurementEntity
+import com.team1032.sehat5.core.data.db.MedicineEntity
+import com.team1032.sehat5.core.data.db.PersonEntity
+import java.io.ByteArrayInputStream
+import java.io.ByteArrayOutputStream
+import java.io.DataInputStream
+import java.io.DataOutputStream
+import java.io.IOException
+
+/** An elder's full data as sent to a family phone. Original ids are kept so the importer can remap links. */
+data class Snapshot(
+    val exportedAt: Long,
+    val person: PersonEntity,
+    val sessions: List<CheckSessionEntity>,
+    val measurements: List<MeasurementEntity>,
+    val resets: List<BaselineResetEntity>,
+    val medicines: List<MedicineEntity>,
+    val doses: List<DoseLogEntity>,
+)
+
+fun isNewer(exportedAt: Long, lastImportedAt: Long?): Boolean = lastImportedAt == null || exportedAt > lastImportedAt
+
+/** Versioned DataOutputStream format. perfJson, rawJson and person.withdrawnAt are never written (decode as null). */
+object SnapshotCodec {
+    const val VERSION = 1
+
+    fun encode(s: Snapshot): ByteArray {
+        val bos = ByteArrayOutputStream()
+        DataOutputStream(bos).run {
+            writeInt(VERSION); writeLong(s.exportedAt)
+            with(s.person) {
+                writeLong(id); writeUTF(name); writeInt(age); writeUTF(sex); opt(heightCm) { writeInt(it) }
+                opt(weightKg) { writeDouble(it) }; writeInt(chairCm); opt(consentAt) { writeLong(it) }
+                opt(guardianName) { writeUTF(it) }; writeBoolean(isDemo); opt(usualPlace) { writeUTF(it) }
+                writeBoolean(shareNumbers); writeBoolean(alertsOptIn); writeBoolean(false) // withdrawnAt absent
+                writeLong(createdAt); opt(medsConsentAt) { writeLong(it) }; opt(medsCountBand) { writeInt(it) }
+            }
+            list(s.sessions) {
+                writeLong(it.id); writeLong(it.personId); writeLong(it.startedAt); opt(it.durationS) { v -> writeInt(v) }
+                writeBoolean(false) // perfJson absent
+                writeBoolean(it.isDemo); writeUTF(it.mode); writeBoolean(it.completed)
+            }
+            list(s.measurements) {
+                writeLong(it.id); writeLong(it.personId); writeLong(it.sessionId); writeUTF(it.capacity); writeUTF(it.metric)
+                writeDouble(it.value); writeUTF(it.unit); opt(it.whoFlag) { v -> writeBoolean(v) }; writeFloat(it.quality)
+                writeBoolean(it.notDone); opt(it.notDoneReason) { v -> writeUTF(v) }; writeLong(it.takenAt)
+                writeBoolean(false) // rawJson absent
+            }
+            list(s.resets) { writeLong(it.id); writeLong(it.personId); writeUTF(it.metric); writeLong(it.at) }
+            list(s.medicines) {
+                writeLong(it.id); writeLong(it.personId); writeUTF(it.name); writeInt(it.slots); writeBoolean(it.active)
+                writeLong(it.createdAt); opt(it.expiry) { v -> writeInt(v) }
+            }
+            list(s.doses) { writeLong(it.id); writeLong(it.medicineId); writeInt(it.day); writeInt(it.slot); writeLong(it.takenAt) }
+        }
+        return bos.toByteArray()
+    }
+
+    /** @throws LinkError.NotAnUpdate on a wrong version or truncated/garbled bytes. */
+    fun decode(b: ByteArray): Snapshot = try {
+        DataInputStream(ByteArrayInputStream(b)).run {
+            if (readInt() != VERSION) throw LinkError.NotAnUpdate
+            val at = readLong()
+            val person = PersonEntity(
+                id = readLong(), name = readUTF(), age = readInt(), sex = readUTF(), heightCm = opt { readInt() },
+                weightKg = opt { readDouble() }, chairCm = readInt(), consentAt = opt { readLong() },
+                guardianName = opt { readUTF() }, isDemo = readBoolean(), usualPlace = opt { readUTF() },
+                shareNumbers = readBoolean(), alertsOptIn = readBoolean(), withdrawnAt = opt { readLong() },
+                createdAt = readLong(), medsConsentAt = opt { readLong() }, medsCountBand = opt { readInt() },
+            )
+            val sessions = list {
+                CheckSessionEntity(
+                    id = readLong(), personId = readLong(), startedAt = readLong(), durationS = opt { readInt() },
+                    perfJson = opt { readUTF() }, isDemo = readBoolean(), mode = readUTF(), completed = readBoolean(),
+                )
+            }
+            val measurements = list {
+                MeasurementEntity(
+                    id = readLong(), personId = readLong(), sessionId = readLong(), capacity = readUTF(), metric = readUTF(),
+                    value = readDouble(), unit = readUTF(), whoFlag = opt { readBoolean() }, quality = readFloat(),
+                    notDone = readBoolean(), notDoneReason = opt { readUTF() }, takenAt = readLong(), rawJson = opt { readUTF() },
+                )
+            }
+            val resets = list { BaselineResetEntity(id = readLong(), personId = readLong(), metric = readUTF(), at = readLong()) }
+            val medicines = list {
+                MedicineEntity(
+                    id = readLong(), personId = readLong(), name = readUTF(), slots = readInt(), active = readBoolean(),
+                    createdAt = readLong(), expiry = opt { readInt() },
+                )
+            }
+            val doses = list { DoseLogEntity(id = readLong(), medicineId = readLong(), day = readInt(), slot = readInt(), takenAt = readLong()) }
+            Snapshot(at, person, sessions, measurements, resets, medicines, doses)
+        }
+    } catch (e: IOException) { // EOFException and UTFDataFormatException are IOExceptions
+        throw LinkError.NotAnUpdate
+    }
+
+    private fun <T : Any> DataOutputStream.opt(v: T?, w: DataOutputStream.(T) -> Unit) {
+        writeBoolean(v != null); if (v != null) w(v)
+    }
+
+    private fun <T> DataOutputStream.list(l: List<T>, w: DataOutputStream.(T) -> Unit) {
+        writeInt(l.size); l.forEach { w(it) }
+    }
+
+    private inline fun <T> DataInputStream.opt(r: DataInputStream.() -> T): T? = if (readBoolean()) r() else null
+
+    private inline fun <T> DataInputStream.list(r: DataInputStream.() -> T): List<T> {
+        val n = readInt()
+        if (n < 0) throw IOException("bad count") // a hostile count must not allocate; rows fail on EOF
+        return buildList { repeat(n) { add(r()) } }
+    }
+}
