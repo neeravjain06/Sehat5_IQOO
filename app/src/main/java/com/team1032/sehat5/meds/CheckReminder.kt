@@ -38,6 +38,7 @@ class CheckReminder(private val context: Context, private val health: () -> Heal
     suspend fun reschedule() {
         alarms.cancel(fire())
         val s = settings.current()
+        if (s.viewer) return // alarm already cancelled above
         val pid = s.activePersonId ?: return
         if (!s.checkReminderOn || s.mode == Mode.ASHA) return
         val at = CheckDue.nextRing(lastCheckAt(pid), now())

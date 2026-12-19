@@ -12,12 +12,13 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 /** Steps in order. Consent comes before anything personal is asked (DPDP notice before collection). */
-enum class ObStep { LANGUAGE, MODE, GUARDIAN, CONSENT, PROFILE, BODY, CHAIR, CONTACT, DONE }
+enum class ObStep { LANGUAGE, ROLE, GUARDIAN, CONSENT, PROFILE, BODY, CHAIR, CONTACT, DONE, VIEWER_NOTICE }
 
 data class ObState(
     val step: ObStep = ObStep.LANGUAGE,
     val language: String = "hi",
     val mode: Mode = Mode.FAMILY,
+    val viewer: Boolean = false,
     val guardianLegal: Boolean = false,
     val guardianName: String = "",
     val alertsOptIn: Boolean = false,
@@ -57,6 +58,7 @@ class OnboardingViewModel(
     fun go(step: ObStep) = _s.update { it.copy(step = step) }
 
     fun back() = _s.update {
+        if (it.step == ObStep.VIEWER_NOTICE) return@update it.copy(step = ObStep.ROLE)
         val prev = ObStep.entries.getOrNull(it.step.ordinal - 1) ?: return@update it
         it.copy(step = prev)
     }
@@ -68,6 +70,17 @@ class OnboardingViewModel(
 
     /** After chair height: the contact step, or straight to saving when adding a person (the ASHA is the contact). */
     fun afterChair() { if (addPerson) finish(skipContact = true, onDone = {}) else go(ObStep.CONTACT) }
+
+    /** Family-member phone: no person, no consent record; only the files the elder sends are added later. */
+    fun finishViewer() {
+        val s = _s.value
+        if (s.saving) return
+        _s.update { it.copy(saving = true) }
+        viewModelScope.launch {
+            c.settings.update { it.copy(onboarded = true, viewer = true, mode = Mode.FAMILY, language = s.language, activePersonId = null) }
+            _s.update { it.copy(saving = false) }
+        }
+    }
 
     /** Saves the person, contact and settings. Only called after consent. */
     fun finish(skipContact: Boolean, onDone: () -> Unit) {

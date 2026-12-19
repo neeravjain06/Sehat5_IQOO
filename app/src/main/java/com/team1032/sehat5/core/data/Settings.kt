@@ -30,6 +30,8 @@ data class AppSettings(
     val slotTimes: String = "08:00,13:00,19:00,21:00",
     /** Weekly "check is due" reminder (Family mode). On unless switched off. */
     val checkReminderOn: Boolean = true,
+    /** Family-member phone: read-only viewer of an elder's results. Never schedules reminders. */
+    val viewer: Boolean = false,
 )
 
 class SettingsRepo(private val context: Context) {
@@ -43,6 +45,7 @@ class SettingsRepo(private val context: Context) {
         val reminders = booleanPreferencesKey("reminders_on")
         val slotTimes = stringPreferencesKey("slot_times")
         val checkReminder = booleanPreferencesKey("check_reminder_on")
+        val viewer = booleanPreferencesKey("viewer")
     }
 
     val settings: Flow<AppSettings> = context.store.data.map { it.toSettings() }
@@ -61,6 +64,7 @@ class SettingsRepo(private val context: Context) {
             p[K.reminders] = s.remindersOn
             p[K.slotTimes] = s.slotTimes
             p[K.checkReminder] = s.checkReminderOn
+            p[K.viewer] = s.viewer
         }
     }
 
@@ -78,5 +82,6 @@ class SettingsRepo(private val context: Context) {
         remindersOn = this[K.reminders] ?: false,
         slotTimes = this[K.slotTimes] ?: "08:00,13:00,19:00,21:00",
         checkReminderOn = this[K.checkReminder] ?: true,
+        viewer = this[K.viewer] ?: false,
     )
 }

@@ -22,9 +22,14 @@
     <string name="ob_language_en">English</string>
     <string name="ob_language_en_note">English uses tap answers only</string>
     <string name="ob_mode_title">Who is using Sehat5?</string>
-    <string name="ob_mode_family">Family</string>
-    <string name="ob_mode_family_sub">A check for one elder at home</string>
+    <string name="ob_mode_family">Elder</string>
+    <string name="ob_mode_family_sub">I am doing the check, or helping an elder at home</string>
     <string name="ob_mode_asha">ASHA or health worker</string>
+    <string name="ob_mode_viewer">Family member</string>
+    <string name="ob_mode_viewer_sub">See an elder\'s results on my phone</string>
+    <string name="viewer_notice_title">Seeing an elder\'s results</string>
+    <string name="viewer_notice_body">The elder makes a code on their phone and sends it to you, with update files after each check. Sehat5 keeps a copy of their results on this phone, encrypted. Only the files they send are added. You can delete everything from Settings.</string>
+    <string name="viewer_notice_ok">I understand</string>
     <string name="ob_mode_asha_sub">Checks for elders in your area</string>
 
     <!-- onboarding: guardian -->

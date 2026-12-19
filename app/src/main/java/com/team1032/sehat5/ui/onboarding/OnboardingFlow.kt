@@ -21,23 +21,26 @@ fun OnboardingFlow(vm: OnboardingViewModel, onFinished: () -> Unit, onCancel: ()
     val s by vm.state.collectAsState()
     // Adding a person starts at GUARDIAN: going back from there leaves the flow.
     val atStart = vm.addPerson && s.step == ObStep.GUARDIAN
-    BackHandler(enabled = s.step.ordinal > 0 && s.step != ObStep.DONE) { if (atStart) onCancel() else vm.back() }
+    BackHandler(enabled = s.step.ordinal > 0 && s.step != ObStep.DONE || s.step == ObStep.VIEWER_NOTICE) { if (atStart) onCancel() else vm.back() }
     when (s.step) {
         ObStep.LANGUAGE -> LanguageStep(s.language, s.declined) { tag ->
             vm.edit { it.copy(language = tag, declined = false) }
             AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(tag))
-            vm.go(ObStep.MODE)
+            vm.go(ObStep.ROLE)
         }
-        ObStep.MODE -> ElderScreen(
+        ObStep.ROLE -> ElderScreen(
             title = stringResource(R.string.ob_mode_title),
             onBack = vm::back,
         ) {
-            ChoiceTile(stringResource(R.string.ob_mode_family), s.mode == Mode.FAMILY, {
-                vm.edit { it.copy(mode = Mode.FAMILY) }; vm.go(ObStep.GUARDIAN)
+            ChoiceTile(stringResource(R.string.ob_mode_family), !s.viewer && s.mode == Mode.FAMILY, {
+                vm.edit { it.copy(mode = Mode.FAMILY, viewer = false) }; vm.go(ObStep.GUARDIAN)
             }, sub = stringResource(R.string.ob_mode_family_sub))
             ChoiceTile(stringResource(R.string.ob_mode_asha), s.mode == Mode.ASHA, {
-                vm.edit { it.copy(mode = Mode.ASHA) }; vm.go(ObStep.GUARDIAN)
+                vm.edit { it.copy(mode = Mode.ASHA, viewer = false) }; vm.go(ObStep.GUARDIAN)
             }, sub = stringResource(R.string.ob_mode_asha_sub))
+            ChoiceTile(stringResource(R.string.ob_mode_viewer), s.viewer, {
+                vm.edit { it.copy(viewer = true) }; vm.go(ObStep.VIEWER_NOTICE)
+            }, sub = stringResource(R.string.ob_mode_viewer_sub))
         }
         ObStep.GUARDIAN -> {
             val body = stringResource(R.string.ob_guardian_body)
@@ -67,6 +70,16 @@ fun OnboardingFlow(vm: OnboardingViewModel, onFinished: () -> Unit, onCancel: ()
             onBack = vm::back,
         )
         ObStep.PROFILE, ObStep.BODY, ObStep.CHAIR, ObStep.CONTACT -> ProfileSteps(s, vm, onFinished)
+        ObStep.VIEWER_NOTICE -> {
+            val title = stringResource(R.string.viewer_notice_title)
+            val body = stringResource(R.string.viewer_notice_body)
+            ElderScreen(
+                title = title,
+                speak = "$title. $body",
+                onBack = vm::back,
+                primary = stringResource(R.string.viewer_notice_ok) to { vm.finishViewer(); onFinished() },
+            ) { Para(body) }
+        }
         ObStep.DONE -> ElderScreen(
             title = stringResource(R.string.ob_done_title),
             speak = stringResource(R.string.ob_done_title) + ". " + stringResource(R.string.ob_done_body),

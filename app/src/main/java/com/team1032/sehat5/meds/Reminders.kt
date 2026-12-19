@@ -42,6 +42,7 @@ class Reminders(private val context: Context, private val health: () -> HealthRe
     suspend fun reschedule() {
         alarms.cancel(fire(0, 0))
         val s = settings.current()
+        if (s.viewer) return // alarm already cancelled above
         val pid = s.activePersonId ?: return
         if (!s.remindersOn || s.mode == Mode.ASHA) return
         val meds = health().medicines(pid)
