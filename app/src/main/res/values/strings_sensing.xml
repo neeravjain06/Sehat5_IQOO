@@ -52,4 +52,25 @@
         <item>one</item><item>two</item><item>three</item><item>four</item><item>five</item>
         <item>six</item><item>seven</item><item>eight</item><item>nine</item>
     </string-array>
+
+    <!-- Phone performance screen (perf/) -->
+    <string name="diag_title">Phone performance</string>
+    <string name="diag_none">-</string>
+    <string name="diag_export">Share these numbers</string>
+    <string name="diag_device">Phone</string>
+    <string name="diag_airplane">Airplane mode</string>
+    <string name="diag_internet">Internet</string>
+    <string name="diag_on">On</string>
+    <string name="diag_off">Off</string>
+    <string name="diag_yes">Allowed</string>
+    <string name="diag_no_internet">Not allowed, app cannot go online</string>
+    <string name="diag_no_check">No check yet since the app opened. Run a check, then come back.</string>
+    <string name="diag_check_time">Last check</string>
+    <string name="diag_fps">Camera speed (FPS)</string>
+    <string name="diag_infer">Pose time per frame</string>
+    <string name="diag_asr">Voice answer time</string>
+    <string name="diag_battery">Battery used</string>
+    <string name="diag_temp">Highest temperature</string>
+    <string name="diag_thermal">Heat level</string>
+    <string name="diag_memory">Peak memory</string>
 </resources>
