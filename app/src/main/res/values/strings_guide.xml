@@ -18,6 +18,7 @@
     <string name="guide_unsure_title">I did not understand</string>
     <string name="guide_unsure_body">Say it again, or choose below.</string>
     <string name="guide_taps_title">Please choose below</string>
+    <string name="guide_no_sheet_yet">The sheet for the doctor is made after your first check.</string>
     <string name="guide_demo_call">This is demo data, so no call is made.</string>
     <string name="guide_check">Do my check</string>
     <string name="guide_medicines">My medicines</string>

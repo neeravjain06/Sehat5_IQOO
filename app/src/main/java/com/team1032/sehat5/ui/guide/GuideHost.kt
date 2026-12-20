@@ -64,29 +64,30 @@ private const val SETTLE_MS = 450L
  * The floating helper, laid over [content] (the app's screens). It works on its own state only: it opens
  * screens through [onGo], points at a button, or opens the dialler through [onCall]. It is off ([visible])
  * on every screen not in [Guide.SCREENS], so it can never disturb a test or sit near STOP.
- * [mic]: the app hears Hindi only, so English gets taps alone.
+ * [mic]: the app hears Hindi only, so English gets taps alone. [hasChecks]: the doctor sheet exists only after a check.
  */
 @Composable
 fun GuideHost(
     route: String?, visible: Boolean, asha: Boolean, family: GuideFamily, asr: Asr, mic: Boolean,
-    onGo: (String) -> Unit, onCall: (String) -> Unit, modifier: Modifier = Modifier, dark: Boolean = false,
+    onGo: (String) -> Unit, onCall: (String) -> Unit, modifier: Modifier = Modifier, dark: Boolean = false, hasChecks: Boolean = true,
     content: @Composable () -> Unit,
 ) {
     val ctx = LocalContext.current
     val speaker = LocalSpeaker.current
     val targets = remember { GuideTargets() }
     var state by remember { mutableStateOf<GuideState>(GuideState.Closed) }
-    var demoCall by remember { mutableStateOf(false) }
+    var note by remember { mutableStateOf<GuideIntent?>(null) }
     var origin by remember { mutableStateOf(Offset.Zero) }
     var scrolls by remember { mutableIntStateOf(0) }
     val choices = remember(asha, family) { Guide.choices(asha, family != GuideFamily.None) }
     val open = state as? GuideState.Open
 
-    fun close() { if (state != GuideState.Closed) { state = GuideState.Closed; demoCall = false; speaker?.stop() } }
+    fun close() { if (state != GuideState.Closed) { state = GuideState.Closed; note = null; speaker?.stop() } }
     fun choose(i: GuideIntent) {
-        if (i == GuideIntent.CALL_FAMILY && family == GuideFamily.Demo) { state = GuideState.Open(); demoCall = true; return }
+        // Explain instead of going nowhere: no real call on demo data, no sheet before the first check.
+        if ((i == GuideIntent.CALL_FAMILY && family == GuideFamily.Demo) || (i == GuideIntent.DOCTOR_SHEET && !hasChecks)) { state = GuideState.Open(); note = i; return }
         val (next, action) = state.choose(i)
-        state = next; demoCall = false
+        state = next; note = null
         if (action != null) speaker?.stop()
         when (action) {
             is GuideAction.Go -> onGo(action.route)
@@ -97,7 +98,7 @@ fun GuideHost(
 
     val askMic = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok -> state = if (ok) state.listen() else state.micRefused() }
     fun talk() {
-        demoCall = false
+        note = null
         speaker?.stop()
         if (ContextCompat.checkSelfPermission(ctx, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) state = state.listen()
         else askMic.launch(Manifest.permission.RECORD_AUDIO)
@@ -114,7 +115,7 @@ fun GuideHost(
     targets.onPressed = { if ((state as? GuideState.Pointing)?.target == it) close() }
 
     // Read the heading aloud whenever it changes, but never over an open mic.
-    val line = open?.let { lineFor(it, demoCall) }
+    val line = open?.let { lineFor(it, note) }
     val spoken = line?.let { listOfNotNull(stringResource(it.title), it.body?.let { b -> stringResource(b) }).joinToString(". ") }
     LaunchedEffect(line) { if (line != null && open?.listening == false && spoken != null) speaker?.say(spoken) }
 
@@ -149,8 +150,8 @@ fun GuideHost(
                 enter = scaleIn(tween(380, easing = Pop), 0.12f, corner) + fadeIn(tween(160)), exit = scaleOut(tween(200), 0.12f, corner) + fadeOut(tween(180)),
             ) {
                 GuidePopup(
-                    shown, choices, lineFor(shown, demoCall), mic, tailFromEdge = 53.dp, onRight = place.onRight,
-                    onChoose = ::choose, onMore = { demoCall = false; state = state.showMore(it) }, onTalk = ::talk, onClose = ::close,
+                    shown, choices, lineFor(shown, note), mic, tailFromEdge = 53.dp, onRight = place.onRight,
+                    onChoose = ::choose, onMore = { note = null; state = state.showMore(it) }, onTalk = ::talk, onClose = ::close,
                     modifier = Modifier.windowInsetsPadding(insets).padding(start = 14.dp, end = 14.dp, top = 12.dp, bottom = BEAR_OPEN + 34.dp),
                 )
             }

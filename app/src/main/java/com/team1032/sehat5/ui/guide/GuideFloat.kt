@@ -56,6 +56,8 @@ private val EDGE = 8.dp
 /** Where the bear is. The person's own choice of side and height ([wanted]) is kept; [top] steps aside for buttons. */
 @Stable
 internal class BearPlace(val size: Float, val sizeOpen: Float, val edge: Float) {
+    /** The side the person chose. [onRight] is where it is now: the other side when theirs has no free spot. */
+    var prefersRight = true
     var onRight by mutableStateOf(true)
     var wanted by mutableFloatStateOf(0f)
     var top by mutableFloatStateOf(0f)
@@ -67,7 +69,12 @@ internal class BearPlace(val size: Float, val sizeOpen: Float, val edge: Float) 
     var width = 0f; var minTop = 0f; var maxTop = 0f; var cornerTop = 0f
 
     fun left(open: Boolean): Float { val s = if (open) sizeOpen else size; return if (onRight) width - edge - s else edge }
-    fun settle(obstacles: List<GuideObstacle>) { top = GuidePlacement.bestTop(left(false), size, minTop, maxTop, wanted, obstacles) }
+    /** [keepSide]: just dropped there by hand, so it must not jump to the other side. */
+    fun settle(obstacles: List<GuideObstacle>, keepSide: Boolean = false) {
+        if (keepSide) { onRight = prefersRight; top = GuidePlacement.bestTop(left(false), size, minTop, maxTop, wanted, obstacles); return }
+        val s = GuidePlacement.bestSpot(width, edge, size, minTop, maxTop, wanted, prefersRight, obstacles)
+        onRight = s.onRight; top = s.top
+    }
 }
 
 @Composable
@@ -79,7 +86,7 @@ internal fun rememberBearPlace(
     var right by rememberSaveable { mutableStateOf(true) }
     var share by rememberSaveable { mutableFloatStateOf(0.62f) }  // height on the screen, kept across a language switch
     var used by rememberSaveable { mutableStateOf(false) }
-    val p = remember(density) { with(density) { BearPlace(BEAR.toPx(), BEAR_OPEN.toPx(), EDGE.toPx()) }.apply { onRight = right; top = share * height } }
+    val p = remember(density) { with(density) { BearPlace(BEAR.toPx(), BEAR_OPEN.toPx(), EDGE.toPx()) }.apply { prefersRight = right; onRight = right; top = share * height } }
     p.width = width
     p.minTop = topInset + p.edge
     p.maxTop = height - bottomInset - p.size - p.edge
@@ -99,7 +106,7 @@ internal fun rememberBearPlace(
     }
     p.onDrop = { at ->
         right = at.x + p.size / 2 > width / 2; share = if (height > 0f) at.y / height else share
-        p.onRight = right; p.wanted = at.y; p.settle(look()); used = true
+        p.prefersRight = right; p.wanted = at.y; p.settle(look(), keepSide = true); used = true
     }
     p.onUsed = { used = true; p.label = false }
     return p

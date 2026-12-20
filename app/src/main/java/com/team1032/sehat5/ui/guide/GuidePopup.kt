@@ -56,8 +56,10 @@ import com.team1032.sehat5.R
 /** What the popup's heading says, and what is read aloud with it. */
 internal data class GuideLine(@StringRes val title: Int, @StringRes val body: Int? = null)
 
-internal fun lineFor(s: GuideState.Open, demoCall: Boolean): GuideLine = when {
-    demoCall -> GuideLine(R.string.guide_call, R.string.guide_demo_call)
+/** [note]: a choice that cannot be done right now, explained in place of the question. */
+internal fun lineFor(s: GuideState.Open, note: GuideIntent?): GuideLine = when {
+    note == GuideIntent.CALL_FAMILY -> GuideLine(R.string.guide_call, R.string.guide_demo_call)
+    note == GuideIntent.DOCTOR_SHEET -> GuideLine(R.string.guide_doctor, R.string.guide_no_sheet_yet)
     s.listening -> GuideLine(R.string.guide_listen_title, R.string.guide_listen_hint)
     s.tapsOnly -> GuideLine(R.string.guide_taps_title)
     s.unsure -> GuideLine(R.string.guide_unsure_title, R.string.guide_unsure_body)
@@ -119,7 +121,7 @@ internal fun GuidePopup(
                 Icon(GuideIcons.Close, null, Modifier.size(28.dp), tint = c.ink)
             }
         }
-        Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()).padding(bottom = 6.dp), verticalArrangement = Arrangement.spacedBy(13.dp)) {
+        Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()).padding(bottom = if (mic) 6.dp else 0.dp), verticalArrangement = Arrangement.spacedBy(13.dp)) {
             (if (state.more) choices.more else choices.first).forEach { i -> ChoiceRow(GuideIcons.of(i), stringResource(labelFor(i))) { onChoose(i) } }
             if (state.more) LinkRow(GuideIcons.Back, stringResource(R.string.guide_back)) { onMore(false) }
             // While they are speaking or trying again, the mic matters more than further choices.

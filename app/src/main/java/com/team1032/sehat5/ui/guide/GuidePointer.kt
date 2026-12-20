@@ -5,6 +5,9 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -100,6 +103,9 @@ internal fun pointLine(t: GuideTarget): Int = when (t) {
 @Composable
 internal fun GuidePointer(target: Rect, text: String, onHear: () -> Unit, onClose: () -> Unit, modifier: Modifier = Modifier) {
     val c = LocalGuideColors.current
+    val insets = WindowInsets.safeDrawing
+    val topInset = insets.getTop(LocalDensity.current)
+    val bottomInset = insets.getBottom(LocalDensity.current)
     Box(modifier.fillMaxSize()) {
         Canvas(Modifier.fillMaxSize()) {
             val pad = 4.dp.toPx()
@@ -124,7 +130,8 @@ internal fun GuidePointer(target: Rect, text: String, onHear: () -> Unit, onClos
             val loose = Constraints(maxWidth = limits.maxWidth)
             val (bubble, tail, bar) = items.map { it.measure(loose) }
             val gap = 34.dp.roundToPx()
-            val at = GuidePlacement.around(target, limits.maxHeight.toFloat(), bubble.height.toFloat(), bar.height.toFloat(), gap.toFloat())
+            // Keep the bubble and the bar clear of the status bar and the gesture bar.
+            val at = GuidePlacement.around(target, (limits.maxHeight - bottomInset).toFloat(), bubble.height.toFloat(), bar.height.toFloat(), gap.toFloat(), topInset.toFloat())
             layout(limits.maxWidth, limits.maxHeight) {
                 // The tail points down at the button; below the button the lit ring is enough.
                 if (at.bubbleAbove) tail.place((target.center.x - tail.width / 2).roundToInt().coerceIn(44.dp.roundToPx(), maxOf(44.dp.roundToPx(), limits.maxWidth - 88.dp.roundToPx())), at.bubbleTop.roundToInt() + bubble.height - 1)

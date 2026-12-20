@@ -18,6 +18,7 @@
     <string name="guide_unsure_title">समझ नहीं आया</string>
     <string name="guide_unsure_body">फिर से बोलिए, या नीचे से चुनें।</string>
     <string name="guide_taps_title">नीचे से चुनें</string>
+    <string name="guide_no_sheet_yet">डॉक्टर के लिए पन्ना पहली जाँच के बाद बनता है।</string>
     <string name="guide_demo_call">यह डेमो डेटा है, इसलिए फ़ोन नहीं लगाया जाता।</string>
     <string name="guide_check">जाँच करनी है</string>
     <string name="guide_medicines">मेरी दवाइयाँ</string>

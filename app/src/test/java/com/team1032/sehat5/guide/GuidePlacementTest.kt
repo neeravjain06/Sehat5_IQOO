@@ -63,6 +63,23 @@ class GuidePlacementTest {
         assertEquals(160f, a.bubbleTop, 0.01f)
     }
 
+    /** Left-aligned lines down the left, nothing on the right: the bear uses the right for now. */
+    @Test fun usesTheOtherSideWhenItsOwnIsFull() {
+        val lines = (0 until 8).map { GuideObstacle(Rect(20f, it * 100f, 200f, it * 100f + 60f), button = false) }
+        val s = GuidePlacement.bestSpot(400f, 8f, 100f, 0f, 700f, 300f, preferRight = false, obstacles = lines)
+        assertTrue(s.onRight)
+        assertFalse(GuidePlacement.bestSpot(400f, 8f, 100f, 0f, 700f, 300f, preferRight = false, obstacles = emptyList()).onRight)
+    }
+
+    /** Status bar at the top, gesture bar at the bottom: neither the bubble nor the bar goes under them. */
+    @Test fun staysClearOfTheSystemBars() {
+        val low = around(Rect(20f, 600f, 380f, 680f), 740f, 120f, 90f, 30f, top = 50f)
+        assertEquals(50f, low.barTop, 0.01f)
+        val high = around(Rect(20f, 120f, 380f, 190f), 740f, 120f, 90f, 30f, top = 50f)
+        assertFalse(high.bubbleAbove)
+        assertEquals(650f, high.barTop, 0.01f)
+    }
+
     /** Bar at the top and bubble above must not collide: checked over every button position. */
     @Test fun nothingEverCoversTheButton() {
         for (y in 0..730) {

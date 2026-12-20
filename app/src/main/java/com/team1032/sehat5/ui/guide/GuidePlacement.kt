@@ -27,6 +27,22 @@ object GuidePlacement {
         return tops.minBy { top -> cost(Rect(left, top, left + size, top + size), obstacles) + abs(top - start) / (maxTop - minTop) * 0.5f }
     }
 
+    data class Spot(val top: Float, val onRight: Boolean)
+
+    /**
+     * The bear's side and height on a [width] px screen. It stays on the side the person chose ([preferRight]),
+     * unless nothing there is clear and the other side has a clear spot (a screen of left-aligned lines, for
+     * example). Their choice is kept for the next screen.
+     */
+    fun bestSpot(width: Float, edge: Float, size: Float, minTop: Float, maxTop: Float, wanted: Float, preferRight: Boolean, obstacles: List<GuideObstacle>): Spot {
+        fun left(right: Boolean) = if (right) width - edge - size else edge
+        fun box(right: Boolean, top: Float) = Rect(left(right), top, left(right) + size, top + size)
+        val mine = bestTop(left(preferRight), size, minTop, maxTop, wanted, obstacles)
+        if (clear(box(preferRight, mine), obstacles)) return Spot(mine, preferRight)
+        val other = bestTop(left(!preferRight), size, minTop, maxTop, wanted, obstacles)
+        return if (clear(box(!preferRight, other), obstacles)) Spot(other, !preferRight) else Spot(mine, preferRight)
+    }
+
     fun clear(box: Rect, obstacles: List<GuideObstacle>): Boolean = obstacles.none { overlap(box, it.bounds) > 0f }
 
     private fun cost(box: Rect, obstacles: List<GuideObstacle>): Float = obstacles.sumOf { o ->
@@ -45,12 +61,15 @@ object GuidePlacement {
     /** Pointing screen: where the bubble and the "hear again / close" bar go around the lit-up button. */
     data class Around(val bubbleTop: Float, val bubbleAbove: Boolean, val barTop: Float)
 
-    /** The bubble sits above the button, or below when there is no room. The bar sits at the bottom, or at the top when the button is there. */
-    fun around(target: Rect, height: Float, bubble: Float, bar: Float, gap: Float): Around {
-        val above = target.top - gap - bubble >= 0f
-        val bubbleTop = if (above) target.top - gap - bubble else min(target.bottom + gap, max(0f, height - bubble))
+    /**
+     * The bubble sits above the button, or below when there is no room. The bar sits at the bottom, or at the top
+     * when the button is there. [top] and [height] bound the part of the screen clear of the status and gesture bars.
+     */
+    fun around(target: Rect, height: Float, bubble: Float, bar: Float, gap: Float, top: Float = 0f): Around {
+        val above = target.top - gap - bubble >= top
+        val bubbleTop = if (above) target.top - gap - bubble else min(target.bottom + gap, max(top, height - bubble))
         val lowest = if (above) target.bottom else bubbleTop + bubble
         val barFitsBelow = height - bar >= lowest + gap / 2
-        return Around(bubbleTop, above, if (barFitsBelow) height - bar else 0f)
+        return Around(bubbleTop, above, if (barFitsBelow) height - bar else top)
     }
 }
