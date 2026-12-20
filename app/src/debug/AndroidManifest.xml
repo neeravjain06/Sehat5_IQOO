@@ -4,6 +4,8 @@
     <uses-permission android:name="android.permission.SEND_SMS" />
     <uses-permission android:name="android.permission.CALL_PHONE" />
     <uses-feature android:name="android.hardware.telephony" android:required="false" />
+    <!-- Debug builds only (and grip release builds): the grip trial samples the accelerometer above 200 Hz. -->
+    <uses-permission android:name="android.permission.HIGH_SAMPLING_RATE_SENSORS" />
     <application>
         <!-- Debug builds only: the 10-round grip acceptance trial, opened with adb. -->
         <activity android:name=".sensing.grip.GripTrialActivity" android:exported="true" android:screenOrientation="portrait" />

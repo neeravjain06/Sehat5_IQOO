@@ -54,6 +54,12 @@ android {
         }
     }
 
+    // Grip is off by default, so release builds don't ask for HIGH_SAMPLING_RATE_SENSORS. A grip release build
+    // (-Psehat5.grip=true) merges it back in from src/grip/. Debug builds always have it (src/debug).
+    if (providers.gradleProperty("sehat5.grip").orNull == "true") {
+        sourceSets.getByName("release").manifest.srcFile("src/grip/AndroidManifest.xml")
+    }
+
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
