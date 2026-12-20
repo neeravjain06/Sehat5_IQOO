@@ -75,7 +75,7 @@ fun ElderRow(
     val pressed by src.collectIsPressedAsState()
     val body: @Composable () -> Unit = {
         Row(
-            Modifier.fillMaxWidth().heightIn(min = 72.dp).padding(horizontal = 20.dp, vertical = 12.dp),
+            Modifier.fillMaxWidth().heightIn(min = 64.dp).padding(horizontal = 20.dp, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
@@ -168,7 +168,7 @@ fun StopPill(onStop: () -> Unit) {
     Surface(
         onClick = onStop, interactionSource = src, shape = Pill,
         color = if (pressed) c.stopPressed else c.stop, contentColor = Color.White,
-        modifier = Modifier.widthIn(min = 128.dp).height(72.dp).pressScale(pressed),
+        modifier = Modifier.widthIn(min = 128.dp).height(64.dp).pressScale(pressed),
     ) {
         Row(Modifier.padding(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally), verticalAlignment = Alignment.CenterVertically) {
             StopIcon()
@@ -274,7 +274,7 @@ fun StepperCard(
 @Composable
 fun RoundStepButton(sign: String, label: String, onClick: () -> Unit) = Surface(
     onClick = onClick, shape = androidx.compose.foundation.shape.CircleShape, color = Color.Transparent, contentColor = Sehat.colors.heading,
-    border = BorderStroke(2.dp, Sehat.colors.heading), modifier = Modifier.size(64.dp).semantics { contentDescription = label },
+    border = BorderStroke(2.dp, Sehat.colors.heading), modifier = Modifier.size(56.dp).semantics { contentDescription = label },
 ) { Box(contentAlignment = Alignment.Center) { Text(sign, style = MaterialTheme.typography.headlineLarge) } }
 
 /**
@@ -315,7 +315,7 @@ fun SwitchRow(label: String, on: Boolean, divider: Boolean = false, onToggle: ()
     val c = Sehat.colors
     if (divider) HorizontalDivider(thickness = 2.dp, color = c.outline)
     Row(
-        Modifier.fillMaxWidth().heightIn(min = 72.dp)
+        Modifier.fillMaxWidth().heightIn(min = 64.dp)
             .toggleable(on, role = androidx.compose.ui.semantics.Role.Switch) { onToggle() }
             .padding(horizontal = 20.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),

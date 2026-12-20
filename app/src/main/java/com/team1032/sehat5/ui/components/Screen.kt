@@ -145,14 +145,14 @@ private fun HeaderRow(onBack: (() -> Unit)?, step: Pair<Int, Int>?, speak: Strin
 @Composable
 private fun SpeakButton(speak: String) {
     val speaker = LocalSpeaker.current
-    SquareButton(stringResource(R.string.hear_again), { speaker?.say(speak) }, size = 52.dp) {
+    SquareButton(stringResource(R.string.hear_again), { speaker?.say(speak) }, size = 48.dp) {
         Text("🔊", style = MaterialTheme.typography.bodyLarge)
     }
 }
 
 /** 64dp outlined square for icon-only actions; [label] is what TalkBack reads. */
 @Composable
-fun SquareButton(label: String, onClick: () -> Unit, size: androidx.compose.ui.unit.Dp = 64.dp, icon: @Composable () -> Unit) {
+fun SquareButton(label: String, onClick: () -> Unit, size: androidx.compose.ui.unit.Dp = 52.dp, icon: @Composable () -> Unit) {
     Surface(
         onClick = onClick, shape = Card, color = Sehat.colors.surface, contentColor = Sehat.colors.heading,
         border = BorderStroke(2.dp, Sehat.colors.outline),

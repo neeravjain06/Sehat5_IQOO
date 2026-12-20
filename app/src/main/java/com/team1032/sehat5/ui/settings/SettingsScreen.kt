@@ -102,7 +102,7 @@ fun SettingsScreen(
             }
             HorizontalDivider(thickness = 2.dp, color = c.outline)
             Row(
-                Modifier.fillMaxWidth().heightIn(min = 72.dp).clickable { confirm = "delete" }.padding(horizontal = 20.dp, vertical = 12.dp),
+                Modifier.fillMaxWidth().heightIn(min = 64.dp).clickable { confirm = "delete" }.padding(horizontal = 20.dp, vertical = 12.dp),
                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 Text(stringResource(R.string.settings_delete), Modifier.weight(1f), style = MaterialTheme.typography.titleLarge, color = c.stop)

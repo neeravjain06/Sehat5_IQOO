@@ -55,7 +55,7 @@ Read the relevant section before writing code:
    - Demo data always shows a "Demo data" banner.
 6. **All user-facing text goes in `strings.xml`,** with Hindi in `values-hi/`. Hindi is the default: the app sets its per-app language to Hindi on first launch (`MainActivity.onCreate`), and Settings can switch to English. Add every string to both files.
 7. **Elder-friendly and robust.**
-   - Text at least 24sp, targets at least 64dp, one action per screen, every step spoken and captioned, no typing in the check.
+   - Text at least 24sp, targets at least 56dp (buttons 56, tiles and rows 64; STOP stays large; the user asked for smaller buttons on 12-20), one action per screen, every step spoken and captioned, no typing in the check.
    - Portrait only. Keep the screen on during the check.
    - Pause on interruptions (call, app backgrounded).
    - Warn before starting if battery is under 15%.

@@ -78,12 +78,12 @@ fun BigButton(
     val ink = when { danger -> Color.White; !enabled -> c.muted; outlined -> c.heading; else -> c.onAccent }
     Surface(
         onClick = onClick, enabled = enabled, interactionSource = src,
-        modifier = modifier.then(if (fill) Modifier.fillMaxWidth() else Modifier).heightIn(min = 64.dp).pressScale(pressed),
+        modifier = modifier.then(if (fill) Modifier.fillMaxWidth() else Modifier).heightIn(min = 56.dp).pressScale(pressed),
         shape = shape, color = bg, contentColor = ink,
         border = if (outlined) BorderStroke(2.dp, if (enabled) c.heading else c.outline) else null,
     ) {
         Row(
-            Modifier.padding(horizontal = if (compact) 4.dp else 20.dp, vertical = 8.dp),
+            Modifier.padding(horizontal = if (compact) 4.dp else 20.dp, vertical = 6.dp),
             horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -94,7 +94,7 @@ fun BigButton(
     }
 }
 
-/** Tertiary action ("Not now", "Cancel"): bold underlined text, still a 64dp target. */
+/** Tertiary action ("Not now", "Cancel"): bold underlined text, still a 56dp target. */
 @Composable
 fun ElderLink(label: String, onClick: () -> Unit, modifier: Modifier = Modifier, underline: Boolean = true) {
     val src = remember { MutableInteractionSource() }
@@ -102,7 +102,7 @@ fun ElderLink(label: String, onClick: () -> Unit, modifier: Modifier = Modifier,
     Surface(
         onClick = onClick, interactionSource = src, shape = Pill,
         color = if (pressed) Sehat.colors.pressed else Color.Transparent, contentColor = Sehat.colors.heading,
-        modifier = modifier.heightIn(min = 64.dp),
+        modifier = modifier.heightIn(min = 56.dp),
     ) {
         Box(Modifier.padding(horizontal = 12.dp), contentAlignment = Alignment.Center) {
             Text(
@@ -121,7 +121,7 @@ fun ChoiceTile(label: String, selected: Boolean, onClick: () -> Unit, sub: Strin
     val pressed by src.collectIsPressedAsState()
     Surface(
         onClick = onClick, interactionSource = src,
-        modifier = modifier.fillMaxWidth().heightIn(min = 72.dp).pressScale(pressed)
+        modifier = modifier.fillMaxWidth().heightIn(min = 64.dp).pressScale(pressed)
             .semantics { this.selected = selected },
         shape = Card,
         color = when { selected -> c.accent; pressed -> c.pressed; else -> c.surface },
@@ -130,7 +130,7 @@ fun ChoiceTile(label: String, selected: Boolean, onClick: () -> Unit, sub: Strin
     ) {
         // chip: short centred label in a row of several (e.g. Female / Male / Other).
         Column(
-            Modifier.fillMaxWidth().heightIn(min = 72.dp).padding(horizontal = if (chip) 4.dp else 20.dp, vertical = 12.dp),
+            Modifier.fillMaxWidth().heightIn(min = 64.dp).padding(horizontal = if (chip) 4.dp else 20.dp, vertical = 10.dp),
             verticalArrangement = Arrangement.Center,
             horizontalAlignment = if (chip) Alignment.CenterHorizontally else Alignment.Start,
         ) {

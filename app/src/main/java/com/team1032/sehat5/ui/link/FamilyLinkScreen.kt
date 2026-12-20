@@ -88,7 +88,7 @@ fun FamilyLinkScreen(c: AppContainer, personId: Long, name: String, onBack: () -
             ) {
                 Para(body)
                 Row(
-                    Modifier.fillMaxWidth().heightIn(min = 72.dp)
+                    Modifier.fillMaxWidth().heightIn(min = 64.dp)
                         .toggleable(value = agreed, role = Role.Checkbox, onValueChange = { agreed = it }),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(12.dp),

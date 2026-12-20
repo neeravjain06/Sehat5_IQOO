@@ -202,7 +202,7 @@ private fun Keypad(enabled: Boolean, onDigit: (Int) -> Unit) {
                 row.forEach { d ->
                     Surface(
                         onClick = { onDigit(d) }, enabled = enabled,
-                        modifier = Modifier.weight(1f).heightIn(min = 72.dp),
+                        modifier = Modifier.weight(1f).heightIn(min = 64.dp),
                         shape = Card,
                         color = if (enabled) c.surface else c.chip,
                         contentColor = if (enabled) c.heading else c.muted,
