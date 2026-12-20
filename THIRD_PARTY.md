@@ -25,7 +25,7 @@ All app code is written by Team Agentic Chaos (1032) during the iQOO Builders Cu
 ## Fonts and audio
 | Asset | Use | Licence |
 |---|---|---|
-| Domine, Atkinson Hyperlegible Next | Headings, body | SIL OFL 1.1 |
+| Domine, Atkinson Hyperlegible Next, Nunito Sans | Headings, body, launch tagline | SIL OFL 1.1 |
 | Hindi prompts, digits 1 to 9, the 3 words | Voice prompts and hearing test | Recorded by the team |
 
 ## Methods (not code)

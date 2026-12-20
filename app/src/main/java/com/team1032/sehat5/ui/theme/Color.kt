@@ -36,7 +36,17 @@ data class SehatColors(
     val sceneMountainNear: Color,
     val sceneSnow: Color,
     val sceneTree: Color,
-    val sceneRiver: Color
+    val sceneRiver: Color,
+    // Launch screen ("Sunrise", design/sehat5-launch)
+    val launchSky: Color,
+    val launchSkyLow: Color,
+    val launchSunHalo: Color,
+    val launchSun: Color,
+    val launchFar: Color,
+    val launchMid: Color,
+    val launchNear: Color,
+    val launchSnow: Color,
+    val launchTree: Color,
 )
 
 val LightSehatColors = SehatColors(
@@ -69,7 +79,16 @@ val LightSehatColors = SehatColors(
     sceneMountainNear = Color(0xFF5468D4),
     sceneSnow = Color(0xFFFFFFFF),
     sceneTree = Color(0xFF1F2A6B),
-    sceneRiver = Color(0xFF9CCBF2)
+    sceneRiver = Color(0xFF9CCBF2),
+    launchSky = Color(0xFFF9D9D4),
+    launchSkyLow = Color(0xFFFBE3DA),
+    launchSunHalo = Color(0xFFFFE7C7),
+    launchSun = Color(0xFFF8A27E),
+    launchFar = Color(0xFFB4C0F4),
+    launchMid = Color(0xFF8094E6),
+    launchNear = Color(0xFF5468D4),
+    launchSnow = Color(0xFFFFFFFF),
+    launchTree = Color(0xFF1F2A6B),
 )
 
 val DarkSehatColors = SehatColors(
@@ -102,7 +121,16 @@ val DarkSehatColors = SehatColors(
     sceneMountainNear = Color(0xFF2E3D9E),
     sceneSnow = Color(0xFFDDE2FF),
     sceneTree = Color(0xFF141B5C),
-    sceneRiver = Color(0xFF8FB4FF)
+    sceneRiver = Color(0xFF8FB4FF),
+    launchSky = Color(0xFF7183E2),
+    launchSkyLow = Color(0xFF8C8FE4),
+    launchSunHalo = Color(0xFFF9D5D3),
+    launchSun = Color(0xFFF68A6C),
+    launchFar = Color(0xFF5A6DD6),
+    launchMid = Color(0xFF4053BD),
+    launchNear = Color(0xFF2E3D9E),
+    launchSnow = Color(0xFFDDE2FF),
+    launchTree = Color(0xFF141B5C),
 )
 
 val LocalSehatColors = staticCompositionLocalOf { LightSehatColors }

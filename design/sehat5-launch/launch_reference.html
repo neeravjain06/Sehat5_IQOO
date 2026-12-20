@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Sehat5 launch screen reference</title>
+<link href="https://fonts.googleapis.com/css2?family=Domine:wght@700&family=Nunito+Sans:wght@400&display=swap" rel="stylesheet">
+<style>
+body{margin:0;display:flex;gap:40px;justify-content:center;padding:40px;background:#ddd;font-family:'Nunito Sans',sans-serif}
+.ph{width:200px;height:410px;border-radius:30px;border:6px solid #1F2A6B;position:relative;overflow:hidden}
+.a{animation-duration:3.6s;animation-iteration-count:infinite;animation-fill-mode:both;animation-timing-function:ease-out}
+@keyframes sky{0%{opacity:0}20%,100%{opacity:1}}
+@keyframes up1{0%,8%{transform:translateY(140px)}34%,100%{transform:none}}
+@keyframes up2{0%,16%{transform:translateY(140px)}40%,100%{transform:none}}
+@keyframes up3{0%,24%{transform:translateY(140px)}46%,100%{transform:none}}
+@keyframes sun{0%,20%{transform:translateY(90px)}58%,100%{transform:none}}
+@keyframes tree{0%,46%{transform:scale(0)}58%,100%{transform:scale(1)}}
+@keyframes wm{0%,58%{opacity:0;transform:translateY(8px)}72%,100%{opacity:1;transform:none}}
+.wmk{position:absolute;top:278px;left:0;right:0;text-align:center}
+.wmk b{display:block;font-family:Domine,serif;font-size:30px}
+.wmk i{font-style:normal;font-size:12px}
+</style></head><body>
+<!-- LIGHT -->
+<div class="ph" style="background:#F4F5FD">
+<svg width="200" height="410" viewBox="0 0 200 410" style="position:absolute;inset:0">
+<g class="a" style="animation-name:sky"><rect width="200" height="250" fill="#F9D9D4"/><rect y="120" width="200" height="130" fill="#FBE3DA"/></g>
+<g class="a" style="animation-name:sun"><circle cx="100" cy="150" r="40" fill="#FFE7C7"/><circle cx="100" cy="150" r="30" fill="#F8A27E"/></g>
+<g class="a" style="animation-name:up1"><path d="M0 200L40 150L70 178L104 120L140 168L170 140L200 165V260H0Z" fill="#B4C0F4"/><path d="M104 120L115 135L108 133L100 142L95 131Z" fill="#fff"/><path d="M40 150L49 162L43 160L36 167L33 158Z" fill="#fff"/></g>
+<g class="a" style="animation-name:up2"><path d="M0 222L52 182L92 212L140 170L200 205V260H0Z" fill="#8094E6"/><path d="M140 170L150 183L143 181L136 188L132 178Z" fill="#fff"/></g>
+<g class="a" style="animation-name:up3"><path d="M0 244L60 220L112 240L160 222L200 236V260H0Z" fill="#5468D4"/></g>
+<g fill="#1F2A6B"><g class="a" style="animation-name:tree;transform-origin:30px 246px"><polygon points="30,214 21,246 39,246"/><polygon points="30,204 24,226 36,226"/></g><g class="a" style="animation-name:tree;transform-origin:46px 248px;animation-delay:.1s"><polygon points="46,226 39,248 53,248"/></g><g class="a" style="animation-name:tree;transform-origin:166px 244px;animation-delay:.15s"><polygon points="166,210 156,244 176,244"/><polygon points="166,198 159,222 173,222"/></g></g>
+<path d="M0 252Q60 238 110 252T200 250V260H0Z" fill="#F4F5FD"/>
+</svg>
+<div class="a wmk" style="animation-name:wm"><b style="color:#1F2A6B">Sehat5</b><i style="color:#646EA3">Catch the decline, not the fall</i></div>
+</div>
+<!-- DARK -->
+<div class="ph" style="background:#1B2468">
+<svg width="200" height="410" viewBox="0 0 200 410" style="position:absolute;inset:0">
+<g class="a" style="animation-name:sky"><rect width="200" height="250" fill="#7183E2"/><rect y="120" width="200" height="130" fill="#8C8FE4"/></g>
+<g class="a" style="animation-name:sun"><circle cx="100" cy="150" r="40" fill="#F9D5D3"/><circle cx="100" cy="150" r="30" fill="#F68A6C"/></g>
+<g class="a" style="animation-name:up1"><path d="M0 200L40 150L70 178L104 120L140 168L170 140L200 165V260H0Z" fill="#5A6DD6"/><path d="M104 120L115 135L108 133L100 142L95 131Z" fill="#DDE2FF"/><path d="M40 150L49 162L43 160L36 167L33 158Z" fill="#DDE2FF"/></g>
+<g class="a" style="animation-name:up2"><path d="M0 222L52 182L92 212L140 170L200 205V260H0Z" fill="#4053BD"/><path d="M140 170L150 183L143 181L136 188L132 178Z" fill="#DDE2FF"/></g>
+<g class="a" style="animation-name:up3"><path d="M0 244L60 220L112 240L160 222L200 236V260H0Z" fill="#2E3D9E"/></g>
+<g fill="#141B5C"><g class="a" style="animation-name:tree;transform-origin:30px 246px"><polygon points="30,214 21,246 39,246"/><polygon points="30,204 24,226 36,226"/></g><g class="a" style="animation-name:tree;transform-origin:46px 248px;animation-delay:.1s"><polygon points="46,226 39,248 53,248"/></g><g class="a" style="animation-name:tree;transform-origin:166px 244px;animation-delay:.15s"><polygon points="166,210 156,244 176,244"/><polygon points="166,198 159,222 173,222"/></g></g>
+<path d="M0 252Q60 238 110 252T200 250V260H0Z" fill="#1B2468"/>
+</svg>
+<div class="a wmk" style="animation-name:wm"><b style="color:#FFFFFF">Sehat5</b><i style="color:#B4BCF0">Catch the decline, not the fall</i></div>
+</div>
+</body></html>

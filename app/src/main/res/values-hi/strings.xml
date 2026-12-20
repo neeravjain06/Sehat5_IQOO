@@ -3,6 +3,7 @@
      Needs a native read before the video (open item). -->
 <resources>
     <string name="app_name">सेहत5</string>
+    <string name="launch_tagline">गिरने से पहले, कमज़ोरी पकड़ें।</string>
     <string name="screening_disclaimer">यह जाँच में मदद है, निदान नहीं।</string>
     <string name="demo_banner">डेमो डेटा, असली व्यक्ति नहीं</string>
 
