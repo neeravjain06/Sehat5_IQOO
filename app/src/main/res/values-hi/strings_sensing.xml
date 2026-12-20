@@ -46,7 +46,7 @@
     <string name="din_listen">सुनिए…</string>
     <string name="din_tap">जो तीन अंक सुने, उन्हें दबाइए, फिर “हो गया” दबाइए।</string>
     <string name="din_replay">एक बार और सुनें</string>
-    <string name="din_erase">⌫  पिछला मिटाएँ</string>
+    <string name="din_erase">पिछला मिटाएँ</string>
     <string name="din_ok">हो गया</string>
     <string name="din_done">धन्यवाद। सुनने वाला हिस्सा पूरा हुआ।</string>
     <string name="din_no_voice">यह सुनने वाली जाँच अभी इस फ़ोन पर नहीं चल सकती, इसलिए इसे छोड़ देते हैं। इससे आपका कोई नुकसान नहीं होगा।</string>

@@ -85,7 +85,7 @@ fun ElderScreen(
                         if (headerExtra != null) {
                             // Home: the title shares the top row with the cord and speaker instead of dropping below the cord.
                             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                Row(Modifier.weight(1f).padding(top = 6.dp), verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                                Row(Modifier.weight(1f).padding(top = 4.dp), verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                                     titleLeading?.invoke()
                                     Text(title, style = MaterialTheme.typography.headlineLarge, color = c.heading, modifier = Modifier.semantics { heading() })
                                 }
@@ -145,9 +145,7 @@ private fun HeaderRow(onBack: (() -> Unit)?, step: Pair<Int, Int>?, speak: Strin
 @Composable
 private fun SpeakButton(speak: String) {
     val speaker = LocalSpeaker.current
-    SquareButton(stringResource(R.string.hear_again), { speaker?.say(speak) }, size = 48.dp) {
-        Text("🔊", style = MaterialTheme.typography.bodyLarge)
-    }
+    SquareButton(stringResource(R.string.hear_again), { speaker?.say(speak) }, size = 48.dp) { SpeakerIcon() }
 }
 
 /** 64dp outlined square for icon-only actions; [label] is what TalkBack reads. */

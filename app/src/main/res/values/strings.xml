@@ -7,7 +7,7 @@
 
     <!-- common -->
     <string name="back">‹ Back</string>
-    <string name="hear_again">🔊 Hear again</string>
+    <string name="hear_again">Hear again</string>
     <string name="next">Next</string>
     <string name="skip">Skip</string>
     <string name="yes">Yes</string>
@@ -146,8 +146,8 @@
         <item>flower</item><item>door</item><item>rice</item>
         <item>leaf</item><item>window</item><item>lentils</item><item>tree</item><item>chair</item><item>roti</item>
     </string-array>
-    <string name="mem_learn_prompt">Please remember these three words. I will ask for them at the end: %1$s, %2$s, %3$s. Say them back to me now.</string>
-    <string name="mem_learn_done">I\'ve said them</string>
+    <string name="mem_learn_prompt">Please remember these three words. I will ask for them at the end: %1$s, %2$s, %3$s.</string>
+    <string name="mem_learn_done">I have them in mind</string>
     <string name="mem_recall_prompt">Earlier I told you three words. Which were they? Tap them.</string>
     <string name="mem_recall_done">That\'s all I remember</string>
     <string name="mem_month_prompt">Which month is it now?</string>
@@ -307,7 +307,7 @@
     <string name="reminder_taken">Taken</string>
     <string name="medtime_title">%1$s medicines</string>
     <string name="medtime_prompt">%1$s, it is time for your %2$s medicines: %3$s. If you have taken them, tap the button.</string>
-    <string name="medtime_thanks">Well done!</string>
+    <string name="medtime_thanks">Well done</string>
     <string name="medtime_later">Later (15 minutes)</string>
     <string name="reminders_on">Reminders are on.</string>
     <string name="reminders_off">Reminders are off.</string>

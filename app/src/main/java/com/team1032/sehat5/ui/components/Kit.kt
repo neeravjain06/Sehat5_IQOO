@@ -75,7 +75,7 @@ fun ElderRow(
     val pressed by src.collectIsPressedAsState()
     val body: @Composable () -> Unit = {
         Row(
-            Modifier.fillMaxWidth().heightIn(min = 64.dp).padding(horizontal = 20.dp, vertical = 10.dp),
+            Modifier.fillMaxWidth().heightIn(min = 64.dp).padding(horizontal = 20.dp, vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
@@ -138,7 +138,7 @@ fun StepFrame(index: Int, attempt: Int, total: Int, title: String, onStop: () ->
                 verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
                 Text(title, style = MaterialTheme.typography.headlineLarge, color = c.heading, modifier = Modifier.semantics { heading() })
-                if (onRepeat != null) BigButton(stringResource(R.string.hear_again), onRepeat, Modifier.widthIn(max = 260.dp), outlined = true)
+                if (onRepeat != null) BigButton(stringResource(R.string.hear_again), onRepeat, Modifier.widthIn(max = 260.dp), outlined = true, leading = { SpeakerIcon() })
                 content()
                 Box(Modifier.height(8.dp))
             }
@@ -151,7 +151,7 @@ fun StepFrame(index: Int, attempt: Int, total: Int, title: String, onStop: () ->
 fun Segments(done: Int, total: Int, modifier: Modifier = Modifier) {
     val on = Sehat.colors.progress; val off = Sehat.colors.outline
     Canvas(modifier.fillMaxWidth().height(8.dp)) {
-        val gap = 6.dp.toPx(); val w = (size.width - gap * (total - 1)) / total
+        val gap = 8.dp.toPx(); val w = (size.width - gap * (total - 1)) / total
         repeat(total) { i ->
             drawRoundRect(if (i < done) on else off, topLeft = androidx.compose.ui.geometry.Offset(i * (w + gap), 0f),
                 size = androidx.compose.ui.geometry.Size(w, size.height), cornerRadius = CornerRadius(size.height / 2))
@@ -223,7 +223,7 @@ fun TickBox(on: Boolean) {
         Modifier.size(32.dp).background(if (on) c.panel else Color.Transparent, androidx.compose.foundation.shape.CircleShape)
             .border(2.dp, c.heading, androidx.compose.foundation.shape.CircleShape),
         contentAlignment = Alignment.Center,
-    ) { if (on) Text("✓", color = c.onPanel, style = MaterialTheme.typography.labelLarge) }
+    ) { if (on) TickIcon(ink = c.onPanel) }
 }
 
 /** A card row the helper ticks: label left, [TickBox] right; the whole row is the 72dp target. */
@@ -234,7 +234,7 @@ fun CheckRow(label: String, on: Boolean, divider: Boolean, onToggle: (Boolean) -
     Row(
         Modifier.fillMaxWidth().heightIn(min = 64.dp)
             .toggleable(value = on, role = androidx.compose.ui.semantics.Role.Checkbox, onValueChange = onToggle)
-            .padding(horizontal = 20.dp, vertical = 6.dp),
+            .padding(horizontal = 20.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Text(label, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge, color = c.onBackground)

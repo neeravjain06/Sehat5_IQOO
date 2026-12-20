@@ -83,7 +83,7 @@ fun BigButton(
         border = if (outlined) BorderStroke(2.dp, if (enabled) c.heading else c.outline) else null,
     ) {
         Row(
-            Modifier.padding(horizontal = if (compact) 4.dp else 20.dp, vertical = 6.dp),
+            Modifier.padding(horizontal = if (compact) 4.dp else 20.dp, vertical = 8.dp),
             horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -130,7 +130,7 @@ fun ChoiceTile(label: String, selected: Boolean, onClick: () -> Unit, sub: Strin
     ) {
         // chip: short centred label in a row of several (e.g. Female / Male / Other).
         Column(
-            Modifier.fillMaxWidth().heightIn(min = 64.dp).padding(horizontal = if (chip) 4.dp else 20.dp, vertical = 10.dp),
+            Modifier.fillMaxWidth().heightIn(min = 64.dp).padding(horizontal = if (chip) 4.dp else 20.dp, vertical = 12.dp),
             verticalArrangement = Arrangement.Center,
             horizontalAlignment = if (chip) Alignment.CenterHorizontally else Alignment.Start,
         ) {

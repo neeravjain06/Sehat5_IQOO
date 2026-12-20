@@ -45,10 +45,10 @@ import com.team1032.sehat5.ui.theme.LocalSpeaker
 
 /**
  * Step 2: learn three words (new ones each check, from MemorySession). Nothing is scored here;
- * recall happens at step 7. In Hindi the step listens while they repeat the words and moves on once
- * all three are heard; the words can be played again, as an ICOPE examiner would repeat them.
+ * recall happens at step 7. No say-back: the words are shown and spoken, and can be played again,
+ * as an ICOPE examiner would repeat them.
  */
-class MemoryLearnTest(private val asr: Asr? = null) : MeasurementTest {
+class MemoryLearnTest : MeasurementTest {
     override val id = "memory_learn"
 
     @Composable
@@ -59,12 +59,7 @@ class MemoryLearnTest(private val asr: Asr? = null) : MeasurementTest {
         val prompt = stringResource(R.string.mem_learn_prompt, words[0], words[1], words[2])
         val speaker = LocalSpeaker.current
         var replays by remember { mutableIntStateOf(0) }
-        LaunchedEffect(replays) {
-            speaker?.sayAndWait(prompt)
-            val a = asr ?: return@LaunchedEffect
-            val heard = a.hearWords(LEARN_LISTEN_MS, enough = { it.containsAll(targets) })
-            if (heard.containsAll(targets)) onResult(emptyList())
-        }
+        LaunchedEffect(replays) { speaker?.sayAndWait(prompt) }
         Text(prompt, style = MaterialTheme.typography.bodyLarge, color = Sehat.colors.muted)
         words.forEach { w ->
             ElderCard {
@@ -75,8 +70,6 @@ class MemoryLearnTest(private val asr: Asr? = null) : MeasurementTest {
         BigButton(stringResource(R.string.mem_learn_done), { onResult(emptyList()) })
         BigButton(stringResource(R.string.mem_learn_again), { replays++ }, outlined = true)
     }
-
-    private companion object { const val LEARN_LISTEN_MS = 8_000L }
 }
 
 /** Step 7: recall the three words, then month, weekday and place (PRD §5.4). Tap grids; voice comes with Asr. */
