@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -63,11 +64,13 @@ private fun readCapped(input: java.io.InputStream): ByteArray? {
     }
 }
 
-/** The family-member phone's whole app: home, enter code, read-only results, settings. */
+/**
+ * The family-member phone's whole app: home, enter code, read-only results, settings.
+ * [incoming]: an update file tapped in WhatsApp/Files and opened with Sehat5; imported like a picked file.
+ */
 @Composable
 fun ViewerNav(
     c: AppContainer, s: AppSettings, person: PersonEntity?,
-    // TODO(family agent): import [incoming] (a file opened from WhatsApp/Files) like a picked file, then call onIncomingHandled.
     incoming: android.net.Uri? = null, onIncomingHandled: () -> Unit = {},
 ) {
     val nav = rememberNavController()
@@ -75,16 +78,26 @@ fun ViewerNav(
     val scope = rememberCoroutineScope()
     val vm: ViewerViewModel = viewModel { ViewerViewModel(c) }
     val demo = person?.isDemo == true
+    // Picker and "open with" take the same path: read on IO, then the VM asks for the code or imports.
+    suspend fun importFrom(uri: android.net.Uri) {
+        val bytes = withContext(Dispatchers.IO) {
+            runCatching { ctx.contentResolver.openInputStream(uri)?.use { readCapped(it) } }.getOrNull()
+        }
+        vm.onFilePicked(bytes, onNeedCode = { nav.go("enter_code") }, onImported = {
+            nav.popBackStack("viewer_home", inclusive = false)
+        })
+    }
     val pick = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri == null) return@rememberLauncherForActivityResult
-        scope.launch {
-            val bytes = withContext(Dispatchers.IO) {
-                runCatching { ctx.contentResolver.openInputStream(uri)?.use { readCapped(it) } }.getOrNull()
-            }
-            vm.onFilePicked(bytes, onNeedCode = { nav.go("enter_code") }, onImported = {
-                nav.popBackStack("viewer_home", inclusive = false)
-            })
-        }
+        scope.launch { importFrom(uri) }
+    }
+    LaunchedEffect(incoming) {
+        val uri = incoming ?: return@LaunchedEffect
+        vm.clearMessage()
+        nav.popBackStack("viewer_home", inclusive = false)  // start from home, whatever screen was open
+        importFrom(uri)
+        // Only now: clearing [incoming] re-keys this effect and cancels it. onFilePicked already runs in viewModelScope.
+        onIncomingHandled()
     }
     val openFile = { vm.clearMessage(); pick.launch(arrayOf("*/*")) }
     Column(Modifier.fillMaxSize()) {

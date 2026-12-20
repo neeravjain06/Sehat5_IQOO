@@ -407,7 +407,7 @@
     <string name="link_send_code">कोड भेजें</string>
     <string name="link_send_first">पहला अपडेट भेजें</string>
     <string name="link_code_share_text">%1$s के लिए Sehat5 कोड: %2$s। Sehat5 इंस्टॉल करें, \'परिवार का सदस्य\' चुनें और यह कोड चिपकाएँ। फिर मेरी भेजी अपडेट फ़ाइलें खोलें।</string>
-    <string name="link_update_share_text">Sehat5 अपडेट। इस फ़ाइल को अपने फ़ोन में Sehat5 से खोलें।</string>
+    <string name="link_update_share_text">Sehat5 अपडेट। नए नतीजे देखने के लिए इस फ़ाइल पर टैप करें और Sehat5 चुनें।</string>
     <string name="link_linked_since">%1$s से जुड़े हैं। आखिरी अपडेट भेजा: %2$s।</string>
     <string name="link_never">कभी नहीं</string>
     <string name="link_send_now">अभी अपडेट भेजें</string>
@@ -423,7 +423,7 @@
     <string name="viewer_connect_body">बुज़ुर्ग के फ़ोन पर: सेटिंग → परिवार के सदस्य का फ़ोन → कोड बनाएँ, और उसे आपको भेजें। उसे यहाँ चिपकाएँ।</string>
     <string name="viewer_connect">जोड़ें</string>
     <string name="viewer_connected_title">जुड़ गए</string>
-    <string name="viewer_connected_body">पहले अपडेट का इंतज़ार है। जब बुज़ुर्ग अपडेट फ़ाइल भेजें, उसे यहाँ खोलें।</string>
+    <string name="viewer_connected_body">पहले अपडेट का इंतज़ार है। जब बुज़ुर्ग अपडेट फ़ाइल भेजें, उस फ़ाइल पर टैप करें (जैसे WhatsApp में) और Sehat5 चुनें।</string>
     <string name="viewer_remove_short">हटाएँ</string>
     <string name="viewer_remove_blank_confirm">इस जुड़ाव को इस फ़ोन से हटाएँ?</string>
     <string name="viewer_open_file">अपडेट फ़ाइल खोलें</string>
@@ -462,6 +462,7 @@
     <string name="results_ok_v">सब कुछ उनके सामान्य जैसा है।</string>
     <string name="results_watch_v">इस बार कुछ थोड़ा अलग था। एक दिन से कुछ तय नहीं होता: वे कुछ दिन बाद फिर से जाँच कर सकते हैं।</string>
     <string name="viewer_imported">अपडेट खुल गया। ये सबसे नए नतीजे हैं।</string>
+    <string name="link_send_prompt">ये नतीजे परिवार के सदस्य के फ़ोन पर भेजें?</string>
     <string name="theme_toggle">हल्की या गहरी स्क्रीन बदलें</string>
     <string name="setup_step">सेटअप %1$d / %2$d</string>
     <string name="ob_language_sub">Choose a language. आप इसे बाद में सेटिंग्स में बदल सकते हैं।</string>

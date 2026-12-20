@@ -59,9 +59,15 @@ internal fun capName(c: Capacity) = when (c) {
     Capacity.VITALITY -> R.string.cap_vitality
 }
 
-/** PRD §5.7: one tile per capacity with status, the change in plain words and the next step. */
+/**
+ * PRD §5.7: one tile per capacity with status, the change in plain words and the next step.
+ * [updateUnsent]: elder phone with a family link and results not sent yet; asks to send them before the tiles.
+ */
 @Composable
-fun ResultsScreen(vm: ResultsViewModel, onBack: () -> Unit, onSendUpdate: (() -> Unit)? = null, viewer: Boolean = false) {
+fun ResultsScreen(
+    vm: ResultsViewModel, onBack: () -> Unit, onSendUpdate: (() -> Unit)? = null, viewer: Boolean = false,
+    updateUnsent: Boolean = false,
+) {
     val s by vm.state.collectAsState()
     val ctx = LocalContext.current
     var preview by remember { mutableStateOf<String?>(null) }
@@ -81,9 +87,11 @@ fun ResultsScreen(vm: ResultsViewModel, onBack: () -> Unit, onSendUpdate: (() ->
         s.assessments.any { it.status == Status.WATCH } -> stringResource(if (viewer) R.string.results_watch_v else R.string.results_watch)
         else -> stringResource(if (viewer) R.string.results_ok_v else R.string.results_ok)
     }
+    val sendNow = onSendUpdate.takeIf { updateUnsent && !viewer }
+    val sendPrompt = stringResource(R.string.link_send_prompt)
     ElderScreen(
         title = title,
-        speak = if (s.loaded) "$title. $summary" else null,
+        speak = if (s.loaded) "$title. $summary" + (if (sendNow != null) " $sendPrompt" else "") else null,
         onBack = onBack,
         scene = true,
         subtitle = summary.ifEmpty { null },
@@ -91,12 +99,20 @@ fun ResultsScreen(vm: ResultsViewModel, onBack: () -> Unit, onSendUpdate: (() ->
             preview = AlertComposer(ctx).compose(vm.person.name, d!!, asha, isDemo = vm.person.isDemo, medsReview = s.medsReview, medicines = s.medicineNames)
         } else null,
     ) {
+        sendNow?.let { send ->
+            ElderCard {
+                Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                    Text(sendPrompt, style = MaterialTheme.typography.bodyLarge)
+                    BigButton(stringResource(R.string.link_send_update), send)
+                }
+            }
+        }
         shown.forEach { cap -> Tile(cap, s.assessments.firstOrNull { it.capacity == cap }, s.history, viewer) }
         if (s.medsReview) com.team1032.sehat5.ui.meds.ReviewCard()
         s.medsWeek?.let { (taken, expected) ->
             ElderCard { Text(stringResource(R.string.meds_week, taken, expected), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(20.dp)) }
         }
-        onSendUpdate?.let { BigButton(stringResource(R.string.link_send_update), it, outlined = true) }
+        if (sendNow == null) onSendUpdate?.let { BigButton(stringResource(R.string.link_send_update), it, outlined = true) }
         if (s.history.isNotEmpty()) com.team1032.sehat5.alerts.DoctorSheetButton(com.team1032.sehat5.ui.container(), vm.person.id, modifier = androidx.compose.ui.Modifier.guideTarget(com.team1032.sehat5.ui.guide.GuideTarget.DOCTOR_SHEET))
         Text(stringResource(R.string.screening_disclaimer), style = MaterialTheme.typography.bodyLarge, color = Sehat.colors.muted,
             textAlign = androidx.compose.ui.text.style.TextAlign.Center, modifier = Modifier.fillMaxWidth())

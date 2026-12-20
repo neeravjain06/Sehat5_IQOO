@@ -241,9 +241,13 @@ private fun AppMain(pendingMed: Pair<Int, Int>?, onMedHandled: () -> Unit, pendi
         composable("results") {
             val person = p.toModel()
             val vm: ResultsViewModel = viewModel { ResultsViewModel(c, person, s.mode) }
-            val linked by produceState(false, p.id) { value = !s.viewer && c.health.outgoingLink(p.id) != null }
+            // Re-read the link after each send, so "send these results?" turns back into the plain button.
+            var sends by remember { androidx.compose.runtime.mutableIntStateOf(0) }
+            val link by produceState<com.team1032.sehat5.core.data.db.LinkEntity?>(null, p.id, sends) { value = if (s.viewer) null else c.health.outgoingLink(p.id) }
+            val linked = link != null
             ResultsScreen(vm, onBack = { nav.back("results") },
-                onSendUpdate = if (linked) ({ scope.launch { shareUpdate(ctx, c, p.id) } }) else null)
+                onSendUpdate = if (linked) ({ scope.launch { shareUpdate(ctx, c, p.id); sends++ } }) else null,
+                updateUnsent = com.team1032.sehat5.link.updateUnsent(lastCheckAt, link?.lastSentAt, linked))
         }
         composable("family_link") {
             FamilyLinkScreen(c, p.id, p.name, onBack = { nav.back("family_link") })

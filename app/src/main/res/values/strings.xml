@@ -428,7 +428,7 @@
     <string name="link_send_code">Send the code</string>
     <string name="link_send_first">Send first update</string>
     <string name="link_code_share_text">Sehat5 code for %1$s: %2$s. Install Sehat5, choose \'Family member\' and paste this code. Then open the update files I send.</string>
-    <string name="link_update_share_text">Sehat5 update. Open this file in Sehat5 on your phone.</string>
+    <string name="link_update_share_text">Sehat5 update. Tap this file and choose Sehat5 to see the new results.</string>
     <string name="link_linked_since">Linked since %1$s. Last update sent: %2$s.</string>
     <string name="link_never">never</string>
     <string name="link_send_now">Send update now</string>
@@ -444,7 +444,7 @@
     <string name="viewer_connect_body">On the elder\'s phone: Settings → Family member\'s phone → Make a code, and send it to you. Paste it here.</string>
     <string name="viewer_connect">Connect</string>
     <string name="viewer_connected_title">Connected</string>
-    <string name="viewer_connected_body">Waiting for the first update. When the elder sends an update file, open it here.</string>
+    <string name="viewer_connected_body">Waiting for the first update. When the elder sends an update file, tap the file (for example in WhatsApp) and choose Sehat5.</string>
     <string name="viewer_remove_short">Remove</string>
     <string name="viewer_remove_blank_confirm">Remove this connection from this phone?</string>
     <string name="viewer_open_file">Open update file</string>
@@ -483,6 +483,7 @@
     <string name="results_ok_v">Everything looks like their usual.</string>
     <string name="results_watch_v">Something was a little different this time. One day is not a pattern: they can check again in a few days.</string>
     <string name="viewer_imported">Update opened. These are the newest results.</string>
+    <string name="link_send_prompt">Send these results to your family member\'s phone?</string>
     <string name="theme_toggle">Switch light or dark screen</string>
     <string name="setup_step">Setup %1$d of %2$d</string>
     <string name="ob_language_sub">भाषा चुनें. You can change this later in Settings.</string>
