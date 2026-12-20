@@ -26,7 +26,7 @@ Each result is compared with WHO cut-offs and with the person's own baseline. Fa
 - **Family member:** adult child elsewhere. Wants a trend and to be told only when something is wrong.
 - **ASHA or health worker:** screens many elders on one budget phone, offline, a couple of times a year. Needs a fast flow and a referral list.
 
-Recommended cadence: a full check **weekly** in family mode, and at **each visit** in ASHA mode. The rules in §6 count checks, not days.
+Recommended cadence: a full check **daily** in family mode (changed from weekly on 12-20 by the product owner), and at **each visit** in ASHA mode. The rules in §6 count checks, not days.
 
 ## 4. Scope
 
