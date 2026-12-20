@@ -59,6 +59,8 @@ fun ElderScreen(
     subtitle: String? = null,
     step: Pair<Int, Int>? = null,
     hero: BuddyKind? = null,
+    /** Draw the mountain scene even without a character (Saving). */
+    scene: Boolean = hero != null,
     /** Extra item in the header row, before the speaker (Home: the theme pull cord). */
     headerExtra: (@Composable () -> Unit)? = null,
     /** Drawn left of the heading (Home: the blob). */
@@ -72,12 +74,12 @@ fun ElderScreen(
         // imePadding: the action buttons ride above the keyboard instead of hiding behind it
         // (found on the emulator: "Next" was covered while typing the age).
         // Hero screens draw the sky behind the status bar; the rest keep it as a fixed gap so text never scrolls under the clock.
-        Column(Modifier.fillMaxSize().then(if (hero == null) Modifier.statusBarsPadding() else Modifier).navigationBarsPadding().imePadding()) {
+        Column(Modifier.fillMaxSize().then(if (!scene) Modifier.statusBarsPadding() else Modifier).navigationBarsPadding().imePadding()) {
             topBanner?.invoke()
             Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
                 val head: @Composable () -> Unit = {
                     Column(
-                        Modifier.then(if (hero != null && topBanner == null) Modifier.statusBarsPadding() else Modifier)
+                        Modifier.then(if (scene && topBanner == null) Modifier.statusBarsPadding() else Modifier)
                             .padding(start = 20.dp, end = 20.dp, top = 12.dp),
                         verticalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
@@ -88,14 +90,13 @@ fun ElderScreen(
                         }
                     }
                 }
-                if (hero != null) {
-                    val buddy = if (hero == BuddyKind.Sun) 140.dp else 130.dp
+                if (scene) {
                     Box(Modifier.fillMaxWidth()) {
                         MountainHeader()
                         head()
-                        Buddy(hero, buddy, Modifier.align(Alignment.BottomCenter).offset(y = 28.dp))
+                        if (hero != null) Buddy(hero, if (hero == BuddyKind.Sun) 140.dp else 130.dp, Modifier.align(Alignment.BottomCenter).offset(y = 28.dp))
                     }
-                    Spacer(Modifier.height(36.dp))
+                    Spacer(Modifier.height(if (hero != null) 36.dp else 8.dp))
                 } else head()
                 Column(
                     Modifier.padding(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 16.dp),

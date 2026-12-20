@@ -276,7 +276,6 @@
     <string name="meds_notice_title">दवाइयों के बारे में</string>
     <string name="meds_notice_body">अगर आप दवाइयाँ जोड़ते हैं, तो सेहत5 सिर्फ़ उनके नाम और आपके चुने समय इसी फ़ोन पर रखता है, ताकि याद दिला सके और डॉक्टर को दिखा सकें। यह खुराक या दवाओं का मेल नहीं जाँचता। पत्ते या पर्चे की कैमरा तस्वीर पढ़कर फेंक दी जाती है, कभी सेव नहीं होती। आप कभी भी दवाइयाँ हटा सकते हैं या सब कुछ मिटा सकते हैं।</string>
     <string name="meds_today">आज की दवाइयाँ</string>
-    <string name="meds_slot_taken">%1$s की दवा ले ली ✓</string>
     <string name="meds_slot_mark">%1$s की दवा ले ली</string>
     <string name="meds_week">इस हफ़्ते दवा ली: %2$d में से %1$d बार</string>
     <string name="home_medicines">दवाइयाँ</string>
@@ -386,16 +385,11 @@
     <string name="check_channel">हफ़्ते की जाँच की याद</string>
     <string name="check_due_title">इस हफ़्ते की जाँच का समय</string>
     <string name="check_due_text">%1$s, लगभग पाँच मिनट लगेंगे। जब तैयार हों, Sehat5 खोलें।</string>
-    <string name="check_due_today">आज जाँच का दिन है।</string>
     <string name="check_remind_weekly">हर हफ़्ते याद दिलाएँ</string>
     <string name="check_reminder_is_on">हफ़्ते की जाँच की याद: चालू</string>
     <string name="check_reminder_is_off">हफ़्ते की जाँच की याद: बंद</string>
     <string name="check_reminder_turn_on">हफ़्ते की याद चालू करें</string>
     <string name="check_reminder_turn_off">हफ़्ते की याद बंद करें</string>
-    <plurals name="check_due_in">
-        <item quantity="one">अगली जाँच %1$d दिन में।</item>
-        <item quantity="other">अगली जाँच %1$d दिन में।</item>
-    </plurals>
     <string name="sheet_reason_ok">व्यक्ति के अपने सामान्य स्तर जैसा।</string>
     <string name="sheet_reason_watch_change">पिछली जाँच में व्यक्ति के सामान्य स्तर से कम।</string>
     <string name="sheet_reason_watch_who">पिछली जाँच में WHO चरण 1 की सीमा से बाहर।</string>
@@ -496,4 +490,9 @@
         <item quantity="one">पिछली जाँच को %1$d दिन हुए</item>
         <item quantity="other">पिछली जाँच को %1$d दिन हुए</item>
     </plurals>
+    <string name="q_mood_call">14416 पर कॉल करें</string>
+    <string name="voice_yes_no_hint">आप हां या नहीं बोलकर भी जवाब दे सकते हैं।</string>
+    <string name="unit_kg">किलो</string>
+    <string name="weight_less">1 किलो कम</string>
+    <string name="weight_more">1 किलो ज़्यादा</string>
 </resources>

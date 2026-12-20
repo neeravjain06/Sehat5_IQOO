@@ -296,7 +296,6 @@
     <string name="meds_notice_title">About medicines</string>
     <string name="meds_notice_body">If you add medicines, Sehat5 keeps only their names and the times you choose, on this phone, to remind you and to show the doctor. It does not check doses or combinations. A camera picture of a strip or prescription is read and thrown away, never saved. You can remove medicines or delete everything at any time.</string>
     <string name="meds_today">Today\'s medicines</string>
-    <string name="meds_slot_taken">%1$s medicines taken ✓</string>
     <string name="meds_slot_mark">Took the %1$s medicines</string>
     <string name="meds_week">Medicines taken this week: %1$d of %2$d</string>
     <string name="home_medicines">Medicines</string>
@@ -406,16 +405,11 @@
     <string name="check_channel">Weekly check reminder</string>
     <string name="check_due_title">Time for this week\'s check</string>
     <string name="check_due_text">%1$s, it takes about five minutes. Open Sehat5 when you are ready.</string>
-    <string name="check_due_today">Today is check day.</string>
     <string name="check_remind_weekly">Remind me every week</string>
     <string name="check_reminder_is_on">Weekly check reminder: on</string>
     <string name="check_reminder_is_off">Weekly check reminder: off</string>
     <string name="check_reminder_turn_on">Turn on the weekly reminder</string>
     <string name="check_reminder_turn_off">Turn off the weekly reminder</string>
-    <plurals name="check_due_in">
-        <item quantity="one">Next check in %1$d day.</item>
-        <item quantity="other">Next check in %1$d days.</item>
-    </plurals>
     <string name="sheet_reason_ok">In line with the person\'s own usual level.</string>
     <string name="sheet_reason_watch_change">Below the person\'s usual level on the latest check.</string>
     <string name="sheet_reason_watch_who">Outside the WHO Step 1 range on the latest check.</string>
@@ -516,4 +510,9 @@
         <item quantity="one">%1$d day since last check</item>
         <item quantity="other">%1$d days since last check</item>
     </plurals>
+    <string name="q_mood_call">Call 14416</string>
+    <string name="voice_yes_no_hint">You can also say हां or नहीं.</string>
+    <string name="unit_kg">kg</string>
+    <string name="weight_less">1 kg less</string>
+    <string name="weight_more">1 kg more</string>
 </resources>

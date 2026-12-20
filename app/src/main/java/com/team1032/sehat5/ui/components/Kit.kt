@@ -37,6 +37,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.foundation.border
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -188,3 +191,87 @@ fun PlayIcon(size: Dp = 22.dp) {
         drawPath(Path().apply { moveTo(size.toPx() * 0.15f, 0f); lineTo(size.toPx(), size.toPx() / 2); lineTo(size.toPx() * 0.15f, size.toPx()); close() }, ink)
     }
 }
+
+/** Blue panel with a mic while the app listens (room check, spoken answers). */
+@Composable
+fun ListeningPanel(text: String, modifier: Modifier = Modifier) {
+    val c = Sehat.colors
+    Surface(modifier.fillMaxWidth(), shape = Card, color = c.panel, contentColor = c.onPanel) {
+        Column(Modifier.padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            Box(Modifier.size(80.dp).background(c.panelDeep, Card), contentAlignment = Alignment.Center) { MicIcon(c.onPanel) }
+            Text(text, style = MaterialTheme.typography.titleLarge, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+        }
+    }
+}
+
+@Composable
+private fun MicIcon(ink: Color) = Canvas(Modifier.size(36.dp)) {
+    val w = 3.dp.toPx(); val cx = size.width / 2
+    drawRoundRect(ink, androidx.compose.ui.geometry.Offset(cx - size.width * 0.17f, 0f), androidx.compose.ui.geometry.Size(size.width * 0.34f, size.height * 0.6f),
+        CornerRadius(size.width * 0.17f), style = androidx.compose.ui.graphics.drawscope.Stroke(w))
+    drawArc(ink, 0f, 180f, false, androidx.compose.ui.geometry.Offset(cx - size.width * 0.32f, size.height * 0.18f),
+        androidx.compose.ui.geometry.Size(size.width * 0.64f, size.height * 0.6f), style = androidx.compose.ui.graphics.drawscope.Stroke(w))
+    drawLine(ink, androidx.compose.ui.geometry.Offset(cx, size.height * 0.78f), androidx.compose.ui.geometry.Offset(cx, size.height), w)
+}
+
+/** Round tick box (32dp) used in checklists and the consent opt-in. */
+@Composable
+fun TickBox(on: Boolean) {
+    val c = Sehat.colors
+    Box(
+        Modifier.size(32.dp).background(if (on) c.panel else Color.Transparent, androidx.compose.foundation.shape.CircleShape)
+            .border(2.dp, c.heading, androidx.compose.foundation.shape.CircleShape),
+        contentAlignment = Alignment.Center,
+    ) { if (on) Text("✓", color = c.onPanel, style = MaterialTheme.typography.labelLarge) }
+}
+
+/** A card row the helper ticks: label left, [TickBox] right; the whole row is the 72dp target. */
+@Composable
+fun CheckRow(label: String, on: Boolean, divider: Boolean, onToggle: (Boolean) -> Unit) {
+    val c = Sehat.colors
+    if (divider) HorizontalDivider(thickness = 2.dp, color = c.outline)
+    Row(
+        Modifier.fillMaxWidth().heightIn(min = 72.dp)
+            .toggleable(value = on, role = androidx.compose.ui.semantics.Role.Checkbox, onValueChange = onToggle)
+            .padding(horizontal = 20.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Text(label, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge, color = c.onBackground)
+        TickBox(on)
+    }
+}
+
+/**
+ * "−  45 cm  +" in a card: round 64dp buttons, big value, small unit. [desc] is what TalkBack reads for the value.
+ * [extra]: optional row under it (e.g. half-kilo steps).
+ */
+@Composable
+fun StepperCard(
+    value: String, unit: String, desc: String, minusLabel: String, plusLabel: String,
+    onMinus: () -> Unit, onPlus: () -> Unit, extra: (@Composable () -> Unit)? = null,
+) {
+    ElderCard {
+        Row(
+            Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 16.dp),
+            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween,
+        ) {
+            RoundStep("−", minusLabel, onMinus)
+            // Takes the space between the round buttons; on a narrow phone the unit wraps under the number.
+            androidx.compose.foundation.layout.FlowRow(
+                Modifier.weight(1f).padding(horizontal = 8.dp).semantics(mergeDescendants = true) { contentDescription = desc },
+                horizontalArrangement = Arrangement.Center, verticalArrangement = Arrangement.Bottom,
+            ) {
+                Text(value, style = MaterialTheme.typography.displayLarge, color = Sehat.colors.heading)
+                Text(" $unit", style = MaterialTheme.typography.bodyLarge, color = Sehat.colors.muted, modifier = Modifier.align(Alignment.Bottom).padding(bottom = 8.dp))
+            }
+            RoundStep("+", plusLabel, onPlus)
+        }
+        extra?.let { Box(Modifier.padding(start = 20.dp, end = 20.dp, bottom = 16.dp)) { it() } }
+    }
+}
+
+@Composable
+private fun RoundStep(sign: String, label: String, onClick: () -> Unit) = Surface(
+    onClick = onClick, shape = androidx.compose.foundation.shape.CircleShape, color = Color.Transparent, contentColor = Sehat.colors.heading,
+    border = BorderStroke(2.dp, Sehat.colors.heading), modifier = Modifier.size(64.dp).semantics { contentDescription = label },
+) { Box(contentAlignment = Alignment.Center) { Text(sign, style = MaterialTheme.typography.headlineLarge) } }

@@ -64,6 +64,14 @@ private val ElderType = Typography(
     bodyLarge = Body,
     bodyMedium = Body,
     labelLarge = Strong,
+    // Never let a Material default (e.g. dialog titles use headlineSmall) fall back to a size under 24sp.
+    displayMedium = TextStyle(fontFamily = Domine, fontWeight = FontWeight.Bold, fontSize = 48.sp, lineHeight = 56.sp),
+    displaySmall = Heading,
+    headlineSmall = Heading,
+    titleSmall = Strong,
+    bodySmall = Body,
+    labelMedium = Strong,
+    labelSmall = Strong,
 )
 
 private fun scheme(c: SehatColors, dark: Boolean) = (if (dark) darkColorScheme() else lightColorScheme()).copy(

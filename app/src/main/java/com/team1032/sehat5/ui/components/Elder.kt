@@ -61,6 +61,7 @@ fun BigButton(
     enabled: Boolean = true, compact: Boolean = false, leading: (@Composable () -> Unit)? = null,
     /** false: as wide as the label (small buttons inside card rows). */
     fill: Boolean = true,
+    shape: androidx.compose.ui.graphics.Shape = Pill,
 ) {
     val c = Sehat.colors
     val src = remember { MutableInteractionSource() }
@@ -75,7 +76,7 @@ fun BigButton(
     Surface(
         onClick = onClick, enabled = enabled, interactionSource = src,
         modifier = modifier.then(if (fill) Modifier.fillMaxWidth() else Modifier).heightIn(min = 64.dp).pressScale(pressed),
-        shape = Pill, color = bg, contentColor = ink,
+        shape = shape, color = bg, contentColor = ink,
         border = if (outlined) BorderStroke(2.dp, if (enabled) c.heading else c.outline) else null,
     ) {
         Row(

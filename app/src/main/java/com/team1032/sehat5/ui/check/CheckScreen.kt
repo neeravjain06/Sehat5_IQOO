@@ -1,6 +1,11 @@
 package com.team1032.sehat5.ui.check
 
 import com.team1032.sehat5.ui.components.StepFrame
+import com.team1032.sehat5.ui.components.BuddyKind
+import com.team1032.sehat5.ui.components.ElderCard
+import com.team1032.sehat5.ui.components.ElderRow
+import com.team1032.sehat5.ui.components.NoteBox
+import com.team1032.sehat5.ui.theme.Sehat
 import android.view.WindowManager
 import android.Manifest
 import android.content.pm.PackageManager
@@ -22,9 +27,6 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -48,9 +50,7 @@ import com.team1032.sehat5.R
 import com.team1032.sehat5.check.CheckViewModel
 import com.team1032.sehat5.check.RunPhase
 import com.team1032.sehat5.ui.components.ElderScreen
-import com.team1032.sehat5.ui.components.Para
 import com.team1032.sehat5.ui.components.ignoreTouchesAtFirst
-import com.team1032.sehat5.ui.theme.Brand
 import com.team1032.sehat5.ui.theme.LocalSpeaker
 
 private val stepTitles = mapOf(
@@ -61,7 +61,8 @@ private val stepTitles = mapOf(
 )
 
 /** Steps where the app talking over the mic or the earphones would spoil the measurement. */
-private val NO_REPLAY = setOf("room", "hearing")
+// memory_learn has its own "hear the words again" button, which also listens again.
+private val NO_REPLAY = setOf("room", "hearing", "memory_learn")
 
 @Composable
 fun CheckScreen(vm: CheckViewModel, onExit: () -> Unit, onDone: () -> Unit) {
@@ -80,14 +81,13 @@ fun CheckScreen(vm: CheckViewModel, onExit: () -> Unit, onDone: () -> Unit) {
             val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { vm.start() }
             val ctx = LocalContext.current
             ElderScreen(
-                title = title, speak = "$title. $body $mic", onBack = onExit,
+                title = title, speak = "$title. $body $mic", onBack = onExit, hero = BuddyKind.Sun, subtitle = body,
                 primary = stringResource(R.string.precheck_start) to {
                     if (ContextCompat.checkSelfPermission(ctx, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) vm.start()
                     else ask.launch(Manifest.permission.RECORD_AUDIO)
                 },
             ) {
-                Para(body)
-                Para(mic)
+                ElderCard { ElderRow(mic, divider = false) }
                 // A phone without a Hindi voice would run the whole check in silence (captions only).
                 val hindi by (speaker?.hindiVoice ?: kotlinx.coroutines.flow.MutableStateFlow(true)).collectAsState()
                 if (hindi == false && !androidx.appcompat.app.AppCompatDelegate.getApplicationLocales().toLanguageTags().startsWith("en")) {
@@ -120,7 +120,8 @@ fun CheckScreen(vm: CheckViewModel, onExit: () -> Unit, onDone: () -> Unit) {
                 title = title, speak = "$title. $body",
                 primary = if (r.isLast) end else stringResource(R.string.stopped_continue) to vm::continueAfterStop,
                 secondary = if (r.isLast) null else end,
-            ) { Para(body) }
+                hero = BuddyKind.Calm, subtitle = body,
+            ) {}
         }
         RunPhase.PAUSED -> {
             val title = stringResource(R.string.paused_title)
@@ -129,11 +130,12 @@ fun CheckScreen(vm: CheckViewModel, onExit: () -> Unit, onDone: () -> Unit) {
             ElderScreen(
                 title = title, speak = "$title. $body",
                 primary = stringResource(R.string.paused_resume) to { attempt++; vm.resume() },
-            ) { Para(body) }
+                hero = BuddyKind.Calm, subtitle = body,
+            ) {}
         }
         RunPhase.SAVING -> {
             BackHandler { }  // a moment only; leaving now would lose the end of the check
-            ElderScreen(title = stringResource(R.string.saving), speak = null) {}
+            ElderScreen(title = stringResource(R.string.saving), speak = null, scene = true) {}
         }
         RunPhase.DONE -> {
             BackHandler(onBack = onDone)
@@ -151,14 +153,13 @@ fun CheckScreen(vm: CheckViewModel, onExit: () -> Unit, onDone: () -> Unit) {
             ElderScreen(
                 title = title, speak = "$title. $body",
                 primary = stringResource(R.string.done) to onDone,
+                // The weekly reminder is the second action, only while notifications are still off.
+                secondary = if (vm.weeklyReminder && !canNotify) stringResource(R.string.check_remind_weekly) to {
+                    askNotify.launch(Manifest.permission.POST_NOTIFICATIONS)
+                } else null,
+                hero = BuddyKind.Sun, subtitle = body,
             ) {
-                Para(body)
-                if (vm.weeklyReminder && !canNotify) {
-                    com.team1032.sehat5.ui.components.BigButton(stringResource(R.string.check_remind_weekly), {
-                        askNotify.launch(Manifest.permission.POST_NOTIFICATIONS)
-                    }, outlined = true)
-                }
-                Para(stringResource(R.string.screening_disclaimer))
+                Text(stringResource(R.string.screening_disclaimer), style = MaterialTheme.typography.bodyLarge, color = Sehat.colors.muted)
             }
         }
     }
@@ -188,12 +189,9 @@ private fun PauseWhenBackgrounded(onStop: () -> Unit) {
 @Composable
 private fun NoVoiceNote() {
     val ctx = LocalContext.current
-    Surface(color = Brand.Lemon, contentColor = Brand.Navy, shape = RoundedCornerShape(16.dp)) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text(stringResource(R.string.no_hindi_voice), style = MaterialTheme.typography.bodyLarge)
-            com.team1032.sehat5.ui.components.BigButton(stringResource(R.string.no_hindi_voice_fix), {
-                runCatching { ctx.startActivity(android.content.Intent("com.android.settings.TTS_SETTINGS")) }
-            }, outlined = true)
-        }
+    NoteBox(null, stringResource(R.string.no_hindi_voice)) {
+        com.team1032.sehat5.ui.components.BigButton(stringResource(R.string.no_hindi_voice_fix), {
+            runCatching { ctx.startActivity(android.content.Intent("com.android.settings.TTS_SETTINGS")) }
+        }, outlined = true)
     }
 }

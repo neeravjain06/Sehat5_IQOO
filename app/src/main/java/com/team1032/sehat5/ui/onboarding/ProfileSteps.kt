@@ -15,7 +15,7 @@ import com.team1032.sehat5.core.model.Mode
 import com.team1032.sehat5.ui.components.ChoiceTile
 import com.team1032.sehat5.ui.components.ElderScreen
 import com.team1032.sehat5.ui.components.ElderTextField
-import com.team1032.sehat5.ui.components.ElderCard
+import com.team1032.sehat5.ui.components.StepperCard
 import com.team1032.sehat5.ui.theme.Sehat
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Box
@@ -101,28 +101,9 @@ fun ProfileSteps(s: ObState, vm: OnboardingViewModel, onFinished: () -> Unit) {
     }
 }
 
-/** "−  45 cm  +" in a card. Round 64dp buttons; the value is announced as "45 cm". */
 @Composable
-private fun ChairPicker(cm: Int, onStep: (Int) -> Unit) {
-    val desc = stringResource(R.string.ob_chair_value, cm)
-    ElderCard {
-        Row(
-            Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 16.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween,
-        ) {
-            RoundStep("−", stringResource(R.string.chair_less)) { onStep(-1) }
-            Row(Modifier.semantics(mergeDescendants = true) { contentDescription = desc }, verticalAlignment = Alignment.Bottom) {
-                Text("$cm", style = MaterialTheme.typography.displayLarge, color = Sehat.colors.heading)
-                Text(" " + stringResource(R.string.unit_cm), style = MaterialTheme.typography.bodyLarge, color = Sehat.colors.muted, modifier = Modifier.padding(bottom = 8.dp))
-            }
-            RoundStep("+", stringResource(R.string.chair_more)) { onStep(1) }
-        }
-    }
-}
-
-@Composable
-private fun RoundStep(sign: String, label: String, onClick: () -> Unit) = Surface(
-    onClick = onClick, shape = CircleShape, color = Color.Transparent, contentColor = Sehat.colors.heading,
-    border = BorderStroke(2.dp, Sehat.colors.heading), modifier = Modifier.size(64.dp).semantics { contentDescription = label },
-) { Box(contentAlignment = Alignment.Center) { Text(sign, style = MaterialTheme.typography.headlineLarge) } }
+private fun ChairPicker(cm: Int, onStep: (Int) -> Unit) = StepperCard(
+    value = "$cm", unit = stringResource(R.string.unit_cm), desc = stringResource(R.string.ob_chair_value, cm),
+    minusLabel = stringResource(R.string.chair_less), plusLabel = stringResource(R.string.chair_more),
+    onMinus = { onStep(-1) }, onPlus = { onStep(1) },
+)

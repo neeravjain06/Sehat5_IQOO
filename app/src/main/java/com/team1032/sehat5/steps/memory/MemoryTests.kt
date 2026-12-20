@@ -38,7 +38,9 @@ import com.team1032.sehat5.sensing.room.RoomNoise
 import com.team1032.sehat5.ui.components.BigButton
 import com.team1032.sehat5.ui.components.Para
 import com.team1032.sehat5.ui.components.TapGuard
-import com.team1032.sehat5.ui.theme.Brand
+import com.team1032.sehat5.ui.theme.Sehat
+import com.team1032.sehat5.ui.components.ChoiceTile
+import com.team1032.sehat5.ui.components.ElderCard
 import com.team1032.sehat5.ui.theme.LocalSpeaker
 
 /**
@@ -63,10 +65,11 @@ class MemoryLearnTest(private val asr: Asr? = null) : MeasurementTest {
             val heard = a.hearWords(LEARN_LISTEN_MS, enough = { it.containsAll(targets) })
             if (heard.containsAll(targets)) onResult(emptyList())
         }
-        Para(prompt)
+        Text(prompt, style = MaterialTheme.typography.bodyLarge, color = Sehat.colors.muted)
         words.forEach { w ->
-            Surface(color = Brand.Glacier, shape = RoundedCornerShape(20.dp), modifier = Modifier.fillMaxWidth()) {
-                Text(w, style = MaterialTheme.typography.displayLarge, textAlign = TextAlign.Center, modifier = Modifier.padding(16.dp))
+            ElderCard {
+                Text(w, style = MaterialTheme.typography.headlineLarge, color = Sehat.colors.heading, textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth().padding(vertical = 16.dp))
             }
         }
         BigButton(stringResource(R.string.mem_learn_done), { onResult(emptyList()) })
@@ -127,7 +130,7 @@ class MemoryRecallTest(private val asr: Asr? = null, private val now: () -> Long
                 else -> Grammars.place(a.listen(Grammars.PLACE, ANSWER_MS).text)?.let { byVoice = true; finish(it) }
             }
         }
-        Para(prompt)
+        Text(prompt, style = MaterialTheme.typography.bodyLarge, color = Sehat.colors.onBackground)
 
         when (part) {
             0 -> {
@@ -151,26 +154,15 @@ class MemoryRecallTest(private val asr: Asr? = null, private val now: () -> Long
     }
 }
 
-/** Big tap tiles in a grid; at least 72dp tall. */
+/** Big tap tiles in a grid (coral when picked). Long labels (English month names) drop to two columns so words never break. */
 @Composable
 private fun TileGrid(labels: List<String>, selected: (Int) -> Boolean, cols: Int, onTap: (Int) -> Unit) {
+    val n = if (cols > 2 && labels.maxOf { it.length } > 7) 2 else cols
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        labels.indices.chunked(cols).forEach { row ->
+        labels.indices.chunked(n).forEach { row ->
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                row.forEach { i ->
-                    val on = selected(i)
-                    Surface(
-                        onClick = { onTap(i) },
-                        modifier = Modifier.weight(1f).heightIn(min = 72.dp),
-                        shape = RoundedCornerShape(16.dp),
-                        color = if (on) Brand.Navy else Brand.Glacier,
-                        contentColor = if (on) Brand.Snow else Brand.Navy,
-                        border = BorderStroke(2.dp, if (on) Brand.Navy else Brand.GlacierDeep),
-                    ) {
-                        Text(labels[i], style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center, modifier = Modifier.padding(vertical = 18.dp, horizontal = 4.dp))
-                    }
-                }
-                repeat(cols - row.size) { androidx.compose.foundation.layout.Spacer(Modifier.weight(1f)) }
+                row.forEach { i -> ChoiceTile(labels[i], selected(i), { onTap(i) }, modifier = Modifier.weight(1f), chip = n > 1) }
+                repeat(n - row.size) { androidx.compose.foundation.layout.Spacer(Modifier.weight(1f)) }
             }
         }
     }

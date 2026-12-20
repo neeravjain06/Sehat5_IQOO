@@ -26,6 +26,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
@@ -135,7 +136,7 @@ fun PoseCamera(front: Boolean, modifier: Modifier, onFrame: (PoseFrame, Long) ->
     }
 
     val tracked = bodyVisible(latest)
-    Box(modifier.border(6.dp, if (tracked) Brand.Ok else Brand.GlacierDeep)) {
+    Box(modifier.clip(com.team1032.sehat5.ui.components.Card).border(6.dp, if (tracked) Brand.Ok else Brand.GlacierDeep, com.team1032.sehat5.ui.components.Card)) {
         AndroidView({ previewView }, Modifier.fillMaxSize())
         val joint = Brand.Lemon
         Canvas(Modifier.fillMaxSize()) {

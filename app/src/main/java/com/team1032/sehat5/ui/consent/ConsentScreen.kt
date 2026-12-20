@@ -22,6 +22,7 @@ import com.team1032.sehat5.ui.components.Card
 import com.team1032.sehat5.ui.components.ElderCard
 import com.team1032.sehat5.ui.components.ElderRow
 import com.team1032.sehat5.ui.components.NoteBox
+import com.team1032.sehat5.ui.components.TickBox
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -91,11 +92,7 @@ private fun ShareToggle(on: Boolean, onToggle: (Boolean) -> Unit) {
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            Box(
-                Modifier.size(32.dp).background(if (on) c.panel else Color.Transparent, CircleShape)
-                    .border(2.dp, c.heading, CircleShape),
-                contentAlignment = Alignment.Center,
-            ) { if (on) Text("✓", color = c.onPanel, style = MaterialTheme.typography.labelLarge) }
+            TickBox(on)
             Text(stringResource(R.string.consent_share_toggle), style = MaterialTheme.typography.titleLarge)
         }
     }

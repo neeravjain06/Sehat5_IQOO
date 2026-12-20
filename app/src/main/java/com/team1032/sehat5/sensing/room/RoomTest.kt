@@ -75,7 +75,7 @@ class RoomTest : MeasurementTest {
         }
         val db = level
         when {
-            db == null -> Para(listen)
+            db == null -> com.team1032.sehat5.ui.components.ListeningPanel(listen)
             db <= RoomNoise.THRESHOLD_DBFS -> {
                 val ok = stringResource(R.string.room_ok)
                 LaunchedEffect(Unit) { speaker?.say(ok) }
@@ -85,7 +85,7 @@ class RoomTest : MeasurementTest {
             else -> {
                 val noisy = stringResource(R.string.room_noisy)
                 LaunchedEffect(Unit) { speaker?.say(noisy) }
-                Para(noisy)
+                com.team1032.sehat5.ui.components.NoteBox(null, noisy)
                 BigButton(stringResource(R.string.room_again), { attempt++ })
                 BigButton(stringResource(R.string.room_continue), { RoomNoise.penalised = true; onResult(emptyList()) }, outlined = true)
             }
