@@ -1,6 +1,6 @@
 # Third-party libraries, models and assets
 
-All app code is written by Team 1032 during the iQOO Builders Cup. The libraries and models below are used under their own licences. Add a row whenever you add a dependency, model, font or audio file.
+All app code is written by Team Agentic Chaos (1032) during the iQOO Builders Cup. The libraries and models below are used under their own licences. Add a row whenever you add a dependency, model, font or audio file.
 
 ## Libraries
 | Library | Use | Licence |
