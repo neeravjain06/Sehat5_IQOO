@@ -11,7 +11,9 @@ import android.content.IntentFilter
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
+import android.os.Bundle
 import android.provider.Settings
+import android.provider.Telephony
 import android.telecom.TelecomManager
 import android.telephony.SmsManager
 import android.telephony.SubscriptionManager
@@ -69,16 +71,29 @@ class SosSender(private val context: Context) : SosPhone {
     private fun manager(): SmsManager =
         if (Build.VERSION.SDK_INT >= 31) context.getSystemService(SmsManager::class.java) else SmsManager.getDefault()
 
-    override fun call(phone: String) = open(
-        Intent(Intent.ACTION_CALL, tel(phone)).putExtra(TelecomManager.EXTRA_START_CALL_WITH_SPEAKERPHONE, true),
-    )
+    private val telecom get() = context.getSystemService(TelecomManager::class.java)
 
-    override fun dial(phone: String) = open(Intent(Intent.ACTION_DIAL, tel(phone)))
+    /**
+     * Straight to Android's phone service, not ACTION_CALL: with a second calling app installed, that intent
+     * stops on an "open with" chooser and nobody is called until it is answered (OnePlus 9 Pro, 20 Dec).
+     */
+    @SuppressLint("MissingPermission")  // SosPlan.actions checks canCall first; a refusal lands in the catch
+    override fun call(phone: String): Boolean = try {
+        telecom.placeCall(tel(phone), Bundle().apply { putBoolean(TelecomManager.EXTRA_START_CALL_WITH_SPEAKERPHONE, true) }); true
+    } catch (e: Exception) {
+        Log.w(TAG, "sos: call not started (${e.javaClass.simpleName})"); false
+    }
+
+    override fun dial(phone: String) = openIn(telecom?.defaultDialerPackage, Intent(Intent.ACTION_DIAL, tel(phone)))
 
     /** The SMS app with the number and text filled in; the person presses send. */
-    fun openSms(phone: String, text: String) = open(Intent(Intent.ACTION_SENDTO, Uri.parse("smsto:$phone")).putExtra("sms_body", text))
+    fun openSms(phone: String, text: String) =
+        openIn(Telephony.Sms.getDefaultSmsPackage(context), Intent(Intent.ACTION_SENDTO, Uri.parse("smsto:$phone")).putExtra("sms_body", text))
 
     private fun tel(phone: String) = Uri.fromParts("tel", phone, null)
+
+    /** The phone's default app, so no chooser appears; any app that can if that one won't open. */
+    private fun openIn(pkg: String?, i: Intent) = (pkg != null && open(Intent(i).setPackage(pkg))) || open(i)
 
     private fun open(i: Intent): Boolean = try {
         context.startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); true
