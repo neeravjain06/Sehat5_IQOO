@@ -12,10 +12,13 @@ Not run yet.
 Not run yet.
 
 ### Grip index, experimental (PRD §5.6)
-Not run yet. Grip stays off by default until this passes.
+Firm and light squeezes told apart in **0 of 10** trials. Target ≥ 9 of 10: **FAIL**. Grip stays hidden behind a developer flag.
 
 ### Full check: time and usability (PRD §4, §8)
 Not run yet.
 
 ### Performance per phone (PRD §7, from Settings → Phone performance → share)
 Not run yet.
+
+### APK
+`sehat5-release.apk`: **137.1 MB** (target ≤ 120 MB): **FAIL**.

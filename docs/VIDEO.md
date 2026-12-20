@@ -6,10 +6,13 @@ Film from `main` at `0b629d7` or later (reskin, helper bear and SOS merged). Raw
 
 ## Fix before the final phone shoot
 1. **"TEAM EMAIL TBD"** shows as the privacy contact on the consent screen and at the bottom of Settings (`privacy_contact`). It is visible in the E1 consent clip. Put the real team email in, then re-record E1 (5 minutes on the emulator).
-2. **Age must be 40 to 120** to finish onboarding (`OnboardingViewModel.profileValid`). A student teammate can't enter his real age. Use the profile name "Neerav (team demo)" with age 40, and keep the "Team member demonstrating" caption on screen in every P1 shot. Don't show his Results screen as if it were an elder's.
+2. **Age must be 40 to 120** to finish onboarding (`OnboardingViewModel.profileValid`), so a student can't enter his real age. Sahil is on camera with the profile "sahil", age 40. Keep the "Team member demonstrating" caption on screen in every P1 shot, and don't present his Results as an elder's.
 3. Home's next-check card breaks "आज" over two lines ("आ / ज") when no check has been done. It shows on a fresh install (P1 setup). Neerav's UI: one-line fix, or avoid that frame.
 4. Your data lists "SEND_SMS" and "CALL_PHONE" as raw names, not Hindi labels (came in with SOS). Minor; avoid that frame or fix.
 5. Amma's Results show "इस हफ़्ते दवा ली: 21 में से 0 बार" (took 0 of 21 doses this week). Cut around it in the edit.
+
+## Grip trial (20 Dec, 15:08)
+OnePlus 9 Pro, seated, 10 rounds: **0 of 10 told apart, FAIL**. Rows in `acceptance/grip.csv`; grip stays off and out of the video.
 
 ## Shots done on the emulator (20 Dec, 14:40 to 14:55)
 | ID | File | Length | What it shows |
@@ -28,14 +31,14 @@ The emulator has no usable camera, so nothing past the safety gate can come from
 ## Shots that need people and the real phone
 | ID | Shot | Phone | Who | Recorded by |
 |---|---|---|---|---|
-| P1 | Full live check in airplane mode + DND: room → words → gate → chair rise (skeleton, count, time, leg power) → digits in noise on earphones → mood, weight, vision by voice → recall. 2 takes | Sahil's OnePlus 9 Pro on a stand | Neerav does it, Sahil helps | Phone's own screen recorder with internal audio + a second phone filming him side-on |
+| P1 | Full live check in airplane mode + DND: room → words → gate → chair rise (skeleton, count, time, leg power) → digits in noise on earphones → mood, weight, vision by voice → recall. 2 takes | Sahil's OnePlus 9 Pro on a stand | Sahil does it, Neerav films | Phone's own screen recorder with internal audio + a second phone filming him side-on |
 | P2 | STOP during the chair rise: helper taps रोकें → Stopped screen | same | Sahil taps | same (E8 is the backup) |
-| P3 | Still in airplane mode: pull down quick settings (airplane icon) → Settings → फ़ोन का प्रदर्शन (FPS, battery, heat, memory) | 9 Pro, and the 7T if possible | Neerav | phone recorder |
+| P3 | Still in airplane mode: pull down quick settings (airplane icon) → Settings → फ़ोन का प्रदर्शन (FPS, battery, heat, memory) | 9 Pro, and the 7T if possible | Sahil (7T: Neerav) | phone recorder |
 | P4 | Airplane off. Demo on → नतीजे → परिवार को बताएँ → दूसरा ऐप → WhatsApp → send to Neerav. Neerav's phone films it arriving | 9 Pro + Neerav's phone | both | scrcpy on USB (`scrcpy --record=P4.mkv --audio-dup --video-bit-rate=16M`) + Neerav's recorder |
 | P5 | Desk close-ups: हां heard by voice, digit pad in the hearing test | 9 Pro on USB | Sahil | scrcpy |
 
 ### Shoot runsheet (~60 min, in this order)
-1. **Setup:** release APK (`app-release.apk`, built from `main`) installed fresh. Onboard "Neerav (team demo)", age 40, "बुज़ुर्ग खुद सहमति दे रहे हैं". **Demo mode off**, or the live check is saved for Amma. Battery > 50%, brightness high, DND on, airplane on, earphones charged, quiet room, light from the front.
+1. **Setup:** release APK (`app-release.apk`, built from `main`) installed fresh. Onboarded as "sahil", age 40, "बुज़ुर्ग खुद सहमति दे रहे हैं" (done 20 Dec 15:11). **Demo mode off**, or the live check is saved for Amma. Battery > 50%, brightness high, DND on, airplane on, earphones charged, quiet room, light from the front.
 2. **Chair rig:** armless chair against a wall. Phone on a stand 2.5 to 3 m away, side-on, at hip height, whole body inside the green frame. Second phone on a tripod, filming the person and the phone together.
 3. P1 take 1 and take 2. Arms crossed, no rush; stop if anything feels off.
 4. P2 straight after, same rig.
@@ -57,7 +60,7 @@ Calm pace. The app's Hindi voice plays low under the voiceover and gets English 
 **Based on WHO ICOPE Step 1 (2019), adapted**
 
 **3. Chair rise, 0:35 to 1:05.** Visual: P1 split screen, person left, phone screen right (gate → skeleton and count → result).
-> "Physical test se pehle safety gate: kursi deewar se lagi hai? Bina haath ke sahare uth sakte hain? Phir camera paanch baar uthna ginta hai aur time karta hai. Yahan hamari team ke Neerav dikha rahe hain. Chaudah second se zyada laga to WHO flag. Aur published Alcázar formula se leg power bhi, sirf ek phone se. Camera ki koi photo ya video kabhi save nahi hoti."
+> "Physical test se pehle safety gate: kursi deewar se lagi hai? Bina haath ke sahare uth sakte hain? Phir camera paanch baar uthna ginta hai aur time karta hai. Yahan hamari team ke Sahil dikha rahe hain. Chaudah second se zyada laga to WHO flag. Aur published Alcázar formula se leg power bhi, sirf ek phone se. Camera ki koi photo ya video kabhi save nahi hoti."
 
 **Team member demonstrating** · **WHO flag: 5 rises > 14 s** · *Alcázar et al., Experimental Gerontology 2018*
 
