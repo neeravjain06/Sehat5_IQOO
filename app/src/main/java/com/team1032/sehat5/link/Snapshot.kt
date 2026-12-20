@@ -21,13 +21,18 @@ data class Snapshot(
     val resets: List<BaselineResetEntity>,
     val medicines: List<MedicineEntity>,
     val doses: List<DoseLogEntity>,
+    /** "en"/"hi" when the elder sent this to show the doctor sheet: the receiving phone opens it in that language. */
+    val sheetLang: String? = null,
 )
 
 fun isNewer(exportedAt: Long, lastImportedAt: Long?): Boolean = lastImportedAt == null || exportedAt > lastImportedAt
 
-/** Versioned DataOutputStream format. perfJson, rawJson and person.withdrawnAt are never written (decode as null). */
+/**
+ * Versioned DataOutputStream format. perfJson, rawJson and person.withdrawnAt are never written (decode as null).
+ * v2 (20 Dec) appends [Snapshot.sheetLang]; v1 files still open.
+ */
 object SnapshotCodec {
-    const val VERSION = 1
+    const val VERSION = 2
 
     fun encode(s: Snapshot): ByteArray {
         val bos = ByteArrayOutputStream()
@@ -57,6 +62,7 @@ object SnapshotCodec {
                 writeLong(it.createdAt); opt(it.expiry) { v -> writeInt(v) }
             }
             list(s.doses) { writeLong(it.id); writeLong(it.medicineId); writeInt(it.day); writeInt(it.slot); writeLong(it.takenAt) }
+            opt(s.sheetLang) { str(it) }
         }
         return bos.toByteArray()
     }
@@ -64,7 +70,8 @@ object SnapshotCodec {
     /** @throws LinkError.NotAnUpdate on a wrong version or truncated/garbled bytes. */
     fun decode(b: ByteArray): Snapshot = try {
         DataInputStream(ByteArrayInputStream(b)).run {
-            if (readInt() != VERSION) throw LinkError.NotAnUpdate
+            val version = readInt()
+            if (version !in 1..VERSION) throw LinkError.NotAnUpdate
             val at = readLong()
             val person = PersonEntity(
                 id = readLong(), name = str(), age = readInt(), sex = str(), heightCm = opt { readInt() },
@@ -94,11 +101,14 @@ object SnapshotCodec {
                 )
             }
             val doses = list { DoseLogEntity(id = readLong(), medicineId = readLong(), day = readInt(), slot = readInt(), takenAt = readLong()) }
-            Snapshot(at, person, sessions, measurements, resets, medicines, doses)
+            val sheetLang = if (version >= 2) opt { str() }?.takeIf { it in SHEET_LANGS } else null
+            Snapshot(at, person, sessions, measurements, resets, medicines, doses, sheetLang)
         }
     } catch (e: IOException) { // EOFException and UTFDataFormatException are IOExceptions
         throw LinkError.NotAnUpdate
     }
+
+    val SHEET_LANGS = setOf("en", "hi")
 
     // writeUTF caps at 64 KB; length-prefixed UTF-8 has no such limit.
     private fun DataOutputStream.str(v: String) { val b = v.toByteArray(Charsets.UTF_8); writeInt(b.size); write(b) }

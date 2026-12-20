@@ -66,6 +66,8 @@ internal fun capName(c: Capacity) = when (c) {
 @Composable
 fun ResultsScreen(
     vm: ResultsViewModel, onBack: () -> Unit, onSendUpdate: (() -> Unit)? = null, viewer: Boolean = false,
+    /** Elder phone with a family link: send the doctor sheet to the family as a locked update ("en"/"hi"). */
+    onSendSheet: ((String) -> Unit)? = null,
     updateUnsent: Boolean = false,
 ) {
     val s by vm.state.collectAsState()
@@ -113,7 +115,8 @@ fun ResultsScreen(
             ElderCard { Text(stringResource(R.string.meds_week, taken, expected), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(20.dp)) }
         }
         if (sendNow == null) onSendUpdate?.let { BigButton(stringResource(R.string.link_send_update), it, outlined = true) }
-        if (s.history.isNotEmpty()) com.team1032.sehat5.alerts.DoctorSheetButton(com.team1032.sehat5.ui.container(), vm.person.id, modifier = androidx.compose.ui.Modifier.guideTarget(com.team1032.sehat5.ui.guide.GuideTarget.DOCTOR_SHEET))
+        if (s.history.isNotEmpty()) com.team1032.sehat5.alerts.DoctorSheetButton(com.team1032.sehat5.ui.container(), vm.person.id, modifier = androidx.compose.ui.Modifier.guideTarget(com.team1032.sehat5.ui.guide.GuideTarget.DOCTOR_SHEET),
+            onSendToFamily = onSendSheet.takeIf { !viewer })
         Text(stringResource(R.string.screening_disclaimer), style = MaterialTheme.typography.bodyLarge, color = Sehat.colors.muted,
             textAlign = androidx.compose.ui.text.style.TextAlign.Center, modifier = Modifier.fillMaxWidth())
     }

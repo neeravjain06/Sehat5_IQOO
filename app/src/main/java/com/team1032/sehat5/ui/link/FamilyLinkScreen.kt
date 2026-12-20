@@ -40,8 +40,8 @@ import kotlinx.coroutines.withContext
 import java.io.File
 
 /** Seals an update for [personId] and opens the share sheet with the `.s5` file. */
-suspend fun shareUpdate(ctx: Context, c: AppContainer, personId: Long) = try {
-    val bytes = c.health.sealUpdate(personId, System.currentTimeMillis())
+suspend fun shareUpdate(ctx: Context, c: AppContainer, personId: Long, sheetLang: String? = null) = try {
+    val bytes = c.health.sealUpdate(personId, System.currentTimeMillis(), sheetLang)
     val file = withContext(Dispatchers.IO) {
         File(ctx.cacheDir, "export").apply { mkdirs() }.let { File(it, "sehat5-update.s5").apply { writeBytes(bytes) } }
     }
@@ -49,7 +49,7 @@ suspend fun shareUpdate(ctx: Context, c: AppContainer, personId: Long) = try {
     val send = Intent(Intent.ACTION_SEND)
         .setType("application/octet-stream")
         .putExtra(Intent.EXTRA_STREAM, uri)
-        .putExtra(Intent.EXTRA_TEXT, ctx.getString(R.string.link_update_share_text))
+        .putExtra(Intent.EXTRA_TEXT, ctx.getString(if (sheetLang != null) R.string.link_sheet_share_text else R.string.link_update_share_text))
         .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
     ctx.startActivity(Intent.createChooser(send, null).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
 } catch (e: Exception) {

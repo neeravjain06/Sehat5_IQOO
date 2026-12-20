@@ -66,6 +66,7 @@ fun AshaIncoming(c: AppContainer, uri: Uri?, onHandled: () -> Unit, onAdded: (se
         vm.onFilePicked(bytes, onNeedCode = { stage = Stage.CODE }, onImported = { doneId = it; stage = Stage.DONE })
         onHandled()
     }
+    OpenSentSheet(c, vm)
     if (stage == Stage.IDLE) return
     val close = { vm.clearMessage(); stage = Stage.IDLE }
     BackHandler { val added = stage == Stage.DONE; close(); if (added) onAdded(false) }

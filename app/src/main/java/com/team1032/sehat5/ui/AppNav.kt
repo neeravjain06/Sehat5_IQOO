@@ -269,6 +269,7 @@ private fun AppMain(pendingMed: Pair<Int, Int>?, onMedHandled: () -> Unit, pendi
             val linked = link != null
             ResultsScreen(vm, onBack = { nav.back("results") },
                 onSendUpdate = if (linked) ({ scope.launch { shareUpdate(ctx, c, p.id); sends++ } }) else null,
+                onSendSheet = if (linked) ({ lang -> scope.launch { shareUpdate(ctx, c, p.id, sheetLang = lang); sends++ } }) else null,
                 updateUnsent = com.team1032.sehat5.link.updateUnsent(lastCheckAt, link?.lastSentAt, linked))
         }
         composable("family_link") {

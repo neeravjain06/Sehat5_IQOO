@@ -61,5 +61,22 @@ class SnapshotCodecTest {
 
     @Test(expected = LinkError.NotAnUpdate::class) fun versionMismatch() { val b = SnapshotCodec.encode(sample()); b[3] = 99; SnapshotCodec.decode(b) }
     @Test(expected = LinkError.NotAnUpdate::class) fun truncated() { SnapshotCodec.decode(SnapshotCodec.encode(sample()).copyOf(20)) }
+    @Test fun sheetRequestRoundTrips() {
+        assertEquals("hi", SnapshotCodec.decode(SnapshotCodec.encode(sample().copy(sheetLang = "hi"))).sheetLang)
+        assertEquals(null, SnapshotCodec.decode(SnapshotCodec.encode(sample())).sheetLang)
+    }
+
+    @Test fun versionOneFilesStillOpen() {
+        // A v1 file is the v2 bytes without the trailing "no sheet" flag, with version 1.
+        val v2 = SnapshotCodec.encode(sample())
+        val v1 = v2.copyOf(v2.size - 1).also { it[3] = 1 }
+        val d = SnapshotCodec.decode(v1)
+        assertEquals(null, d.sheetLang); assertEquals(sample().doses, d.doses)
+    }
+
+    @Test fun unknownSheetLanguageIsIgnored() {
+        assertEquals(null, SnapshotCodec.decode(SnapshotCodec.encode(sample().copy(sheetLang = "fr"))).sheetLang)
+    }
+
     @Test fun newer() { assertTrue(isNewer(5, null)); assertTrue(isNewer(6, 5)); assertFalse(isNewer(5, 5)); assertFalse(isNewer(4, 5)) }
 }

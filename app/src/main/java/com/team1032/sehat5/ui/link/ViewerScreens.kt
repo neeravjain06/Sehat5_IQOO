@@ -91,6 +91,7 @@ fun ViewerNav(
         if (uri == null) return@rememberLauncherForActivityResult
         scope.launch { importFrom(uri) }
     }
+    OpenSentSheet(c, vm)
     LaunchedEffect(incoming) {
         val uri = incoming ?: return@LaunchedEffect
         vm.clearMessage()

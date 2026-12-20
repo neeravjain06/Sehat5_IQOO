@@ -24,7 +24,8 @@ import kotlinx.coroutines.flow.map
 
 /** The one door to stored health data. ViewModels and the orchestrator talk to this, never to DAOs. */
 sealed interface ImportResult {
-    data class Imported(val personId: Long) : ImportResult
+    /** [sheetLang]: the elder asked this phone to open the doctor sheet, in "en" or "hi". */
+    data class Imported(val personId: Long, val sheetLang: String? = null) : ImportResult
     object AlreadyHave : ImportResult
     /** ASHA phone: this person withdrew on this phone; nothing was added until they agree again. */
     data class Paused(val personId: Long) : ImportResult
@@ -145,7 +146,8 @@ class HealthRepo(private val db: Sehat5Database) {
 
     suspend fun unlink(personId: Long) = db.links().deleteAllFor(personId)
 
-    suspend fun sealUpdate(personId: Long, now: Long): ByteArray = db.withTransaction {
+    /** [sheetLang] non-null: the receiving phone opens the doctor sheet in that language after importing. */
+    suspend fun sealUpdate(personId: Long, now: Long, sheetLang: String? = null): ByteArray = db.withTransaction {
         val link = db.links().outgoingFor(personId) ?: throw IllegalStateException("no link for person $personId")
         val person = db.persons().get(personId) ?: throw IllegalStateException("no person $personId")
         val snap = Snapshot(
@@ -156,6 +158,7 @@ class HealthRepo(private val db: Sehat5Database) {
             resets = db.checks().resetsFor(personId),
             medicines = db.meds().allFor(personId),
             doses = db.meds().dosesSince(personId, 0),
+            sheetLang = sheetLang,
         )
         val sealed = LinkFile.seal(link.key, SnapshotCodec.encode(snap))
         db.links().setSent(link.linkId, now)
@@ -197,7 +200,7 @@ class HealthRepo(private val db: Sehat5Database) {
             snap.resets.forEach { db.checks().insertReset(it.copy(id = 0, personId = local)) }
             insertMedicines(local, snap)
             db.links().setImported(linkId, snap.exportedAt)
-            ImportResult.Imported(local)
+            ImportResult.Imported(local, snap.sheetLang)
         }
     }
 
@@ -222,7 +225,7 @@ class HealthRepo(private val db: Sehat5Database) {
             insertMedicines(local, snap)
         }
         db.links().setImported(linkId, snap.exportedAt)
-        return ImportResult.Imported(local)
+        return ImportResult.Imported(local, snap.sheetLang)
     }
 
     private suspend fun insertChecks(local: Long, sessions: List<CheckSessionEntity>, snap: Snapshot) {

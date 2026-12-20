@@ -526,4 +526,6 @@
     <string name="asha_waiting">पहले अपडेट का इंतज़ार</string>
     <string name="asha_waiting_name">नया जुड़ाव</string>
     <string name="asha_from_phone_badge">फ़ोन से</string>
+    <string name="sheet_send_family">कोड से परिवार को भेजें</string>
+    <string name="link_sheet_share_text">डॉक्टर के लिए Sehat5 शीट। इसे खोलने के लिए इस फ़ाइल पर टैप करें और Sehat5 चुनें।</string>
 </resources>

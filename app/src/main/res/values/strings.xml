@@ -547,4 +547,6 @@
     <string name="asha_waiting">Waiting for the first update</string>
     <string name="asha_waiting_name">New connection</string>
     <string name="asha_from_phone_badge">from phone</string>
+    <string name="sheet_send_family">Send to family with the code</string>
+    <string name="link_sheet_share_text">Sehat5 sheet for the doctor. Tap this file and choose Sehat5 to open it.</string>
 </resources>

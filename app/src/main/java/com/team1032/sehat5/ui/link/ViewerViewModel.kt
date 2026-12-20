@@ -62,6 +62,12 @@ class ViewerViewModel(private val c: AppContainer, private val single: Boolean =
         }
     }
 
+    private val _sheet = MutableStateFlow<Pair<Long, String>?>(null)
+    /** (personId, "en"/"hi") after an update the elder sent to show the doctor sheet; cleared by [sheetOpened]. */
+    val sheet: StateFlow<Pair<Long, String>?> = _sheet
+
+    fun sheetOpened() { _sheet.value = null }
+
     fun clearMessage() { _message.value = null }
 
     private suspend fun import(bytes: ByteArray, key: ByteArray, onImported: (Long) -> Unit) {
@@ -72,6 +78,7 @@ class ViewerViewModel(private val c: AppContainer, private val single: Boolean =
                     c.settings.update { it.copy(activePersonId = r.personId) }
                     _imports.value++ // home re-reads "update received" / "last check"
                     _message.value = R.string.viewer_imported
+                    r.sheetLang?.let { _sheet.value = r.personId to it }
                     onImported(r.personId)
                 }
                 ImportResult.AlreadyHave -> { _pending.value = null; _message.value = R.string.viewer_already }

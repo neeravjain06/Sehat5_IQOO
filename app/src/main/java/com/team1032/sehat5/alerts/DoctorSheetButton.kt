@@ -39,7 +39,11 @@ import java.util.Locale
  * an app; the share is logged so "Your data" and the export list it.
  */
 @Composable
-fun DoctorSheetButton(c: AppContainer, personId: Long, compact: Boolean = false, modifier: androidx.compose.ui.Modifier = androidx.compose.ui.Modifier) {
+fun DoctorSheetButton(
+    c: AppContainer, personId: Long, compact: Boolean = false, modifier: androidx.compose.ui.Modifier = androidx.compose.ui.Modifier,
+    /** Elder phone with a family link: send the sheet as a locked update instead ("en"/"hi"); the family phone opens it. */
+    onSendToFamily: ((String) -> Unit)? = null,
+) {
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
     var asking by remember { mutableStateOf(false) }
@@ -69,8 +73,27 @@ fun DoctorSheetButton(c: AppContainer, personId: Long, compact: Boolean = false,
                     busy = false
                 }
             })
+            onSendToFamily?.let { send ->
+                BigButton(stringResource(R.string.sheet_send_family), { asking = false; send(if (en) "en" else "hi") }, outlined = true)
+            }
         }
     }
+}
+
+/**
+ * Family or ASHA phone: the elder sent this update to show the doctor sheet. Builds it from the data just
+ * imported and opens it in a PDF viewer (from there it can be shared on); the share sheet if none is installed.
+ */
+suspend fun openDoctorSheet(ctx: android.content.Context, c: AppContainer, personId: Long, lang: String) {
+    runCatching {
+        val file = withContext(Dispatchers.IO) { make(c, personId, if (lang == "hi") Locale("hi", "IN") else Locale("en", "IN")) }
+        val uri = FileProvider.getUriForFile(ctx, "${ctx.packageName}.files", file)
+        val view = Intent(Intent.ACTION_VIEW).setDataAndType(uri, "application/pdf").addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        try { ctx.startActivity(view) } catch (e: android.content.ActivityNotFoundException) {
+            val send = Intent(Intent.ACTION_SEND).setType("application/pdf").putExtra(Intent.EXTRA_STREAM, uri).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            ctx.startActivity(Intent.createChooser(send, null))
+        }
+    }.onFailure { Log.e(TAG, "sheet: could not open the one sent by the elder", it) }
 }
 
 private suspend fun make(c: AppContainer, personId: Long, locale: Locale): File {
