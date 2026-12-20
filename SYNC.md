@@ -107,6 +107,7 @@ Code freeze: **Sat Dec 20, 12:00** (confirm on the portal). Schedule: Day 0 slip
 - 12-17: Plan docs moved into this repo: `CLAUDE.md`, `docs/PRD.md`, `docs/TECH_STACK.md`, `docs/COMPLIANCE.md`, `docs/BUILD_SPLIT.md`.
 
 ## Log
+- 12-20 14:50 Sahil: mood question text left-aligned (`QuestionsTest`), results "Watch" badge now yellow (new `watch`/`onWatch` in `SehatColors`); on `fix/mood-left-watch-yellow` from `main` 0b629d7, tests green, installed on the OnePlus 9 Pro.
 - 12-20 14:40 Neerav: **final push to `main` b4cd56b**: PR #1 (helper bear + SOS) merged with the launch screen + transitions, Home Settings as a gear square. 340 tests, lint 0 errors, installed on the 7T.
 - 12-20 14:22 Neerav: **Sunrise launch screen** (`ui/launch/`, spec in `design/sehat5-launch/`) + slide/fade **screen transitions** (both NavHosts, onboarding; check steps unchanged) + Home without "Screening aid" (results keep it). On `main` 2bb9d58; 282 tests, lint 0 errors, installed on the 7T.
 - 12-20 14:07 Sahil: **PR #1** `feat/guide-reskin` → `main`: helper bear (`ui/guide/`) + SOS flow (`sos/`, still only from the debug "SOS trial" icon), both on your reskin, merged with `main` 77b142f. 340 tests, 0 lint errors; emulator light/dark, installed on the OnePlus 9 Pro.
