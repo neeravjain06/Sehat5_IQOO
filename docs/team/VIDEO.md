@@ -1,6 +1,6 @@
 # Sehat5 Round 2 video: shot list, shoot plan and script
 
-Target 2:20 to 2:50 (PRD §10). Voiceover in Hinglish; the app stays in Hindi (its default) with English subtitles. A team member does the physical tests and is labelled as one on screen. Grip is not in the video (experimental, off by default). We have no budget phone, so the video does not claim one.
+Target 2:20 to 2:50 (PRD §10). Voiceover in English; the app stays in Hindi (its default) with English subtitles. A team member does the physical tests and is labelled as one on screen. Grip is not in the video (experimental, off by default). We have no budget phone, so the video does not claim one.
 
 Film from `main` at `0b629d7` or later (reskin, helper bear and SOS merged). Raw footage lives outside the repo in `~/Desktop/PROJECTS/Sehat5_submission/demo_video/` (`raw/` = originals, `edit_30fps/` = constant 30 fps copies for the editor). Never commit footage.
 
@@ -46,7 +46,7 @@ The emulator has no usable camera, so nothing past the safety gate can come from
 6. Airplane off → P4 → then turn demo mode off (this removes the demo data).
 7. P5 at the desk.
 
-## Voiceover (Hinglish, Sahil + Neerav), for the 2:43 cut
+## Voiceover (English, Sahil + Neerav), for the 2:43 cut
 
 Fits the current cut (`build/sehat5_video.mp4`, 2:43). One line = one file.
 
@@ -59,30 +59,30 @@ Fits the current cut (`build/sehat5_video.mp4`, 2:43). One line = one file.
 | ID | Starts | Time | Who | Line |
 |---|---|---|---|---|
 | S00 | 0:00 | 4 s | Sahil | Sehat5. Catch the decline, not the fall. |
-| S01 | 0:04 | 6 s | Sahil | Kamzori girne se mahino pehle shuru hoti hai. India mein saath saal se upar, lagbhag pandrah crore log hain. |
-| S02 | 0:10 | 6 s | Sahil | Sehat5 Hindi mein bolkar guide karta hai. Jawab awaaz se, ya ek tap se. Typing kabhi nahi. |
-| S03 | 0:17 | 7 s | Sahil | Data lene se pehle saaf notice aur consent: kya rakhte hain, aur kya kabhi nahi rakhte. |
-| S04 | 0:24 | 7 s | Sahil | Paanch minute, aath steps. WHO ICOPE ki chhe cheezein, sirf phone ke apne sensors se. |
-| S05 | 0:32 | 5 s | Sahil | Yaad ke liye har baar teen naye shabd, jo aakhir mein poochhe jaate hain. |
-| S06 | 0:37 | 4 s | Neerav | Physical test se pehle safety gate. STOP hamesha screen par. |
-| S07 | 0:41 | 6 s | Neerav | Phone dhaai meter door, side mein. Frame hara hua, matlab sab set. |
-| S08 | 0:47 | 18 s | Neerav | Yahan hamari team ke Sahil paanch baar kursi se uth rahe hain. Camera phone par hi ginti aur time karta hai. Chaudah second se zyada laga, to WHO flag. Published Alcázar formula se leg power bhi. Aur camera ki koi photo ya video kabhi save nahi hoti. |
-| S09 | 1:05 | 11 s | Neerav | Sunne ke liye digits-in-noise: shor ke beech teen ank, dus round. Result hamesha apne usual ke saath trend mein dikhta hai, grade nahi. |
-| S10 | 1:16 | 10 s | Neerav | Phir mood, bhookh aur weekly weight, nazar, aur teen shabd, mahina aur din. Low mood par Tele-MANAS helpline bhi dikhti hai. |
-| S11 | 1:26 | 7 s | Sahil | Result aapke apne usual se compare hota hai. Ek bura din, pattern nahi hota. |
-| S12 | 1:33 | 12 s | Sahil | Yeh demo data hai: Amma, bahattar saal. Unka usual gyarah second tha, ab saadhe chaudah. Ek hafte se zyada se aisa hai. Aisa lagaataar badlaav hi alert banata hai. |
-| S13 | 1:45 | 6 s | Sahil | Family ko message user khud padhta hai, aur khud bhejta hai: SMS ya WhatsApp se. |
-| S14 | 1:52 | 5 s | Sahil | Doctor ke liye ek page ki sheet, Hindi ya English mein. |
-| S15 | 1:57 | 7 s | Sahil | ASHA mode: ek phone par poore gaon ke buzurg, har ek ki apni consent, aur referral list. |
-| S16 | 2:04 | 9 s | Neerav | Dawaiyon ke naam aur time ek baar daalo; phir bolkar yaad dilaya jaata hai. Sehat5 dawai ki salaah kabhi nahi deta. |
-| S17 | 2:13 | 15 s | Neerav | Sab kuch phone par hi rehta hai. App ke paas internet permission hi nahi hai, data encrypted hai, aur camera, awaaz ya location kabhi save nahi hote. Dekho kya rakha hai, copy lo, ya sab delete karo: do tap mein. |
-| S18 | 2:28 | 7 s | Neerav | Helper kabhi bhi STOP daba sakta hai. Rukna 'not done' save hota hai, decline nahi. |
-| S19a | 2:36 | 4 s | Sahil | Sehat5: screening aid, diagnosis nahi. Catch the decline, not the fall. |
+| S01 | 0:04 | 6 s | Sahil | Decline starts months before a fall. India has about 150 million people over sixty. |
+| S02 | 0:10 | 6 s | Sahil | Sehat5 speaks every step in Hindi. Answer by voice or a tap. No typing. |
+| S03 | 0:17 | 7 s | Sahil | Before any data, a clear notice and consent: what we keep, and what we never keep. |
+| S04 | 0:24 | 7 s | Sahil | About five minutes. All six capacities in WHO's ICOPE screen, using only the phone's own sensors. |
+| S05 | 0:32 | 5 s | Sahil | Three new words every time, asked again at the very end. |
+| S06 | 0:37 | 4 s | Neerav | Safety check first. STOP is always on screen. |
+| S07 | 0:41 | 6 s | Neerav | Phone two and a half metres away, side-on. A green frame means ready. |
+| S08 | 0:47 | 18 s | Neerav | Here, our teammate Sahil stands up five times. The camera counts and times each rise, on the phone itself. Over fourteen seconds is a WHO flag. A published formula, from Alcázar, also gives leg power. No photo or video is ever saved. |
+| S09 | 1:05 | 11 s | Neerav | Hearing uses digits in noise: three numbers in background noise, ten rounds. It's shown as a trend against your own usual, never a grade. |
+| S10 | 1:16 | 10 s | Neerav | Then mood, appetite and weekly weight, eyesight, and the three words, the month and the day. A low-mood answer shows the Tele-MANAS helpline. |
+| S11 | 1:26 | 7 s | Sahil | Results are compared with your own usual level. One bad day is not a pattern. |
+| S12 | 1:33 | 12 s | Sahil | This is demo data: Amma, seventy-two. Her usual was eleven seconds. Now it's fourteen and a half, for over a week. That lasting change raises an alert. |
+| S13 | 1:45 | 6 s | Sahil | The user reads the family message, then sends it themselves, by SMS or WhatsApp. |
+| S14 | 1:52 | 5 s | Sahil | A one-page sheet for the doctor, in Hindi or English. |
+| S15 | 1:57 | 7 s | Sahil | ASHA mode: one phone for a village's elders, each with their own consent, and a referral list. |
+| S16 | 2:04 | 9 s | Neerav | Enter medicine names and times once, and the phone reminds out loud. Sehat5 never gives medicine advice. |
+| S17 | 2:13 | 15 s | Neerav | Everything stays on the phone. No internet permission, encrypted data, and camera images, voice and location are never saved. See what's kept, copy it, or delete it all, in two taps. |
+| S18 | 2:28 | 7 s | Neerav | A helper can press STOP any time. It's saved as 'not done', never a decline. |
+| S19a | 2:36 | 4 s | Sahil | Sehat5 is a screening aid, not a diagnosis. |
 | S19b | 2:40 | 2 s | Neerav | Team Agentic Chaos. |
 
 **Say it like this**
 - Sehat5 = "Sehat Five". ICOPE = "eye-cope". ASHA = "aa-sha". Alcázar = "al-kaa-zar". Tele-MANAS = "tele-mun-us".
-- Numbers in Hindi as written: "chaudah second", "saadhe chaudah", "bahattar saal".
+- Say numbers as words, as written: "fourteen seconds", "fourteen and a half", "seventy-two".
 
 Totals: Sahil 12 files (S00–S05, S11–S15, S19a), Neerav 9 files (S06–S10, S16–S18, S19b).
 
