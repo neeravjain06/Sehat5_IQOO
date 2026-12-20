@@ -27,7 +27,8 @@ internal fun View.guideObstacles(): List<GuideObstacle> {
         if (n.config.getOrNull(GuideOwn) == true) return
         val b: Rect = n.boundsInRoot
         val button = n.config.getOrNull(SemanticsActions.OnClick) != null || n.config.getOrNull(SemanticsActions.SetText) != null
-        val text = n.config.getOrNull(SemanticsProperties.Text) != null
+        // An empty label (the reskin's step line on Home) takes no room on screen.
+        val text = n.config.getOrNull(SemanticsProperties.Text)?.any { it.isNotBlank() } == true
         if ((button || text) && b.width > 0f && b.height > 0f) out += GuideObstacle(b, button)
         n.children.forEach(::visit)
     }

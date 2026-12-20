@@ -48,7 +48,8 @@ import com.team1032.sehat5.R
 import kotlinx.coroutines.delay
 import kotlin.math.roundToInt
 
-internal val BEAR = 100.dp
+/** Resting size: small enough for the strip above the heading on the reskinned Home, still far over 64dp. */
+internal val BEAR = 92.dp
 internal val BEAR_OPEN = 108.dp
 internal val Pop = CubicBezierEasing(0.16f, 1f, 0.3f, 1f)
 private val EDGE = 8.dp
