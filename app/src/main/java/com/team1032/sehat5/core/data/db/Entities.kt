@@ -44,7 +44,7 @@ data class ContactEntity(
     val personId: Long,
     val name: String,
     val phone: String,
-    /** "family" | "asha" */
+    /** "family" | "asha" | "sos" (numbers given only for the SOS button, see sos/SosPlan) */
     val role: String,
 )
 
@@ -113,7 +113,7 @@ data class AlertLogEntity(
     val at: Long,
     /**
      * "family" | "asha_referral" (messages the user sent), "doctor_sheet" (a summary PDF the user shared),
-     * "referral_done" (the ASHA marked that the person saw a doctor; nothing was sent). See [AlertKinds].
+     * "sos" (an SOS text or call went out), "referral_done" (the ASHA marked that the person saw a doctor; nothing was sent). See [AlertKinds].
      */
     val kind: String,
     /** Comma-separated Capacity names. */
@@ -126,6 +126,7 @@ object AlertKinds {
     const val ASHA_REFERRAL = "asha_referral"
     const val DOCTOR_SHEET = "doctor_sheet"
     const val REFERRAL_DONE = "referral_done"
+    const val SOS = "sos"
 }
 
 /**

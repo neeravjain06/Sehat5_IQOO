@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sos_button">SOS: परिवार को बुलाएँ</string>
+    <string name="sos_setup_title">SOS बटन</string>
+
+    <string name="sos_message">सेहत5 SOS: %1$s को अभी मदद चाहिए (%2$s)। कृपया तुरंत फ़ोन करें। बात न हो पाए तो उनके पास जाएँ या 112 पर फ़ोन करें।</string>
+
+    <string name="sos_countdown_title">SOS भेज रहे हैं</string>
+    <string name="sos_countdown_speak">SOS भेज रहे हैं। रोकने के लिए रद्द करें दबाएँ।</string>
+    <string name="sos_countdown_body">SOS इन्हें जाएगा: %1$s</string>
+    <string name="sos_countdown_demo">डेमो: %1$s को सच में कुछ नहीं भेजा जाएगा</string>
+    <string name="sos_cancel">रद्द करें</string>
+    <string name="sos_sending">आपके परिवार से संपर्क कर रहे हैं…</string>
+
+    <string name="sos_done_title">SOS</string>
+    <string name="sos_done_demo_title">SOS डेमो पूरा हुआ</string>
+    <string name="sos_done_demo_body">यह डेमो डेटा है, इसलिए न कोई संदेश भेजा गया और न कोई फ़ोन किया गया।</string>
+    <string name="sos_sms_sent">%1$s को संदेश भेज दिया।</string>
+    <string name="sos_sms_waiting">%1$s को संदेश भेज रहे हैं…</string>
+    <string name="sos_sms_failed">%1$s को संदेश नहीं गया।</string>
+    <string name="sos_sms_not_tried">%1$s को अभी कोई संदेश नहीं गया है।</string>
+    <string name="sos_call_placed">%1$s को फ़ोन लगाया। अगर उन्होंने नहीं उठाया तो फिर से करें।</string>
+    <string name="sos_call_dialer">%1$s से बात करने के लिए फ़ोन ऐप में कॉल बटन दबाएँ।</string>
+    <string name="sos_call_failed">%1$s को अभी फ़ोन नहीं हुआ है। फ़ोन करने के लिए नीचे का बटन दबाएँ।</string>
+    <string name="sos_airplane">एयरप्लेन मोड चालू है। संदेश और फ़ोन के लिए इसे बंद करें।</string>
+    <string name="sos_no_signal">शायद सिग्नल या बैलेंस नहीं है। फ़ोन करके देखें, या पास में किसी से मदद माँगें।</string>
+    <string name="sos_call_name">%1$s को फ़ोन करें</string>
+    <string name="sos_send_again">संदेश फिर से भेजें</string>
+    <string name="sos_open_sms">%1$s को खुद संदेश भेजें</string>
+    <string name="sos_call_112">आपातकालीन नंबर 112</string>
+
+    <string name="sos_notice_body">SOS दबाने पर सेहत5 5 सेकंड रुकता है, फिर परिवार के 1 या 2 लोगों को संदेश भेजता है और पहले व्यक्ति को फ़ोन करता है। यह काम वह खुद करता है, दोबारा नहीं पूछता। संदेश में आपका पहला नाम और समय होता है। उसमें जाँच के नतीजे या आपकी जगह (लोकेशन) नहीं होती। नंबर इसी फ़ोन पर रहते हैं, और आप SOS कभी भी बंद कर सकते हैं।</string>
+    <string name="sos_notice_limits">SOS के लिए फ़ोन का सिग्नल और बैटरी चाहिए। यह आपातकालीन सेवा नहीं है। खतरे में 112 पर फ़ोन करें।</string>
+    <string name="sos_agree">मैं सहमत हूँ कि SOS खुद मेरे परिवार को संदेश भेजे और फ़ोन करे</string>
+    <string name="sos_numbers_title">SOS किसे बुलाए?</string>
+    <string name="sos_numbers_body">पहले व्यक्ति को संदेश और फ़ोन जाएगा। दूसरे व्यक्ति को संदेश जाएगा। कृपया उन्हें पहले बता दें।</string>
+    <string name="sos_first">पहला व्यक्ति</string>
+    <string name="sos_second">दूसरा व्यक्ति (अगर चाहें)</string>
+    <string name="sos_ready_title">SOS चालू है</string>
+    <string name="sos_ready_ask">अब संदेश और फ़ोन की अनुमति दें, ताकि SOS खुद आपके परिवार से संपर्क कर सके।</string>
+    <string name="sos_ready_auto">SOS खुद संदेश भेजेगा और फ़ोन करेगा।</string>
+    <string name="sos_ready_refused">संदेश या फ़ोन की अनुमति नहीं है, इसलिए SOS में आपको एक बार और दबाना होगा। अनुमति यहाँ या फ़ोन की सेटिंग में दे सकते हैं।</string>
+    <string name="sos_ready_no_phone">इस डिवाइस से फ़ोन नहीं हो सकता, इसलिए SOS यहाँ शायद काम न करे। कृपया सिम वाला फ़ोन इस्तेमाल करें।</string>
+    <string name="sos_allow">संदेश और फ़ोन की अनुमति दें</string>
+    <string name="sos_pick_sim">इस फ़ोन में संदेश के लिए कोई सिम नहीं चुनी गई है। कृपया फ़ोन की सिम सेटिंग में एक चुनें, नहीं तो SOS संदेश शायद न जाए।</string>
+    <string name="sos_change_numbers">नंबर बदलें</string>
+    <string name="sos_turn_off">SOS बंद करें</string>
+</resources>
