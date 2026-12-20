@@ -25,6 +25,12 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.compose.currentBackStackEntryAsState
+import com.team1032.sehat5.ui.guide.Guide
+import com.team1032.sehat5.ui.guide.GuideHost
+import com.team1032.sehat5.ui.guide.dialFamily
+import com.team1032.sehat5.ui.guide.guideTo
+import com.team1032.sehat5.ui.guide.rememberGuideFamily
 import com.team1032.sehat5.App
 import com.team1032.sehat5.AppContainer
 import com.team1032.sehat5.MainActivity
@@ -104,7 +110,15 @@ fun AppNav(pendingMed: Pair<Int, Int>? = null, onMedHandled: () -> Unit = {}) {
     // COMPLIANCE §4: while demo data is on, every screen carries the banner, including the check.
     Column(Modifier.fillMaxSize()) {
     if (demo) DemoBanner(Modifier.statusBarsPadding())
-    NavHost(nav, startDestination = "home", modifier = Modifier.weight(1f).then(if (demo) Modifier.consumeWindowInsets(WindowInsets.statusBars) else Modifier)) {
+    val route = nav.currentBackStackEntryAsState().value?.destination?.route
+    val family by rememberGuideFamily(c.health, p.id, demo, route)
+    GuideHost(
+        route = route, visible = Guide.visibleOn(route, withdrawn), asha = s.mode == Mode.ASHA, family = family,
+        asr = c.asr, mic = s.language != "en", hasChecks = lastCheckAt != null,
+        onGo = nav::guideTo, onCall = { dialFamily(ctx, it) },
+        modifier = Modifier.weight(1f).then(if (demo) Modifier.consumeWindowInsets(WindowInsets.statusBars) else Modifier),
+    ) {
+    NavHost(nav, startDestination = "home") {
         composable("home") {
             val isSystemDark = androidx.compose.foundation.isSystemInDarkTheme()
             if (withdrawn) WithdrawnHome(
@@ -217,6 +231,7 @@ fun AppNav(pendingMed: Pair<Int, Int>? = null, onMedHandled: () -> Unit = {}) {
         composable("family_link") {
             FamilyLinkScreen(c, p.id, p.name, onBack = { nav.back("family_link") })
         }
+    }
     }
     }
 }

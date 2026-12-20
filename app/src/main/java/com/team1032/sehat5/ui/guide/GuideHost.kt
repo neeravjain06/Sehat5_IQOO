@@ -52,6 +52,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import com.team1032.sehat5.core.model.Asr
 import com.team1032.sehat5.ui.theme.LocalSpeaker
+import com.team1032.sehat5.ui.theme.Sehat
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.first
@@ -69,7 +70,7 @@ private const val SETTLE_MS = 450L
 @Composable
 fun GuideHost(
     route: String?, visible: Boolean, asha: Boolean, family: GuideFamily, asr: Asr, mic: Boolean,
-    onGo: (String) -> Unit, onCall: (String) -> Unit, modifier: Modifier = Modifier, dark: Boolean = false, hasChecks: Boolean = true,
+    onGo: (String) -> Unit, onCall: (String) -> Unit, modifier: Modifier = Modifier, hasChecks: Boolean = true,
     content: @Composable () -> Unit,
 ) {
     val ctx = LocalContext.current
@@ -119,7 +120,7 @@ fun GuideHost(
     val spoken = line?.let { listOfNotNull(stringResource(it.title), it.body?.let { b -> stringResource(b) }).joinToString(". ") }
     LaunchedEffect(line) { if (line != null && open?.listening == false && spoken != null) speaker?.say(spoken) }
 
-    CompositionLocalProvider(LocalGuideTargets provides targets, LocalGuideColors provides if (dark) GuideDark else GuideLight) {
+    CompositionLocalProvider(LocalGuideTargets provides targets, LocalGuideColors provides guideColors(Sehat.colors)) {
         val scrolled = remember { object : NestedScrollConnection {
             override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource): Offset { if (consumed.y != 0f) scrolls++; return Offset.Zero }
         } }

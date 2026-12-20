@@ -39,13 +39,13 @@ import java.util.Locale
  * an app; the share is logged so "Your data" and the export list it.
  */
 @Composable
-fun DoctorSheetButton(c: AppContainer, personId: Long, compact: Boolean = false) {
+fun DoctorSheetButton(c: AppContainer, personId: Long, compact: Boolean = false, modifier: androidx.compose.ui.Modifier = androidx.compose.ui.Modifier) {
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
     var asking by remember { mutableStateOf(false) }
     var busy by remember { mutableStateOf(false) }
 
-    BigButton(stringResource(if (busy) R.string.sheet_making else R.string.sheet_button), { asking = true },
+    BigButton(stringResource(if (busy) R.string.sheet_making else R.string.sheet_button), { asking = true }, modifier,
         outlined = true, compact = compact, enabled = !busy)
 
     if (asking) {

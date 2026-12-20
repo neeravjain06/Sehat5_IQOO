@@ -64,6 +64,8 @@ fun ElderScreen(
     headerExtra: (@Composable () -> Unit)? = null,
     /** Drawn left of the heading (Home: the blob). */
     titleLeading: (@Composable () -> Unit)? = null,
+    /** Extra modifier for the main button (the helper marks Start check with it). */
+    primaryModifier: Modifier = Modifier,
     body: @Composable ColumnScope.() -> Unit,
 ) {
     val speaker = LocalSpeaker.current
@@ -108,7 +110,7 @@ fun ElderScreen(
                 Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 24.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                primary?.let { (label, action) -> BigButton(label, action, enabled = primaryEnabled) }
+                primary?.let { (label, action) -> BigButton(label, action, primaryModifier, enabled = primaryEnabled) }
                 secondary?.let { (label, action) -> BigButton(label, action, outlined = true) }
             }
         }
