@@ -152,3 +152,14 @@ private fun Chevron() {
         drawLine(ink, Offset(size.width * 0.3f, size.height / 2), Offset(size.width * 0.65f, size.height * 0.9f), w, StrokeCap.Round)
     }
 }
+
+/** Points right (row "opens"): the back chevron mirrored. */
+@Composable
+fun ChevronRight() {
+    val ink = Sehat.colors.heading
+    Canvas(Modifier.size(20.dp)) {
+        val w = 3.dp.toPx()
+        drawLine(ink, Offset(size.width * 0.35f, size.height * 0.1f), Offset(size.width * 0.7f, size.height / 2), w, StrokeCap.Round)
+        drawLine(ink, Offset(size.width * 0.7f, size.height / 2), Offset(size.width * 0.35f, size.height * 0.9f), w, StrokeCap.Round)
+    }
+}
