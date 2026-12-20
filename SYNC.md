@@ -109,6 +109,7 @@ Code freeze: **Sat Dec 20, 12:00** (confirm on the portal). Schedule: Day 0 slip
 - 12-17: Plan docs moved into this repo: `CLAUDE.md`, `docs/PRD.md`, `docs/TECH_STACK.md`, `docs/COMPLIANCE.md`, `docs/BUILD_SPLIT.md`.
 
 ## Log
+- 12-20 18:37 Sahil: **final deck** `Sehat5_Round2.pptx` (14 slides, picture per slide + speaker notes) in `Sehat5_submission/deck/`: 355 tests, grip 0 of 10 (off), APK 137 MB vs 120 target (82 MB build next), Family and ASHA phones, helper bear, 9 Pro check in airplane mode, text at 130%.
 - 12-20 16:05 Sahil: pushed `feat/link-open-with` (9871a8f): doctor sheet to family with the code, grip rows + RESULTS.md (APK 137.1 MB, FAIL vs 120), VIDEO.md now has Sahil on camera for P1/P3. Team video script PDF in `Sehat5_video/`. Not merged into `main` yet.
 - 12-20 15:15 Sahil: **family link, one tap each side + ASHA receives** on `feat/link-open-with` (on top of the mood/Watch fix): Sehat5 opens `.s5` files tapped in WhatsApp/Files (VIEW/SEND filters), results prompt "send these results?" after a check, ASHA phone adds elders from their phone (`core/data/LinkMerge`: her visit checks kept, self-checks replaced, not in impact numbers). 352 tests green, release build installed on the OnePlus 9 Pro. Not tried phone-to-phone yet.
 - 12-20 15:08 Sahil: **grip trial FAIL** on the 9 Pro (0 of 10 told apart), rows in `acceptance/grip.csv`; grip stays off.
