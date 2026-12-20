@@ -78,9 +78,12 @@ fun AppNav(pendingMed: Pair<Int, Int>? = null, onMedHandled: () -> Unit = {}) {
     val lastCheckAt by app.lastCheckAt.collectAsState()
     val s = settings ?: return Box(Modifier.fillMaxSize())  // settings still loading
 
-    if (!s.onboarded) {
-        val ob: OnboardingViewModel = viewModel { OnboardingViewModel(c) }
-        OnboardingFlow(ob, onFinished = { /* settings flow flips onboarded and recomposes */ })
+    // finish() saves and flips `onboarded` at once; the flow stays up until "All set" is dismissed (found 20 Dec:
+    // the Done screen never showed on first run).
+    val ob: OnboardingViewModel = viewModel { OnboardingViewModel(c) }
+    val obState by ob.state.collectAsState()
+    if (!s.onboarded || obState.step == com.team1032.sehat5.ui.onboarding.ObStep.DONE) {
+        OnboardingFlow(ob, onFinished = ob::closeDone)
         return
     }
     if (s.viewer) { com.team1032.sehat5.ui.link.ViewerNav(c, s, person); return }
@@ -237,8 +240,11 @@ private fun WithdrawnHome(
     }
     val title = stringResource(R.string.withdrawn_title)
     val body = stringResource(R.string.withdrawn_body)
-    ElderScreen(title = title, speak = "$title. $body", primary = stringResource(R.string.withdrawn_agree_again) to { reading = true }) {
-        Para(body)
+    ElderScreen(
+        title = title, speak = "$title. $body", subtitle = body,
+        hero = com.team1032.sehat5.ui.components.BuddyKind.Calm,
+        primary = stringResource(R.string.withdrawn_agree_again) to { reading = true },
+    ) {
         if (asha) BigButton(stringResource(R.string.people_switch), onPeople, outlined = true)
         if (demoOn) BigButton(stringResource(R.string.settings_demo_off), onDemoOff, outlined = true)
         BigButton(stringResource(R.string.settings_export), onExport, outlined = true)

@@ -79,7 +79,6 @@
     <string name="ob_contact_name">Their name</string>
     <string name="ob_contact_phone">Phone number</string>
     <string name="ob_done_title">All set</string>
-    <string name="ob_done_body">The check takes about 5 minutes. Keep an armless chair and earphones nearby.</string>
 
     <!-- home -->
     <string name="home_hello">Namaste, %1$s</string>
@@ -490,4 +489,14 @@
     <string name="results_watch_v">Something was a little different this time. One day is not a pattern: they can check again in a few days.</string>
     <string name="viewer_imported">Update opened. These are the newest results.</string>
     <string name="theme_toggle">Switch light or dark screen</string>
+    <string name="setup_step">Setup %1$d of %2$d</string>
+    <string name="ob_language_sub">भाषा चुनें. You can change this later in Settings.</string>
+    <string name="ob_mode_sub">Choose one. You can switch later.</string>
+    <string name="ob_done_title_name">All set, %1$s</string>
+    <string name="ob_done_lead">Your first check takes about</string>
+    <string name="ob_done_time">5 min</string>
+    <string name="ob_done_tip">Keep an armless chair and earphones nearby.</string>
+    <string name="unit_cm">cm</string>
+    <string name="chair_less">Lower</string>
+    <string name="chair_more">Higher</string>
 </resources>

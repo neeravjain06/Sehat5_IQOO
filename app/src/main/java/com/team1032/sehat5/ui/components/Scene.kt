@@ -80,6 +80,8 @@ fun MountainHeader(modifier: Modifier = Modifier) {
             Scene.trees.forEach { drawPath(it, c.sceneTree) }
             drawPath(Scene.river, c.sceneRiver)
             drawPath(Scene.ground, c.background)
+            // Solid strip under the curve so the anti-aliased bottom edge never shows the sky through.
+            drawRect(c.background, Offset(0f, 276f), Size(390f, 30f))
         }
     }
 }

@@ -1,0 +1,147 @@
+package com.team1032.sehat5.ui.components
+
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
+import com.team1032.sehat5.R
+import com.team1032.sehat5.ui.theme.LocalSpeaker
+import com.team1032.sehat5.ui.theme.Sehat
+
+// Elder-friendly building blocks (CLAUDE.md rule 7): text 24sp or more, targets 64dp or more,
+// one main action per screen, and every screen spoken aloud with a "hear again" button.
+
+/**
+ * One screen: header row (back, "Setup n of N", hear again), heading, optional muted [subtitle],
+ * a scrolling body and up to two actions pinned at the bottom.
+ * [speak] is read aloud when the screen opens (pass null for screens that shouldn't talk).
+ * [hero]: draw the mountain scene behind the top with this character standing on it.
+ * [step]: (n, total) for the setup counter.
+ */
+@Composable
+fun ElderScreen(
+    title: String,
+    speak: String? = title,
+    primary: Pair<String, () -> Unit>? = null,
+    primaryEnabled: Boolean = true,
+    secondary: Pair<String, () -> Unit>? = null,
+    onBack: (() -> Unit)? = null,
+    topBanner: (@Composable () -> Unit)? = null,
+    subtitle: String? = null,
+    step: Pair<Int, Int>? = null,
+    hero: BuddyKind? = null,
+    body: @Composable ColumnScope.() -> Unit,
+) {
+    val speaker = LocalSpeaker.current
+    LaunchedEffect(speak) { if (speak != null) speaker?.say(speak) }
+    val c = Sehat.colors
+    Surface(Modifier.fillMaxSize(), color = c.background, contentColor = c.onBackground) {
+        // imePadding: the action buttons ride above the keyboard instead of hiding behind it
+        // (found on the emulator: "Next" was covered while typing the age).
+        // Hero screens draw the sky behind the status bar; the rest keep it as a fixed gap so text never scrolls under the clock.
+        Column(Modifier.fillMaxSize().then(if (hero == null) Modifier.statusBarsPadding() else Modifier).navigationBarsPadding().imePadding()) {
+            topBanner?.invoke()
+            Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
+                val head: @Composable () -> Unit = {
+                    Column(
+                        Modifier.then(if (hero != null && topBanner == null) Modifier.statusBarsPadding() else Modifier)
+                            .padding(start = 20.dp, end = 20.dp, top = 12.dp),
+                        verticalArrangement = Arrangement.spacedBy(12.dp),
+                    ) {
+                        HeaderRow(onBack, step, speak)
+                        Text(title, style = MaterialTheme.typography.headlineLarge, color = c.heading, modifier = Modifier.semantics { heading() })
+                    }
+                }
+                if (hero != null) {
+                    val buddy = if (hero == BuddyKind.Sun) 140.dp else 130.dp
+                    Box(Modifier.fillMaxWidth()) {
+                        MountainHeader()
+                        head()
+                        Buddy(hero, buddy, Modifier.align(Alignment.BottomCenter).offset(y = 28.dp))
+                    }
+                    Spacer(Modifier.height(36.dp))
+                } else head()
+                Column(
+                    Modifier.padding(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 16.dp),
+                    verticalArrangement = Arrangement.spacedBy(16.dp),
+                ) {
+                    subtitle?.let { Text(it, style = MaterialTheme.typography.bodyLarge, color = c.muted) }
+                    body()
+                }
+            }
+            if (primary != null || secondary != null) Column(
+                Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 24.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                primary?.let { (label, action) -> BigButton(label, action, enabled = primaryEnabled) }
+                secondary?.let { (label, action) -> BigButton(label, action, outlined = true) }
+            }
+        }
+    }
+}
+
+/** Back square, setup counter, and a speaker square that repeats the screen (rule 7: every screen speakable). */
+@Composable
+private fun HeaderRow(onBack: (() -> Unit)?, step: Pair<Int, Int>?, speak: String?) {
+    if (onBack == null && step == null && speak == null) return
+    val speaker = LocalSpeaker.current
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+        if (onBack != null) SquareButton(stringResource(R.string.back), onBack) { Chevron() }
+        Text(
+            step?.let { stringResource(R.string.setup_step, it.first, it.second) } ?: "",
+            Modifier.weight(1f), style = MaterialTheme.typography.titleMedium, color = Sehat.colors.muted,
+        )
+        if (speak != null) SquareButton(stringResource(R.string.hear_again), { speaker?.say(speak) }) {
+            Text("🔊", style = MaterialTheme.typography.bodyLarge)
+        }
+    }
+}
+
+/** 64dp outlined square for icon-only actions; [label] is what TalkBack reads. */
+@Composable
+fun SquareButton(label: String, onClick: () -> Unit, icon: @Composable () -> Unit) {
+    Surface(
+        onClick = onClick, shape = Card, color = Sehat.colors.surface, contentColor = Sehat.colors.heading,
+        border = BorderStroke(2.dp, Sehat.colors.outline),
+        modifier = Modifier.size(64.dp).semantics { contentDescription = label },
+    ) { Box(contentAlignment = Alignment.Center) { icon() } }
+}
+
+@Composable
+private fun Chevron() {
+    val ink = Sehat.colors.heading
+    Canvas(Modifier.size(20.dp)) {
+        val w = 3.dp.toPx()
+        drawLine(ink, Offset(size.width * 0.65f, size.height * 0.1f), Offset(size.width * 0.3f, size.height / 2), w, StrokeCap.Round)
+        drawLine(ink, Offset(size.width * 0.3f, size.height / 2), Offset(size.width * 0.65f, size.height * 0.9f), w, StrokeCap.Round)
+    }
+}

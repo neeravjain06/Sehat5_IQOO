@@ -51,60 +51,6 @@ import com.team1032.sehat5.ui.theme.LocalSpeaker
 // one main action per screen, and every screen spoken aloud with a "hear again" button.
 
 /**
- * One step on screen: a heading, a body, and up to two actions at the bottom.
- * [speak] is read aloud when the screen opens (pass null for screens that shouldn't talk).
- */
-@Composable
-fun ElderScreen(
-    title: String,
-    speak: String? = title,
-    primary: Pair<String, () -> Unit>? = null,
-    primaryEnabled: Boolean = true,
-    secondary: Pair<String, () -> Unit>? = null,
-    onBack: (() -> Unit)? = null,
-    topBanner: (@Composable () -> Unit)? = null,
-    body: @Composable ColumnScope.() -> Unit,
-) {
-    val speaker = LocalSpeaker.current
-    LaunchedEffect(speak) { if (speak != null) speaker?.say(speak) }
-    Surface(Modifier.fillMaxSize(), color = Sehat.colors.background, contentColor = Sehat.colors.onBackground) {
-        // imePadding: the action buttons ride above the keyboard instead of hiding behind it
-        // (found on the emulator: "Next" was covered while typing the age).
-        Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().imePadding()) {
-            topBanner?.invoke()
-            Row(
-                Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                if (onBack != null) ElderLink(stringResource(R.string.back), onBack, underline = false) else Spacer(Modifier)
-                if (speak != null) ElderLink(stringResource(R.string.hear_again), { speaker?.say(speak) }, underline = false)
-            }
-            Column(
-                Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp),
-            ) {
-                Text(
-                    title,
-                    style = MaterialTheme.typography.headlineLarge,
-                    color = Sehat.colors.heading,
-                    modifier = Modifier.semantics { heading() },
-                )
-                body()
-                Spacer(Modifier.heightIn(min = 8.dp))
-            }
-            Column(
-                Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 12.dp, bottom = 24.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                primary?.let { (label, action) -> BigButton(label, action, enabled = primaryEnabled) }
-                secondary?.let { (label, action) -> BigButton(label, action, outlined = true) }
-            }
-        }
-    }
-}
-
-/**
  * Pill button, 64dp tall. Filled = the one main action (coral, navy text); [outlined] = secondary.
  * [compact]: less side padding, for rows of several short buttons (e.g. the weight picker), so labels stay on one line.
  * [leading]: optional small icon drawn before the label (e.g. [PlayIcon]).
@@ -163,21 +109,26 @@ fun ElderLink(label: String, onClick: () -> Unit, modifier: Modifier = Modifier,
 
 /** A large selectable tile for picking one of a few options (language, mode, yes/no). Selected = coral. */
 @Composable
-fun ChoiceTile(label: String, selected: Boolean, onClick: () -> Unit, sub: String? = null) {
+fun ChoiceTile(label: String, selected: Boolean, onClick: () -> Unit, sub: String? = null, modifier: Modifier = Modifier, chip: Boolean = false) {
     val c = Sehat.colors
     val src = remember { MutableInteractionSource() }
     val pressed by src.collectIsPressedAsState()
     Surface(
         onClick = onClick, interactionSource = src,
-        modifier = Modifier.fillMaxWidth().heightIn(min = 72.dp).pressScale(pressed)
+        modifier = modifier.fillMaxWidth().heightIn(min = 72.dp).pressScale(pressed)
             .semantics { this.selected = selected },
         shape = Card,
         color = when { selected -> c.accent; pressed -> c.pressed; else -> c.surface },
         contentColor = if (selected) c.onAccent else c.heading,
         border = BorderStroke(2.dp, if (selected) c.accent else c.outline),
     ) {
-        Column(Modifier.padding(horizontal = 20.dp, vertical = 16.dp), verticalArrangement = Arrangement.Center) {
-            Text(label, style = MaterialTheme.typography.titleLarge)
+        // chip: short centred label in a row of several (e.g. Female / Male / Other).
+        Column(
+            Modifier.padding(horizontal = if (chip) 4.dp else 20.dp, vertical = 16.dp),
+            verticalArrangement = Arrangement.Center,
+            horizontalAlignment = if (chip) Alignment.CenterHorizontally else Alignment.Start,
+        ) {
+            Text(label, style = MaterialTheme.typography.titleLarge, textAlign = if (chip) TextAlign.Center else TextAlign.Start)
             sub?.let { Text(it, style = MaterialTheme.typography.bodyLarge, color = if (selected) c.onAccent else c.muted) }
         }
     }

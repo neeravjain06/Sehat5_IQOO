@@ -73,7 +73,6 @@
     <string name="ob_contact_name">उनका नाम</string>
     <string name="ob_contact_phone">फ़ोन नंबर</string>
     <string name="ob_done_title">सब तैयार है</string>
-    <string name="ob_done_body">जाँच में लगभग 5 मिनट लगते हैं। बिना हत्थे की कुर्सी और ईयरफ़ोन पास रखें।</string>
 
     <string name="home_hello">नमस्ते, %1$s</string>
     <string name="home_start">जाँच शुरू करें</string>
@@ -470,4 +469,14 @@
     <string name="results_watch_v">इस बार कुछ थोड़ा अलग था। एक दिन से कुछ तय नहीं होता: वे कुछ दिन बाद फिर से जाँच कर सकते हैं।</string>
     <string name="viewer_imported">अपडेट खुल गया। ये सबसे नए नतीजे हैं।</string>
     <string name="theme_toggle">हल्की या गहरी स्क्रीन बदलें</string>
+    <string name="setup_step">सेटअप %1$d / %2$d</string>
+    <string name="ob_language_sub">Choose a language. आप इसे बाद में सेटिंग्स में बदल सकते हैं।</string>
+    <string name="ob_mode_sub">एक चुनें। आप बाद में बदल सकते हैं।</string>
+    <string name="ob_done_title_name">सब तैयार है, %1$s</string>
+    <string name="ob_done_lead">पहली जाँच में लगभग इतना समय लगता है</string>
+    <string name="ob_done_time">5 मिनट</string>
+    <string name="ob_done_tip">बिना हत्थे की कुर्सी और ईयरफ़ोन पास रखें।</string>
+    <string name="unit_cm">सेमी</string>
+    <string name="chair_less">कम करें</string>
+    <string name="chair_more">बढ़ाएँ</string>
 </resources>
