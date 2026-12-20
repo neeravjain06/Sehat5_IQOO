@@ -375,7 +375,7 @@
     <string name="sheet_button">Sheet for the doctor (PDF)</string>
     <string name="sheet_making">Making the sheet…</string>
     <string name="sheet_language_q">Which language should the sheet be in?</string>
-    <string name="sheet_lang_en">English (for the doctor)</string>
+    <string name="sheet_lang_en">English</string>
     <string name="sheet_lang_hi">Hindi</string>
     <string name="sheet_title">Sehat5: elder health screen summary</string>
     <string name="sheet_subtitle">WHO ICOPE Step 1 screening (adapted), done on a phone. Each person is compared with WHO cut-offs and with their own usual level.</string>
@@ -515,4 +515,8 @@
     <string name="unit_kg">kg</string>
     <string name="weight_less">1 kg less</string>
     <string name="weight_more">1 kg more</string>
+    <string name="sheet_language_sub">Results, medicines and suggested next tests on one page.</string>
+    <string name="sheet_lang_en_sub">For the doctor</string>
+    <string name="sheet_lang_hi_sub">For you and family</string>
+    <string name="sheet_make">Make the PDF</string>
 </resources>

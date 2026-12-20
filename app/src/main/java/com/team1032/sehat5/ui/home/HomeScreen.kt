@@ -26,8 +26,6 @@ import androidx.compose.ui.unit.dp
 import com.team1032.sehat5.R
 import com.team1032.sehat5.core.data.db.PersonEntity
 import com.team1032.sehat5.ui.components.BigButton
-import com.team1032.sehat5.ui.components.Buddy
-import com.team1032.sehat5.ui.components.BuddyKind
 import com.team1032.sehat5.ui.components.Card
 import com.team1032.sehat5.ui.components.ElderCard
 import com.team1032.sehat5.ui.components.ElderScreen
@@ -64,7 +62,6 @@ fun HomeScreen(
         title = hello,
         speak = listOfNotNull(hello, next?.let { "${it.label} ${it.key}. ${it.sub}" }).joinToString(". "),
         headerExtra = { ThemeCord(onToggleTheme) },
-        titleLeading = { Buddy(BuddyKind.Blob, 72.dp) },
         primary = stringResource(R.string.home_start) to onStart,
         secondary = stringResource(R.string.home_results) to onResults,
     ) {
@@ -107,12 +104,11 @@ private fun NextCheckCard(n: NextCheck) {
             MountainHeader(Modifier.wrapContentHeight(Alignment.Top, unbounded = true).offset(y = -sceneH * 0.13f), ground = false)
         }
         Box(Modifier.fillMaxWidth().background(c.panelDeep)) {
-            Column(Modifier.padding(start = 20.dp, end = 100.dp, top = 16.dp, bottom = 20.dp)) {
+            Column(Modifier.padding(start = 20.dp, end = 20.dp, top = 16.dp, bottom = 20.dp)) {
                 Text(n.label, style = MaterialTheme.typography.bodyLarge, color = c.onPanelMuted)
                 Text(n.key, style = MaterialTheme.typography.displayLarge, color = c.onPanel)
                 Text(n.sub, style = MaterialTheme.typography.bodyLarge, color = c.onPanelMuted)
             }
-            Buddy(BuddyKind.Sun, 72.dp, Modifier.align(Alignment.BottomEnd).padding(end = 16.dp, bottom = 16.dp))
         }
     }
 }

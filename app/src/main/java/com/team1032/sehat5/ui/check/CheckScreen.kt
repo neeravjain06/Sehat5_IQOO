@@ -1,7 +1,6 @@
 package com.team1032.sehat5.ui.check
 
 import com.team1032.sehat5.ui.components.StepFrame
-import com.team1032.sehat5.ui.components.BuddyKind
 import com.team1032.sehat5.ui.components.ElderCard
 import com.team1032.sehat5.ui.components.ElderRow
 import com.team1032.sehat5.ui.components.NoteBox
@@ -81,7 +80,7 @@ fun CheckScreen(vm: CheckViewModel, onExit: () -> Unit, onDone: () -> Unit) {
             val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { vm.start() }
             val ctx = LocalContext.current
             ElderScreen(
-                title = title, speak = "$title. $body $mic", onBack = onExit, hero = BuddyKind.Sun, subtitle = body,
+                title = title, speak = "$title. $body $mic", onBack = onExit, scene = true, subtitle = body,
                 primary = stringResource(R.string.precheck_start) to {
                     if (ContextCompat.checkSelfPermission(ctx, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) vm.start()
                     else ask.launch(Manifest.permission.RECORD_AUDIO)
@@ -120,7 +119,7 @@ fun CheckScreen(vm: CheckViewModel, onExit: () -> Unit, onDone: () -> Unit) {
                 title = title, speak = "$title. $body",
                 primary = if (r.isLast) end else stringResource(R.string.stopped_continue) to vm::continueAfterStop,
                 secondary = if (r.isLast) null else end,
-                hero = BuddyKind.Calm, subtitle = body,
+                scene = true, subtitle = body,
             ) {}
         }
         RunPhase.PAUSED -> {
@@ -130,7 +129,7 @@ fun CheckScreen(vm: CheckViewModel, onExit: () -> Unit, onDone: () -> Unit) {
             ElderScreen(
                 title = title, speak = "$title. $body",
                 primary = stringResource(R.string.paused_resume) to { attempt++; vm.resume() },
-                hero = BuddyKind.Calm, subtitle = body,
+                scene = true, subtitle = body,
             ) {}
         }
         RunPhase.SAVING -> {
@@ -157,7 +156,7 @@ fun CheckScreen(vm: CheckViewModel, onExit: () -> Unit, onDone: () -> Unit) {
                 secondary = if (vm.weeklyReminder && !canNotify) stringResource(R.string.check_remind_weekly) to {
                     askNotify.launch(Manifest.permission.POST_NOTIFICATIONS)
                 } else null,
-                hero = BuddyKind.Sun, subtitle = body,
+                scene = true, subtitle = body,
             ) {
                 Text(stringResource(R.string.screening_disclaimer), style = MaterialTheme.typography.bodyLarge, color = Sehat.colors.muted)
             }

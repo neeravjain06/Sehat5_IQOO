@@ -44,7 +44,7 @@ import com.team1032.sehat5.ui.theme.Sehat
  * One screen: header row (back, "Setup n of N", hear again), heading, optional muted [subtitle],
  * a scrolling body and up to two actions pinned at the bottom.
  * [speak] is read aloud when the screen opens (pass null for screens that shouldn't talk).
- * [hero]: draw the mountain scene behind the top with this character standing on it.
+ * [scene]: draw the mountain scene behind the top.
  * [step]: (n, total) for the setup counter.
  */
 @Composable
@@ -58,9 +58,8 @@ fun ElderScreen(
     topBanner: (@Composable () -> Unit)? = null,
     subtitle: String? = null,
     step: Pair<Int, Int>? = null,
-    hero: BuddyKind? = null,
     /** Draw the mountain scene even without a character (Saving). */
-    scene: Boolean = hero != null,
+    scene: Boolean = false,
     /** Extra item in the header row, before the speaker (Home: the theme pull cord). */
     headerExtra: (@Composable () -> Unit)? = null,
     /** Drawn left of the heading (Home: the blob). */
@@ -94,9 +93,8 @@ fun ElderScreen(
                     Box(Modifier.fillMaxWidth()) {
                         MountainHeader()
                         head()
-                        if (hero != null) Buddy(hero, if (hero == BuddyKind.Sun) 140.dp else 130.dp, Modifier.align(Alignment.BottomCenter).offset(y = 28.dp))
                     }
-                    Spacer(Modifier.height(if (hero != null) 36.dp else 8.dp))
+                    Spacer(Modifier.height(8.dp))
                 } else head()
                 Column(
                     Modifier.padding(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 16.dp),

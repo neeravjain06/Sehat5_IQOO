@@ -17,12 +17,9 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -44,8 +41,10 @@ import com.team1032.sehat5.core.model.Mode
 import com.team1032.sehat5.core.model.Status
 import com.team1032.sehat5.ui.components.BigButton
 import com.team1032.sehat5.ui.components.ElderScreen
-import com.team1032.sehat5.ui.components.Para
-import com.team1032.sehat5.ui.theme.Brand
+import com.team1032.sehat5.ui.components.Badge
+import com.team1032.sehat5.ui.components.Card
+import com.team1032.sehat5.ui.components.ElderCard
+import com.team1032.sehat5.ui.theme.Sehat
 
 /** All six ICOPE capacities. */
 private val shown = listOf(Capacity.MOBILITY, Capacity.COGNITION, Capacity.HEARING, Capacity.VISION, Capacity.MOOD, Capacity.VITALITY)
@@ -85,17 +84,21 @@ fun ResultsScreen(vm: ResultsViewModel, onBack: () -> Unit, onSendUpdate: (() ->
         title = title,
         speak = if (s.loaded) "$title. $summary" else null,
         onBack = onBack,
+        scene = true,
+        subtitle = summary.ifEmpty { null },
         primary = if (shouldShare && !viewer) stringResource(if (asha) R.string.results_share_asha else R.string.results_share_family) to {
             preview = AlertComposer(ctx).compose(vm.person.name, d!!, asha, isDemo = vm.person.isDemo, medsReview = s.medsReview, medicines = s.medicineNames)
         } else null,
     ) {
-        Para(summary)
         shown.forEach { cap -> Tile(cap, s.assessments.firstOrNull { it.capacity == cap }, s.history, viewer) }
         if (s.medsReview) com.team1032.sehat5.ui.meds.ReviewCard()
-        s.medsWeek?.let { (taken, expected) -> Para(stringResource(R.string.meds_week, taken, expected)) }
+        s.medsWeek?.let { (taken, expected) ->
+            ElderCard { Text(stringResource(R.string.meds_week, taken, expected), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(20.dp)) }
+        }
         onSendUpdate?.let { BigButton(stringResource(R.string.link_send_update), it, outlined = true) }
         if (s.history.isNotEmpty()) com.team1032.sehat5.alerts.DoctorSheetButton(com.team1032.sehat5.ui.container(), vm.person.id)
-        Para(stringResource(R.string.screening_disclaimer))
+        Text(stringResource(R.string.screening_disclaimer), style = MaterialTheme.typography.bodyLarge, color = Sehat.colors.muted,
+            textAlign = androidx.compose.ui.text.style.TextAlign.Center, modifier = Modifier.fillMaxWidth())
     }
 
     preview?.let { text ->
@@ -125,36 +128,38 @@ private fun reasonLine(reasonKey: String, v: Boolean): Int? = when (reasonKey.su
 
 @Composable
 private fun Tile(cap: Capacity, a: CapacityAssessment?, history: List<Measurement>, v: Boolean) {
-    val (label, color, statusLine) = when (a?.status) {
-        Status.OK -> Triple(R.string.status_ok, Brand.Ok, if (v) R.string.status_ok_line_v else R.string.status_ok_line)
-        Status.WATCH -> Triple(R.string.status_watch, Brand.Watch, if (v) R.string.status_watch_line_v else R.string.status_watch_line)
-        Status.NEEDS_ATTENTION -> Triple(R.string.status_attention, Brand.Attention, if (v) R.string.status_attention_line_v else R.string.status_attention_line)
-        Status.NOT_DONE -> Triple(R.string.status_not_done, Brand.Slate, if (v) R.string.status_not_done_line_v else R.string.status_not_done_line)
-        null -> Triple(R.string.status_none, Brand.Slate, R.string.status_none_line)
+    val c = Sehat.colors
+    val (label, statusLine) = when (a?.status) {
+        Status.OK -> R.string.status_ok to if (v) R.string.status_ok_line_v else R.string.status_ok_line
+        Status.WATCH -> R.string.status_watch to if (v) R.string.status_watch_line_v else R.string.status_watch_line
+        Status.NEEDS_ATTENTION -> R.string.status_attention to if (v) R.string.status_attention_line_v else R.string.status_attention_line
+        Status.NOT_DONE -> R.string.status_not_done to if (v) R.string.status_not_done_line_v else R.string.status_not_done_line
+        null -> R.string.status_none to R.string.status_none_line
     }
+    val attention = a?.status == Status.NEEDS_ATTENTION
+    // Red is kept for "needs attention" only; the dot at the end of the trend line carries the same colour.
+    val accent = when (a?.status) { Status.NEEDS_ATTENTION -> c.stop; Status.OK -> c.ok; Status.WATCH -> c.accentPressed; else -> c.muted }
     Surface(
-        shape = RoundedCornerShape(20.dp),
-        color = Brand.Glacier,
-        border = BorderStroke(3.dp, color),
+        shape = Card, color = c.surface, contentColor = c.onBackground,
+        border = BorderStroke(2.dp, if (attention) c.stop else c.outline),
         modifier = Modifier.fillMaxWidth(),
     ) {
         Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                Text(stringResource(capName(cap)), style = MaterialTheme.typography.titleLarge)
-                StatusChip(stringResource(label), color)
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text(stringResource(capName(cap)), style = MaterialTheme.typography.titleLarge, color = c.heading, modifier = Modifier.weight(1f))
+                when (a?.status) {
+                    Status.NEEDS_ATTENTION -> Badge(stringResource(label), c.stop)
+                    Status.WATCH -> Badge(stringResource(label), c.note, c.heading)
+                    else -> Text(stringResource(label), style = MaterialTheme.typography.titleLarge, color = accent)
+                }
             }
-            Text(stringResource(a?.let { reasonLine(it.reasonKey, v) } ?: statusLine), style = MaterialTheme.typography.bodyLarge)
+            Text(stringResource(a?.let { reasonLine(it.reasonKey, v) } ?: statusLine), style = MaterialTheme.typography.bodyLarge, color = c.muted)
             TrendKind.of(cap)?.let { kind ->
                 val points = trendPoints(history, kind.metric)
-                if (points.size >= 2) TrendBlock(kind, points, a?.baseline, color, v)
+                if (points.size >= 2) TrendBlock(kind, points, a?.baseline, accent, v)
             }
         }
     }
-}
-
-@Composable
-private fun StatusChip(text: String, color: Color) = Surface(color = color, contentColor = Brand.Snow, shape = RoundedCornerShape(12.dp)) {
-    Text(text, style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp))
 }
 
 /** "Your usual vs this time" and a small line of the last checks, with the usual level dashed. */
@@ -166,11 +171,10 @@ private fun TrendBlock(kind: TrendKind, points: List<TrendPoint>, baseline: Doub
         Text(
             stringResource(if (v) R.string.trend_usual_vs_latest_v else R.string.trend_usual_vs_latest, formatValue(kind, baseline), formatValue(kind, latest), unit),
             style = MaterialTheme.typography.bodyLarge,
-            color = Brand.Slate,
         )
     }
     val desc = stringResource(R.string.trend_desc, points.size)
-    val base = Brand.Slate; val line = Brand.Steel
+    val base = Sehat.colors.muted; val line = Sehat.colors.heading
     Canvas(
         Modifier.fillMaxWidth().height(64.dp).semantics { contentDescription = desc },
     ) {

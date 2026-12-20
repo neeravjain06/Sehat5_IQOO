@@ -248,7 +248,7 @@ private fun WithdrawnHome(
     val body = stringResource(R.string.withdrawn_body)
     ElderScreen(
         title = title, speak = "$title. $body", subtitle = body,
-        hero = com.team1032.sehat5.ui.components.BuddyKind.Calm,
+        scene = true,
         primary = stringResource(R.string.withdrawn_agree_again) to { reading = true },
     ) {
         if (asha) BigButton(stringResource(R.string.people_switch), onPeople, outlined = true)

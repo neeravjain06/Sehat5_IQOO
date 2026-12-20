@@ -7,6 +7,7 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
@@ -275,3 +276,35 @@ private fun RoundStep(sign: String, label: String, onClick: () -> Unit) = Surfac
     onClick = onClick, shape = androidx.compose.foundation.shape.CircleShape, color = Color.Transparent, contentColor = Sehat.colors.heading,
     border = BorderStroke(2.dp, Sehat.colors.heading), modifier = Modifier.size(64.dp).semantics { contentDescription = label },
 ) { Box(contentAlignment = Alignment.Center) { Text(sign, style = MaterialTheme.typography.headlineLarge) } }
+
+/**
+ * Bottom sheet over a scrim: heading, optional muted line, the actions, then "Cancel" as a link.
+ * Back or a tap on the scrim cancels too. Scrolls if the content is taller than the screen.
+ */
+@Composable
+fun ElderDialog(title: String, onDismiss: () -> Unit, subtitle: String? = null, content: @Composable ColumnScope.() -> Unit) {
+    val c = Sehat.colors
+    androidx.compose.ui.window.Dialog(onDismiss, androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false)) {
+        Box(
+            Modifier.fillMaxSize().clickable(interactionSource = null, indication = null, onClick = onDismiss),
+            contentAlignment = Alignment.BottomCenter,
+        ) {
+            Surface(
+                // Swallow taps on the sheet so only the scrim dismisses.
+                Modifier.fillMaxWidth().clickable(interactionSource = null, indication = null) {},
+                shape = androidx.compose.foundation.shape.RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp),
+                color = c.background, contentColor = c.onBackground,
+            ) {
+                Column(
+                    Modifier.verticalScroll(androidx.compose.foundation.rememberScrollState()).navigationBarsPadding().padding(20.dp),
+                    verticalArrangement = Arrangement.spacedBy(16.dp),
+                ) {
+                    Text(title, style = MaterialTheme.typography.headlineLarge, color = c.heading, modifier = Modifier.semantics { heading() })
+                    subtitle?.let { Text(it, style = MaterialTheme.typography.bodyLarge, color = c.muted) }
+                    content()
+                    ElderLink(stringResource(R.string.cancel), onDismiss, Modifier.fillMaxWidth())
+                }
+            }
+        }
+    }
+}

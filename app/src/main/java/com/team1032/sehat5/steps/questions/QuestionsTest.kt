@@ -33,19 +33,11 @@ import com.team1032.sehat5.ui.components.BigButton
 import com.team1032.sehat5.ui.components.Para
 import com.team1032.sehat5.ui.components.TapGuard
 import com.team1032.sehat5.ui.theme.Sehat
-import com.team1032.sehat5.ui.components.Buddy
-import com.team1032.sehat5.ui.components.BuddyKind
-import com.team1032.sehat5.ui.components.Card
 import com.team1032.sehat5.ui.components.ChoiceTile
 import com.team1032.sehat5.ui.components.ElderCard
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.offset
 import androidx.compose.ui.Alignment
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.style.TextAlign
 import com.team1032.sehat5.ui.theme.LocalSpeaker
 
@@ -128,7 +120,6 @@ class QuestionsTest(
             }
         }
         if (id == "mood") {
-            SunPanel()
             Text(q, style = MaterialTheme.typography.headlineLarge, color = Sehat.colors.heading, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
         } else Text(q, style = MaterialTheme.typography.bodyLarge)
         // Yes and No look the same: neither answer is nudged (a screening question).
@@ -162,19 +153,5 @@ class QuestionsTest(
             questions = listOf(R.string.q_vitality_weight, R.string.q_vitality_appetite),
             asr = asr,
         )
-    }
-}
-
-/** Mood: a big friendly sun rising behind a hill in a sky panel (decorative). */
-@Composable
-private fun SunPanel() {
-    val c = Sehat.colors
-    Box(Modifier.fillMaxWidth().height(180.dp).clip(Card).background(c.sceneSky)) {
-        androidx.compose.foundation.Canvas(Modifier.fillMaxSize()) {
-            val w = size.width; val h = size.height
-            drawPath(androidx.compose.ui.graphics.Path().apply { moveTo(w * 0.45f, h); lineTo(w * 0.75f, h * 0.35f); lineTo(w, h * 0.55f); lineTo(w, h); close() }, c.sceneMountainNear)
-            drawPath(androidx.compose.ui.graphics.Path().apply { moveTo(w * 0.6f, h); lineTo(w * 0.85f, h * 0.55f); lineTo(w, h * 0.7f); lineTo(w, h); close() }, c.sceneMountainMid)
-        }
-        Buddy(BuddyKind.Sun, 140.dp, Modifier.align(Alignment.CenterStart).offset(x = 20.dp))
     }
 }

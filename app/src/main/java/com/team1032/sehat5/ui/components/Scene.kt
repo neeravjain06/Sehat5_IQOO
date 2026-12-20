@@ -87,48 +87,6 @@ fun MountainHeader(modifier: Modifier = Modifier, ground: Boolean = true) {
     }
 }
 
-enum class BuddyKind { Sun, Blob, Calm }
-
-private val BlobBody = Color(0xFF8EA1F7)
-private val Face = Color(0xFF1B2266)
-private val Cheek = Color(0xFFF7A8C0)
-private val SunBody = Color(0xFFFFC23D)
-private val SunCheek = Color(0xFFFF9A7A)
-private val mouth = svg("M53 70q8 8 16 0")
-private val calmEyes = svg("M44 60q6 6 12 0M66 60q6 6 12 0")
-private val sunEyes = svg("M38 50q7-9 14 0M68 50q7-9 14 0")
-private val sunMouth = svg("M40 64q20 26 40 0z")
-
-/** The friendly characters. Decorative only: hidden from TalkBack. [width] in dp; height follows (120:96). */
-@Composable
-fun Buddy(kind: BuddyKind, width: Dp, modifier: Modifier = Modifier) {
-    Canvas(modifier.width(width).aspectRatio(120f / 96f)) {
-        scale(size.width / 120f, pivot = Offset.Zero) {
-            val line = Stroke(4f, cap = StrokeCap.Round, join = StrokeJoin.Round)
-            if (kind == BuddyKind.Sun) {
-                drawCircle(SunBody, 44f, Offset(60f, 58f))
-                drawPath(sunEyes, Face, style = line)
-                drawPath(sunMouth, Color.White); drawPath(sunMouth, Face, style = line)
-                drawCircle(SunCheek, 5f, Offset(34f, 66f)); drawCircle(SunCheek, 5f, Offset(86f, 66f))
-            } else {
-                blob()
-                if (kind == BuddyKind.Blob) {
-                    drawCircle(Face, 6f, Offset(50f, 58f)); drawCircle(Face, 6f, Offset(72f, 58f))
-                } else drawPath(calmEyes, Face, style = line)
-                drawPath(mouth, Face, style = line)
-                drawCircle(Cheek, 4f, Offset(40f, 70f)); drawCircle(Cheek, 4f, Offset(82f, 70f))
-            }
-        }
-    }
-}
-
-private fun DrawScope.blob() {
-    drawCircle(BlobBody, 26f, Offset(36f, 60f))
-    drawCircle(BlobBody, 28f, Offset(60f, 40f))
-    drawCircle(BlobBody, 26f, Offset(86f, 58f))
-    drawRoundRect(BlobBody, Offset(24f, 52f), Size(74f, 36f), CornerRadius(18f))
-}
-
 /**
  * Pull cord for light/dark (top right of Home). Tap or pull down: the cord stretches 36 -> 64dp,
  * springs back and [onToggle] fires. The touch target is 64dp wide.

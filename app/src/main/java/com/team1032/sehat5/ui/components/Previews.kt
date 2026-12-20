@@ -72,7 +72,6 @@ private fun ScenePreview() = SehatTheme {
         Box {
             MountainHeader()
             Row(Modifier.padding(20.dp), verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Buddy(BuddyKind.Sun, 72.dp); Buddy(BuddyKind.Blob, 72.dp); Buddy(BuddyKind.Calm, 72.dp)
                 ThemeCord({})
             }
         }

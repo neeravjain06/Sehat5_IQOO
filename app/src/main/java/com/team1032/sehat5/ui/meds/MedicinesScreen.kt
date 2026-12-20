@@ -95,9 +95,7 @@ fun MedicinesScreen(vm: MedsViewModel, onBack: () -> Unit, onScan: () -> Unit, o
 private fun bandLabel(b: Int) = when (b) { 0 -> R.string.meds_band_0; 1 -> R.string.meds_band_1; 3 -> R.string.meds_band_3; else -> R.string.meds_band_5 }
 
 @Composable
-fun ReviewCard() = Surface(color = Brand.Lemon, contentColor = Brand.Navy, shape = RoundedCornerShape(16.dp), modifier = Modifier.fillMaxWidth()) {
-    Text(stringResource(R.string.meds_review), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(16.dp))
-}
+fun ReviewCard() = com.team1032.sehat5.ui.components.NoteBox(null, stringResource(R.string.meds_review))
 
 /** DPDP: a separate notice before any medicine is entered (new data item, new purpose). */
 @Composable

@@ -355,7 +355,7 @@
     <string name="sheet_button">डॉक्टर के लिए पन्ना (PDF)</string>
     <string name="sheet_making">पन्ना बन रहा है…</string>
     <string name="sheet_language_q">पन्ना किस भाषा में हो?</string>
-    <string name="sheet_lang_en">English (डॉक्टर के लिए)</string>
+    <string name="sheet_lang_en">English</string>
     <string name="sheet_lang_hi">हिंदी</string>
     <string name="sheet_title">Sehat5: बुज़ुर्ग स्वास्थ्य जाँच का सार</string>
     <string name="sheet_subtitle">WHO ICOPE चरण 1 जाँच (अनुकूलित), फ़ोन पर की गई। हर व्यक्ति की तुलना WHO की सीमाओं से और उनके अपने सामान्य स्तर से होती है।</string>
@@ -495,4 +495,8 @@
     <string name="unit_kg">किलो</string>
     <string name="weight_less">1 किलो कम</string>
     <string name="weight_more">1 किलो ज़्यादा</string>
+    <string name="sheet_language_sub">नतीजे, दवाइयाँ और आगे की सुझाई जाँचें, एक पन्ने पर।</string>
+    <string name="sheet_lang_en_sub">डॉक्टर के लिए</string>
+    <string name="sheet_lang_hi_sub">आपके और परिवार के लिए</string>
+    <string name="sheet_make">PDF बनाएँ</string>
 </resources>

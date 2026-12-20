@@ -13,7 +13,6 @@ import com.team1032.sehat5.ui.components.ChoiceTile
 import com.team1032.sehat5.ui.components.ElderScreen
 import com.team1032.sehat5.ui.components.ElderTextField
 import com.team1032.sehat5.ui.components.NoteBox
-import com.team1032.sehat5.ui.components.BuddyKind
 import com.team1032.sehat5.ui.theme.Sehat
 import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.MaterialTheme
@@ -99,7 +98,7 @@ fun OnboardingFlow(vm: OnboardingViewModel, onFinished: () -> Unit, onCancel: ()
                 title = title,
                 speak = "$title. $lead $time. $tip",
                 step = setupStep(s.step),
-                hero = BuddyKind.Sun,
+                scene = true,
                 primary = stringResource(R.string.next) to onFinished,
             ) {
                 Column {
@@ -125,7 +124,7 @@ private fun LanguageStep(current: String, declined: Boolean, onPick: (String) ->
         speak = listOfNotNull(note, "भाषा चुनें. Choose a language.").joinToString(" "),
         subtitle = stringResource(R.string.ob_language_sub),
         step = 1 to SETUP_STEPS,
-        hero = BuddyKind.Sun,
+        scene = true,
     ) {
         note?.let { NoteBox(null, it) }
         ChoiceTile(stringResource(R.string.ob_language_hi), current == "hi", { onPick("hi") })
