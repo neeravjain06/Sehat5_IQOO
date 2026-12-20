@@ -397,16 +397,16 @@
     <string name="sheet_reason_sustained_who">दो अलग-अलग जाँचों में WHO चरण 1 की सीमा से बाहर।</string>
     <string name="sheet_reason_not_done">पिछली जाँच में नहीं हुआ।</string>
     <string name="sheet_reason_not_done_twice">पिछली दो जाँचों में नहीं हुआ।</string>
-    <string name="link_settings_button">परिवार के सदस्य का फ़ोन</string>
-    <string name="link_title">परिवार के सदस्य का फ़ोन</string>
-    <string name="link_notice_body">आपका नाम, उम्र, लिंग, लंबाई और वज़न (अगर बताया हो), जाँच के नतीजे और आपके सामान्य स्तर, दवाइयों की सूची और जो दवाइयाँ आपने ली हुई दर्ज कीं परिवार के सदस्य के फ़ोन पर कॉपी होगी। वे वही नतीजे देखेंगे जो आप देखते हैं। लिंक हटाने पर नए अपडेट बंद हो जाते हैं, लेकिन उनके फ़ोन पर जो कॉपी पहले से है वह मिट नहीं सकती।</string>
-    <string name="link_agree_check">मैं अपने नतीजे परिवार के एक सदस्य से साझा करने के लिए सहमत हूँ</string>
+    <string name="link_settings_button">परिवार या आशा का फ़ोन</string>
+    <string name="link_title">परिवार या आशा का फ़ोन</string>
+    <string name="link_notice_body">आपका नाम, उम्र, लिंग, लंबाई और वज़न (अगर बताया हो), जाँच के नतीजे और आपके सामान्य स्तर, दवाइयों की सूची और जो दवाइयाँ आपने ली हुई दर्ज कीं, हर उस फ़ोन पर कॉपी होगी जिसे आप कोड भेजेंगे: परिवार के सदस्य का, आपकी आशा कार्यकर्ता का, या दोनों का। वे वही नतीजे देखेंगे जो आप देखते हैं, और आपकी आशा आपको अपनी रेफ़रल सूची में भी देखेगी। लिंक हटाने पर नए अपडेट बंद हो जाते हैं, लेकिन उनके फ़ोन पर जो कॉपी पहले से है वह मिट नहीं सकती।</string>
+    <string name="link_agree_check">मैं अपने नतीजे उन लोगों से साझा करने के लिए सहमत हूँ जिन्हें मैं कोड भेजूँ (परिवार या मेरी आशा)</string>
     <string name="link_make_code">कोड बनाएँ</string>
     <string name="link_code_intro">आपका कोड</string>
     <string name="link_code_note">कोड सिर्फ़ अभी दिखता है। खो जाए तो नया कोड बनाएँ।</string>
     <string name="link_send_code">कोड भेजें</string>
     <string name="link_send_first">पहला अपडेट भेजें</string>
-    <string name="link_code_share_text">%1$s के लिए Sehat5 कोड: %2$s। Sehat5 इंस्टॉल करें, \'परिवार का सदस्य\' चुनें और यह कोड चिपकाएँ। फिर मेरी भेजी अपडेट फ़ाइलें खोलें।</string>
+    <string name="link_code_share_text">%1$s के लिए Sehat5 कोड: %2$s। Sehat5 इंस्टॉल करें। परिवार के सदस्य: \'परिवार का सदस्य\' चुनें और यह कोड चिपकाएँ। आशा: \'दूसरे व्यक्ति की जाँच करें\' छुएँ, फिर \'उनके फ़ोन से व्यक्ति जोड़ें\'। फिर मेरी भेजी अपडेट फ़ाइलें खोलें।</string>
     <string name="link_update_share_text">Sehat5 अपडेट। इस फ़ाइल को अपने फ़ोन में Sehat5 से खोलें।</string>
     <string name="link_linked_since">%1$s से जुड़े हैं। आखिरी अपडेट भेजा: %2$s।</string>
     <string name="link_never">कभी नहीं</string>
@@ -415,7 +415,7 @@
     <string name="link_new_code_confirm">नया कोड बनाएँ? पुराना कोड और पुराना लिंक काम करना बंद कर देंगे।</string>
     <string name="link_new_code_yes">नया कोड बनाएँ</string>
     <string name="link_remove">लिंक हटाएँ</string>
-    <string name="link_remove_confirm">लिंक हटाएँ? नए अपडेट नहीं भेजे जाएँगे। परिवार के सदस्य के फ़ोन पर मौजूद कॉपी वहीं रहेगी।</string>
+    <string name="link_remove_confirm">लिंक हटाएँ? नए अपडेट नहीं भेजे जाएँगे। परिवार के सदस्य या आशा के फ़ोन पर मौजूद कॉपी वहीं रहेगी।</string>
     <string name="link_remove_yes">हटाएँ</string>
     <string name="link_send_update">परिवार को अपडेट भेजें</string>
     <string name="results_alert_viewer">एक हफ़्ते से ज़्यादा से %1$s का कुछ उनके सामान्य से कम है। उनसे बात करना और साथ मिलकर डॉक्टर को दिखाने की योजना बनाना अच्छा रहेगा।</string>
@@ -513,4 +513,16 @@
     <string name="settings_demo_label">डेमो डेटा</string>
     <string name="settings_privacy_line">निजता के सवाल: %1$s</string>
     <string name="link_open_elsewhere">यह Sehat5 अपडेट फ़ाइल है। इसे परिवार के सदस्य या आशा के फ़ोन पर खोलें, कोड से जुड़ने के बाद।</string>
+    <string name="asha_import_paused">इस व्यक्ति ने इस फ़ोन पर साझा करना बंद किया है, इसलिए अपडेट नहीं जोड़ा गया। फिर से सहमति के लिए सूची में उनका नाम छुएँ।</string>
+    <string name="asha_incoming_title">बुज़ुर्ग के फ़ोन से अपडेट</string>
+    <string name="asha_added_title">%1$s का अपडेट जुड़ गया</string>
+    <string name="asha_added_body">%1$s आपकी सूची में हैं, घर पर की गई उनकी जाँचों के साथ। आपकी अपनी विज़िट की जाँचें जैसी थीं वैसी ही रहती हैं।</string>
+    <string name="asha_from_phone_add">उनके फ़ोन से व्यक्ति जोड़ें</string>
+    <string name="asha_from_phone_notice">उन बुज़ुर्गों के लिए जो घर पर अपने फ़ोन से जाँच करते हैं। वे वहाँ एक कोड बनाते हैं (सेटिंग्स → परिवार या आशा का फ़ोन) और आपको भेजते हैं, फिर हर जाँच के बाद एक अपडेट फ़ाइल। यह फ़ोन उनकी भेजी चीज़ों की एक कॉपी सुरक्षित (एन्क्रिप्टेड) रखता है। सिर्फ़ वही फ़ाइलें जुड़ती हैं जो वे भेजते हैं, और आपकी अपनी विज़िट की जाँचें अलग रहती हैं। आप कभी भी उस व्यक्ति और उनकी कॉपी को हटा सकती हैं: \'दूसरे व्यक्ति की जाँच करें\' → \'उनके फ़ोन से भेजे गए\'।</string>
+    <string name="asha_connected_body">पहले अपडेट का इंतज़ार है। जब वे WhatsApp पर अपडेट फ़ाइल भेजें, उसे छूकर Sehat5 से खोलें। फिर वे आपकी सूची में दिखेंगे।</string>
+    <string name="asha_linked_title">उनके फ़ोन से भेजे गए</string>
+    <string name="asha_linked_body">ये लोग घर पर जाँच करके अपने फ़ोन से अपडेट भेजते हैं। उनकी नई जाँचें जोड़ने के लिए उनकी भेजी हर फ़ाइल खोलें।</string>
+    <string name="asha_waiting">पहले अपडेट का इंतज़ार</string>
+    <string name="asha_waiting_name">नया जुड़ाव</string>
+    <string name="asha_from_phone_badge">फ़ोन से</string>
 </resources>

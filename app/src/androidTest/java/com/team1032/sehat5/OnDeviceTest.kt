@@ -183,4 +183,31 @@ class OnDeviceTest {
         assertTrue("$wrong", wrong is LinkError.WrongCode)
         assertNotNull(runCatching { elder.importUpdate(file, key, now) }.exceptionOrNull())  // the elder's own file
     }
+
+    /** ASHA phone: nobody is dropped, her visit check stays, the elder's self-checks are replaced by each file. */
+    @Test fun updateFileJoinsTheAshaListAndKeepsHerVisits() = runBlocking {
+        fun repo() = HealthRepo(Room.inMemoryDatabaseBuilder(ctx, Sehat5Database::class.java).build())
+        val elder = repo(); val asha = repo()
+        val other = asha.addPerson(person("Shanti"))
+        val id = elder.addPerson(person("Kamla"))
+        fun row(pid: Long, sid: Long, at: Long) = listOf(Measurement(pid, sid, Capacity.MOOD, "mood_yes", 1.0, "", true, 1f, takenAt = at))
+        val s1 = elder.startSession(id, com.team1032.sehat5.core.model.Mode.FAMILY, now)
+        elder.saveMeasurements(row(id, s1, now))
+        val key = LinkCode.parse(elder.createLink(id, now))!!
+        val local = asha.connectIncoming(key, now, single = false)
+        assertEquals(2, asha.allPeople().size)
+        val got = asha.importUpdate(elder.sealUpdate(id, now + 1), key, now, single = false) as ImportResult.Imported
+        assertEquals(local, got.personId)
+        assertEquals("Kamla", asha.person(local)!!.name)
+        val visit = asha.startSession(local, com.team1032.sehat5.core.model.Mode.ASHA, now + 2)  // her visit
+        asha.saveMeasurements(row(local, visit, now + 2))
+        val s2 = elder.startSession(id, com.team1032.sehat5.core.model.Mode.FAMILY, now + 3)   // another check at home
+        elder.saveMeasurements(row(id, s2, now + 3))
+        asha.importUpdate(elder.sealUpdate(id, now + 4), key, now, single = false) as ImportResult.Imported
+        assertEquals(3, asha.history(local).size)  // 2 self-checks (not 3) + her visit
+        assertEquals(1, asha.history(local).count { it.sessionId == visit })
+        assertNotNull(asha.person(other))
+        asha.updatePerson(asha.person(local)!!.copy(withdrawnAt = now))
+        assertTrue(asha.importUpdate(elder.sealUpdate(id, now + 5), key, now, single = false) is ImportResult.Paused)
+    }
 }

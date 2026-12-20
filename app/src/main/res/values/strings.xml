@@ -418,16 +418,16 @@
     <string name="sheet_reason_sustained_who">Outside the WHO Step 1 range on two separate checks.</string>
     <string name="sheet_reason_not_done">Not done on the latest check.</string>
     <string name="sheet_reason_not_done_twice">Not done on the last two checks.</string>
-    <string name="link_settings_button">Family member\'s phone</string>
-    <string name="link_title">Family member\'s phone</string>
-    <string name="link_notice_body">Your name, age, sex, height and weight (if given), check results and usual levels, medicine list and the medicines you marked taken will be copied to the family member\'s phone. They see the same results screen you see. Removing the link stops new updates; it cannot delete the copy already on their phone.</string>
-    <string name="link_agree_check">I agree to share my results with one family member</string>
+    <string name="link_settings_button">Family or ASHA phone</string>
+    <string name="link_title">Family or ASHA phone</string>
+    <string name="link_notice_body">Your name, age, sex, height and weight (if given), check results and usual levels, medicine list and the medicines you marked taken will be copied to each phone you send the code to: a family member\'s, your ASHA worker\'s, or both. They see the same results screen you see, and your ASHA also sees you on her referral list. Removing the link stops new updates; it cannot delete the copy already on their phone.</string>
+    <string name="link_agree_check">I agree to share my results with the people I send the code to (family or my ASHA)</string>
     <string name="link_make_code">Make a code</string>
     <string name="link_code_intro">Your code</string>
     <string name="link_code_note">The code is shown only now. Make a new one if it is lost.</string>
     <string name="link_send_code">Send the code</string>
     <string name="link_send_first">Send first update</string>
-    <string name="link_code_share_text">Sehat5 code for %1$s: %2$s. Install Sehat5, choose \'Family member\' and paste this code. Then open the update files I send.</string>
+    <string name="link_code_share_text">Sehat5 code for %1$s: %2$s. Install Sehat5. Family member: choose \'Family member\' and paste this code. ASHA: tap \'Check someone else\', then \'Add a person from their phone\'. Then open the update files I send.</string>
     <string name="link_update_share_text">Sehat5 update. Open this file in Sehat5 on your phone.</string>
     <string name="link_linked_since">Linked since %1$s. Last update sent: %2$s.</string>
     <string name="link_never">never</string>
@@ -436,7 +436,7 @@
     <string name="link_new_code_confirm">Make a new code? The old code and the old link will stop working.</string>
     <string name="link_new_code_yes">Make new code</string>
     <string name="link_remove">Remove link</string>
-    <string name="link_remove_confirm">Remove the link? No new updates will be sent. The copy already on the family member\'s phone stays there.</string>
+    <string name="link_remove_confirm">Remove the link? No new updates will be sent. The copy already on the family member\'s or ASHA\'s phone stays there.</string>
     <string name="link_remove_yes">Remove</string>
     <string name="link_send_update">Send update to family</string>
     <string name="results_alert_viewer">Something has been below %1$s\'s usual for more than a week. It is a good idea to talk to them and plan a doctor visit together.</string>
@@ -534,4 +534,16 @@
     <string name="settings_demo_label">Demo data</string>
     <string name="settings_privacy_line">Privacy questions: %1$s</string>
     <string name="link_open_elsewhere">This is a Sehat5 update file. Open it on the family member\'s or ASHA\'s phone, after they connect with the code.</string>
+    <string name="asha_import_paused">This person stopped sharing on this phone, so the update was not added. To agree again, pick them on your list.</string>
+    <string name="asha_incoming_title">Update from an elder\'s phone</string>
+    <string name="asha_added_title">%1$s\'s update is added</string>
+    <string name="asha_added_body">%1$s is on your list with the checks they did at home. Your own visit checks for them stay as they were.</string>
+    <string name="asha_from_phone_add">Add a person from their phone</string>
+    <string name="asha_from_phone_notice">For elders who check at home on their own phone. They make a code there (Settings → Family or ASHA phone) and send it to you, then an update file after each check. This phone keeps an encrypted copy of what they send. Only the files they send are added, and your own visit checks stay separate. You can remove the person and their copy at any time: \'Check someone else\' → \'Sent from their phone\'.</string>
+    <string name="asha_connected_body">Waiting for the first update. When they send an update file on WhatsApp, tap it and open it with Sehat5. They then appear on your list.</string>
+    <string name="asha_linked_title">Sent from their phone</string>
+    <string name="asha_linked_body">These people check at home and send updates from their own phone. Open each file they send to add their latest checks.</string>
+    <string name="asha_waiting">Waiting for the first update</string>
+    <string name="asha_waiting_name">New connection</string>
+    <string name="asha_from_phone_badge">from phone</string>
 </resources>
