@@ -8,6 +8,13 @@
         <!-- Debug builds only: the 10-round grip acceptance trial, opened with adb. -->
         <activity android:name=".sensing.grip.GripTrialActivity" android:exported="true" android:screenOrientation="portrait" />
         <!-- Debug builds only: SOS setup and button. It really texts and calls unless the active person is the demo one. -->
-        <activity android:name=".sos.SosTrialActivity" android:exported="true" android:screenOrientation="portrait" android:windowSoftInputMode="adjustResize" />
+        <!-- Own launcher icon ("SOS trial") and own task, so it opens on the phone without adb and never mixes with the main app's back stack. -->
+        <activity android:name=".sos.SosTrialActivity" android:exported="true" android:screenOrientation="portrait" android:windowSoftInputMode="adjustResize"
+            android:label="SOS trial" android:taskAffinity="com.team1032.sehat5.sostrial">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
     </application>
 </manifest>
