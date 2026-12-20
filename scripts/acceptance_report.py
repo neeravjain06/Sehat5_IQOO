@@ -108,10 +108,10 @@ def grip():
     rs = rows("grip.csv")
     out = ["### Grip index, experimental (PRD §5.6)"]
     if not rs:
-        return out + ["Not run yet. Grip stays off by default until this passes."]
+        return out + ["Not run yet. Grip runs unscored until this passes."]
     n, ok = len(rs), sum(1 for r in rs if yes(r["told_apart"]))
     passed = ok >= -(-9 * n // 10)
-    tail = "" if passed else " Grip stays hidden behind a developer flag."
+    tail = "" if passed else " Grip stays in the check as an experimental step, unscored: its rows never reach results or alerts."
     return out + [f"Firm and light squeezes told apart in **{ok} of {n}** trials. Target ≥ 9 of 10: {verdict(passed)}.{tail}"]
 
 

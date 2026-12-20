@@ -34,7 +34,7 @@ Read the relevant section before writing code:
 - Smaller release APK (opt-in): `./gradlew assembleRelease -Psehat5.shrink=true` (R8 with keep rules in `app/proguard-rules.pro`; 115 MB → 82 MB on 18 Dec). Run a full check on a phone, chair rise included, before shipping it.
 - Tests and lint: `./gradlew testDebugUnitTest` · `./gradlew lintDebug`
 - Device tests (migrations, demo, reminders, full check flow): `ANDROID_SERIAL=emulator-5554 ./gradlew connectedDebugAndroidTest`. **Emulator only:** they wipe the app's data, and Gradle uninstalls the app afterwards.
-- Grip step in the check (experimental, off by default): add `-Psehat5.grip=true`. Grip trial on a phone (debug build): `adb shell am start -n com.team1032.sehat5/.sensing.grip.GripTrialActivity`. Set `GripTest.VALIDATED = true` only after it says PASS (PRD §5.6).
+- Grip step in the check (experimental, unscored, on by default since 12-20): `-Psehat5.grip=false` builds without it and without `HIGH_SAMPLING_RATE_SENSORS`. Grip trial on a phone (debug build): `adb shell am start -n com.team1032.sehat5/.sensing.grip.GripTrialActivity`. Set `GripTest.VALIDATED = true` only after it says PASS (PRD §5.6).
 - Logs: `adb logcat -s Sehat5`
 
 ## Hard rules

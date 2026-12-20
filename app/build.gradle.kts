@@ -12,6 +12,9 @@ val keystoreProps = Properties().apply {
     if (f.exists()) f.inputStream().use { load(it) }
 }
 
+// Grip step in the check: on unless -Psehat5.grip=false.
+val grip = providers.gradleProperty("sehat5.grip").orNull != "false"
+
 android {
     namespace = "com.team1032.sehat5"
     compileSdk {
@@ -25,8 +28,9 @@ android {
         versionCode = 1
         versionName = "0.1.0"
         ndk { abiFilters += listOf("arm64-v8a") }
-        // The grip step is experimental and stays out of the check until it passes PRD §5.6: -Psehat5.grip=true
-        buildConfigField("boolean", "GRIP", "${providers.gradleProperty("sehat5.grip").orNull == "true"}")
+        // Grip is in the check as an experimental, unscored step (its rows stay below the scoring quality until
+        // GripTest.VALIDATED, PRD §5.6). -Psehat5.grip=false builds without it.
+        buildConfigField("boolean", "GRIP", "$grip")
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
@@ -54,9 +58,9 @@ android {
         }
     }
 
-    // Grip is off by default, so release builds don't ask for HIGH_SAMPLING_RATE_SENSORS. A grip release build
-    // (-Psehat5.grip=true) merges it back in from src/grip/. Debug builds always have it (src/debug).
-    if (providers.gradleProperty("sehat5.grip").orNull == "true") {
+    // HIGH_SAMPLING_RATE_SENSORS is only for grip: release builds get it from src/grip/ when grip is in the check
+    // (the default); a -Psehat5.grip=false release doesn't ask for it. Debug builds always have it (src/debug).
+    if (grip) {
         sourceSets.getByName("release").manifest.srcFile("src/grip/AndroidManifest.xml")
     }
 

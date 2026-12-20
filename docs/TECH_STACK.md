@@ -115,7 +115,7 @@ interface PerfSink { fun mark(step: String, extra: Map<String, Number> = emptyMa
 Room tables: `person`, `check_session` (id, personId, startedAt, durationS, perfJson, isDemo), `measurement`, and `baseline_reset` (personId, metric, at).
 
 ## 6. Manifest and build
-- Permissions: `CAMERA`, `RECORD_AUDIO`, `VIBRATE`, `HIGH_SAMPLING_RATE_SENSORS` (grip only: debug builds and `-Psehat5.grip=true` release builds), `POST_NOTIFICATIONS` (P1). Ask for each when first needed, with a Hindi explanation.
+- Permissions: `CAMERA`, `RECORD_AUDIO`, `VIBRATE`, `HIGH_SAMPLING_RATE_SENSORS` (grip only; a `-Psehat5.grip=false` release leaves it out), `POST_NOTIFICATIONS` (P1). Ask for each when first needed, with a Hindi explanation.
 - Add `<uses-permission android:name="android.permission.INTERNET" tools:node="remove"/>`.
 - `android:allowBackup="false"`, with `dataExtractionRules` excluding everything.
 - Release: `isMinifyEnabled = false`, `isShrinkResources = false`, signed with the team keystore.

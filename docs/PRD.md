@@ -152,6 +152,7 @@ Cloud accounts, doctor dashboards, wearables, iOS, diagnosing any condition, and
 - Seated only. 3 trials, each a light hold for 2 s then a maximal squeeze for 2 s, while the phone vibrates.
 - Grip index = 1 − (squeeze energy ÷ light-hold energy), taking the median of the 3 trials, shown as a percentage of the person's baseline.
 - **Accept when:** firm and light squeezes are told apart in at least 9 of 10 trials on the test phone. If this fails, the feature stays hidden behind a developer flag.
+- **Round 2 decision (20 Dec):** the trial failed (0 of 10). Grip still ships in the check as an experimental, skippable step, but its rows are saved below the scoring quality, so no grip number is shown and it never changes a result, alert or doctor sheet (`GripTest.VALIDATED = false`).
 
 ### 5.7 Results
 - One tile per capacity: OK / WATCH / NEEDS ATTENTION / NOT DONE, the change in plain words, and the next step (recheck, talk to the ASHA, see a doctor).

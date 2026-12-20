@@ -12,7 +12,7 @@ Not run yet.
 Not run yet.
 
 ### Grip index, experimental (PRD §5.6)
-Firm and light squeezes told apart in **0 of 10** trials. Target ≥ 9 of 10: **FAIL**. Grip stays hidden behind a developer flag.
+Firm and light squeezes told apart in **0 of 10** trials. Target ≥ 9 of 10: **FAIL**. Grip stays in the check as an experimental step, unscored: its rows never reach results or alerts.
 
 ### Full check: time and usability (PRD §4, §8)
 Not run yet.

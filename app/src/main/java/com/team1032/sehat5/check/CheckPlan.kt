@@ -27,7 +27,7 @@ object CheckPlan {
         StepDef("hearing", Capacity.HEARING, listOf(Metrics.DIN_SRT_DB), owner = "Neerav"),
         StepDef("mood", Capacity.MOOD, listOf(Metrics.MOOD_YES), owner = "Sahil"),
         StepDef("vitality", Capacity.VITALITY, listOf(Metrics.VITALITY_YES), owner = "Sahil"),
-        // Experimental, only in builds made with -Psehat5.grip=true.
+        // Experimental and unscored until GripTest.VALIDATED; left out of builds made with -Psehat5.grip=false.
         if (BuildConfig.GRIP) StepDef("grip", Capacity.VITALITY, listOf(Metrics.GRIP_INDEX), physical = true, owner = "Neerav") else null,
         // Vision before recall, so recall keeps the longest delay after learning the words.
         StepDef("vision", Capacity.VISION, listOf(com.team1032.sehat5.steps.questions.Vision.VISION_YES), owner = "Sahil"),
