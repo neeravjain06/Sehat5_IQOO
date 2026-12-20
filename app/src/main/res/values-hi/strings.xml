@@ -499,4 +499,8 @@
     <string name="sheet_lang_en_sub">डॉक्टर के लिए</string>
     <string name="sheet_lang_hi_sub">आपके और परिवार के लिए</string>
     <string name="sheet_make">PDF बनाएँ</string>
+    <string name="experimental">प्रायोगिक</string>
+    <string name="reminders_label">याद दिलाना</string>
+    <string name="time_earlier">15 मिनट पहले</string>
+    <string name="time_later">15 मिनट बाद</string>
 </resources>

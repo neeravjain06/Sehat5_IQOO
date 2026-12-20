@@ -256,7 +256,7 @@ fun StepperCard(
             Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 16.dp),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween,
         ) {
-            RoundStep("−", minusLabel, onMinus)
+            RoundStepButton("−", minusLabel, onMinus)
             // Takes the space between the round buttons; on a narrow phone the unit wraps under the number.
             androidx.compose.foundation.layout.FlowRow(
                 Modifier.weight(1f).padding(horizontal = 8.dp).semantics(mergeDescendants = true) { contentDescription = desc },
@@ -265,14 +265,14 @@ fun StepperCard(
                 Text(value, style = MaterialTheme.typography.displayLarge, color = Sehat.colors.heading)
                 Text(" $unit", style = MaterialTheme.typography.bodyLarge, color = Sehat.colors.muted, modifier = Modifier.align(Alignment.Bottom).padding(bottom = 8.dp))
             }
-            RoundStep("+", plusLabel, onPlus)
+            RoundStepButton("+", plusLabel, onPlus)
         }
         extra?.let { Box(Modifier.padding(start = 20.dp, end = 20.dp, bottom = 16.dp)) { it() } }
     }
 }
 
 @Composable
-private fun RoundStep(sign: String, label: String, onClick: () -> Unit) = Surface(
+fun RoundStepButton(sign: String, label: String, onClick: () -> Unit) = Surface(
     onClick = onClick, shape = androidx.compose.foundation.shape.CircleShape, color = Color.Transparent, contentColor = Sehat.colors.heading,
     border = BorderStroke(2.dp, Sehat.colors.heading), modifier = Modifier.size(64.dp).semantics { contentDescription = label },
 ) { Box(contentAlignment = Alignment.Center) { Text(sign, style = MaterialTheme.typography.headlineLarge) } }

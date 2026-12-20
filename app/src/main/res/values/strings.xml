@@ -519,4 +519,8 @@
     <string name="sheet_lang_en_sub">For the doctor</string>
     <string name="sheet_lang_hi_sub">For you and family</string>
     <string name="sheet_make">Make the PDF</string>
+    <string name="experimental">Experimental</string>
+    <string name="reminders_label">Reminders</string>
+    <string name="time_earlier">15 minutes earlier</string>
+    <string name="time_later">15 minutes later</string>
 </resources>

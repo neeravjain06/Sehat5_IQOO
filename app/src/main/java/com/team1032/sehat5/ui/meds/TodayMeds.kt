@@ -65,7 +65,7 @@ fun TodayMeds(c: AppContainer, personId: Long) {
 
 /** "9:00 PM" / "21:00" in the phone's clock format. */
 @Composable
-private fun clock(minuteOfDay: Int?): String {
+internal fun clock(minuteOfDay: Int?): String {
     val m = minuteOfDay ?: return ""
     val ctx = androidx.compose.ui.platform.LocalContext.current
     val cal = java.util.Calendar.getInstance().apply { set(java.util.Calendar.HOUR_OF_DAY, m / 60); set(java.util.Calendar.MINUTE, m % 60) }
