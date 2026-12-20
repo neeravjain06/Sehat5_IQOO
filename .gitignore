@@ -24,3 +24,11 @@ app/src/main/assets/models/
 # OS
 .DS_Store
 phone-shots/
+
+.env
+.venv/
+__pycache__/
+
+.env
+.venv/
+__pycache__/
