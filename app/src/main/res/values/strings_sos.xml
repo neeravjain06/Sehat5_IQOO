@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SOS button. "Sent" means the phone network took the message, never that someone read it. -->
+<resources>
+    <string name="sos_button">SOS: call family</string>
+    <string name="sos_setup_title">SOS button</string>
+
+    <!-- 1 = first name, 2 = date and time -->
+    <string name="sos_message">SOS from Sehat5: %1$s needs help now (%2$s). Please call right away. If you can\'t reach them, go to them or call 112.</string>
+
+    <string name="sos_countdown_title">Sending SOS</string>
+    <string name="sos_countdown_speak">Sending SOS. Press Cancel to stop.</string>
+    <string name="sos_countdown_body">SOS will go to: %1$s</string>
+    <string name="sos_countdown_demo">Demo: nothing will really be sent to %1$s</string>
+    <string name="sos_cancel">Cancel</string>
+    <string name="sos_sending">Contacting your family…</string>
+
+    <string name="sos_done_title">SOS</string>
+    <string name="sos_done_demo_title">SOS demo finished</string>
+    <string name="sos_done_demo_body">This is demo data, so no message was sent and no call was made.</string>
+    <string name="sos_sms_sent">Message sent to %1$s.</string>
+    <string name="sos_sms_waiting">Sending message to %1$s…</string>
+    <string name="sos_sms_failed">Message to %1$s did not go.</string>
+    <string name="sos_sms_not_tried">No message has gone to %1$s yet.</string>
+    <string name="sos_call_placed">Started a call to %1$s. If they did not answer, call again.</string>
+    <string name="sos_call_dialer">To call %1$s, press the call button in the phone app.</string>
+    <string name="sos_call_failed">%1$s has not been called yet. Press the button below to call.</string>
+    <string name="sos_airplane">Airplane mode is on. Turn it off to send messages and call.</string>
+    <string name="sos_no_signal">There may be no signal or no balance. Try calling, or ask someone near you for help.</string>
+    <string name="sos_call_name">Call %1$s</string>
+    <string name="sos_send_again">Send message again</string>
+    <string name="sos_open_sms">Message %1$s yourself</string>
+    <string name="sos_call_112">Emergency number 112</string>
+
+    <string name="sos_notice_body">When you press SOS, Sehat5 waits 5 seconds, then sends a message to 1 or 2 family members and calls the first one. It does this by itself, without asking again. The message has your first name and the time. It has no health results and no location. The numbers stay on this phone, and you can turn SOS off any time.</string>
+    <string name="sos_notice_limits">SOS needs phone signal and battery. It is not an emergency service. In danger, call 112.</string>
+    <string name="sos_agree">I agree that SOS can message and call my family by itself</string>
+    <string name="sos_numbers_title">Who should SOS contact?</string>
+    <string name="sos_numbers_body">The first person gets a message and a call. The second person gets a message. Please tell them first.</string>
+    <string name="sos_first">First person</string>
+    <string name="sos_second">Second person (if you want)</string>
+    <string name="sos_ready_title">SOS is on</string>
+    <string name="sos_ready_ask">Now allow messages and calls, so SOS can contact your family by itself.</string>
+    <string name="sos_ready_auto">SOS will send the messages and make the call by itself.</string>
+    <string name="sos_ready_refused">Messages or calls are not allowed, so SOS will need one more tap from you. You can allow them here or in the phone\'s settings.</string>
+    <string name="sos_ready_no_phone">This device cannot make phone calls, so SOS may not work here. Please use a phone with a SIM.</string>
+    <string name="sos_allow">Allow messages and calls</string>
+    <string name="sos_pick_sim">This phone has no SIM chosen for messages. Please choose one in the phone\'s SIM settings, or the SOS message may not go.</string>
+    <string name="sos_change_numbers">Change numbers</string>
+    <string name="sos_turn_off">Turn SOS off</string>
+</resources>

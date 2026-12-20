@@ -32,6 +32,9 @@ data class AppSettings(
     val checkReminderOn: Boolean = true,
     /** Family-member phone: read-only viewer of an elder's results. Never schedules reminders. */
     val viewer: Boolean = false,
+    /** The person who agreed to the SOS notice on this phone, and when; null = SOS is off. */
+    val sosPersonId: Long? = null,
+    val sosConsentAt: Long? = null,
 )
 
 class SettingsRepo(private val context: Context) {
@@ -46,6 +49,8 @@ class SettingsRepo(private val context: Context) {
         val slotTimes = stringPreferencesKey("slot_times")
         val checkReminder = booleanPreferencesKey("check_reminder_on")
         val viewer = booleanPreferencesKey("viewer")
+        val sosPerson = longPreferencesKey("sos_person")
+        val sosConsentAt = longPreferencesKey("sos_consent_at")
     }
 
     val settings: Flow<AppSettings> = context.store.data.map { it.toSettings() }
@@ -65,6 +70,8 @@ class SettingsRepo(private val context: Context) {
             p[K.slotTimes] = s.slotTimes
             p[K.checkReminder] = s.checkReminderOn
             p[K.viewer] = s.viewer
+            if (s.sosPersonId != null) p[K.sosPerson] = s.sosPersonId else p.remove(K.sosPerson)
+            if (s.sosConsentAt != null) p[K.sosConsentAt] = s.sosConsentAt else p.remove(K.sosConsentAt)
         }
     }
 
@@ -83,5 +90,7 @@ class SettingsRepo(private val context: Context) {
         slotTimes = this[K.slotTimes] ?: "08:00,13:00,19:00,21:00",
         checkReminderOn = this[K.checkReminder] ?: true,
         viewer = this[K.viewer] ?: false,
+        sosPersonId = this[K.sosPerson],
+        sosConsentAt = this[K.sosConsentAt],
     )
 }

@@ -22,6 +22,7 @@ import com.team1032.sehat5.sensing.grip.GripTest
 import com.team1032.sehat5.sensing.hearing.HearingTest
 import com.team1032.sehat5.sensing.pose.ChairRiseTest
 import com.team1032.sehat5.sensing.room.RoomTest
+import com.team1032.sehat5.sos.Sos
 import com.team1032.sehat5.steps.memory.MemoryLearnTest
 import com.team1032.sehat5.steps.memory.MemoryRecallTest
 import com.team1032.sehat5.steps.questions.QuestionsTest
@@ -55,6 +56,7 @@ class AppContainer(val context: Context) {
     val demo: DemoSeeder by lazy { DemoSeeder(health, settings) }
     val reminders = Reminders(context, { health }, settings)  // Sahil: medicine reminders
     val checkReminder = CheckReminder(context, { health }, settings)  // Sahil: weekly "check is due"
+    val sos by lazy { Sos(context, { health }, settings, scope) }  // Sahil: SOS button
 
     /** The check's steps by id (order lives in check/CheckPlan). Swap your PendingTest for the real step. */
     val stepTests: Map<String, MeasurementTest> = mapOf(

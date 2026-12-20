@@ -1,7 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Debug builds only, until SOS is hooked into the app: then these move to the main manifest. -->
+    <uses-permission android:name="android.permission.SEND_SMS" />
+    <uses-permission android:name="android.permission.CALL_PHONE" />
+    <uses-feature android:name="android.hardware.telephony" android:required="false" />
     <application>
         <!-- Debug builds only: the 10-round grip acceptance trial, opened with adb. -->
         <activity android:name=".sensing.grip.GripTrialActivity" android:exported="true" android:screenOrientation="portrait" />
+        <!-- Debug builds only: SOS setup and button. It really texts and calls unless the active person is the demo one. -->
+        <activity android:name=".sos.SosTrialActivity" android:exported="true" android:screenOrientation="portrait" android:windowSoftInputMode="adjustResize" />
     </application>
 </manifest>
