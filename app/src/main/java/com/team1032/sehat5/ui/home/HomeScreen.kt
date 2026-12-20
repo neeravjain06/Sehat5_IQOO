@@ -65,7 +65,6 @@ fun HomeScreen(
         primary = stringResource(R.string.home_start) to onStart,
         secondary = stringResource(R.string.home_results) to onResults,
     ) {
-        Text(stringResource(R.string.home_tagline), style = MaterialTheme.typography.bodyLarge, color = Sehat.colors.muted)
         if (asha) CheckingNow(person.name, lastCheckAt) else next?.let { NextCheckCard(it) }
         today()
         BigButton(stringResource(R.string.home_medicines), onMedicines, outlined = true)

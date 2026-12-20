@@ -103,7 +103,7 @@ fun ThemeCord(onToggle: () -> Unit, modifier: Modifier = Modifier) {
         len.animateTo(36f, spring(dampingRatio = Spring.DampingRatioMediumBouncy))
     }
     Column(
-        modifier.width(64.dp)
+        modifier.width(40.dp)
             .semantics(mergeDescendants = true) { contentDescription = label }
             .clickable(role = Role.Switch, onClick = { pull() })
             .pointerInput(Unit) {

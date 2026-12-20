@@ -2,7 +2,6 @@
 <!-- English. Hindi (the default the app opens in) is in values-hi/. Add every string to both. -->
 <resources>
     <string name="app_name">Sehat5</string>
-    <string name="home_tagline">Catch the decline, not the fall.</string>
     <string name="screening_disclaimer">Screening aid, not a diagnosis.</string>
     <string name="demo_banner">Demo data, not a real person</string>
 
