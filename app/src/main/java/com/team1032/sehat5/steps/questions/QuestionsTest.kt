@@ -120,7 +120,7 @@ class QuestionsTest(
             }
         }
         if (id == "mood") {
-            Text(q, style = MaterialTheme.typography.headlineLarge, color = Sehat.colors.heading, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
+            Text(q, style = MaterialTheme.typography.headlineLarge, color = Sehat.colors.heading, textAlign = TextAlign.Start, modifier = Modifier.fillMaxWidth())
         } else Text(q, style = MaterialTheme.typography.bodyLarge)
         // Yes and No look the same: neither answer is nudged (a screening question).
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {

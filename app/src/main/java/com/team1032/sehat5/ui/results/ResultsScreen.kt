@@ -154,7 +154,7 @@ private fun Tile(cap: Capacity, a: CapacityAssessment?, history: List<Measuremen
                 Text(stringResource(capName(cap)), style = MaterialTheme.typography.titleLarge, color = c.heading)
                 when (a?.status) {
                     Status.NEEDS_ATTENTION -> Badge(stringResource(label), c.stop)
-                    Status.WATCH -> Badge(stringResource(label), c.note, c.heading)
+                    Status.WATCH -> Badge(stringResource(label), c.watch, c.onWatch)
                     else -> Text(stringResource(label), style = MaterialTheme.typography.titleLarge, color = accent)
                 }
             }
