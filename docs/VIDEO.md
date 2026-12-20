@@ -2,7 +2,7 @@
 
 Target 2:20 to 2:50 (PRD §10). Voiceover in Hinglish; the app stays in Hindi (its default) with English subtitles. A team member does the physical tests and is labelled as one on screen. Grip is not in the video (experimental, off by default). We have no budget phone, so the video does not claim one.
 
-Film from `main` at `0b629d7` or later (reskin, helper bear and SOS merged). Raw footage lives outside the repo in `~/Desktop/PROJECTS/Sehat5_video/` (`raw/` = originals, `edit_30fps/` = constant 30 fps copies for the editor). Never commit footage.
+Film from `main` at `0b629d7` or later (reskin, helper bear and SOS merged). Raw footage lives outside the repo in `~/Desktop/PROJECTS/Sehat5_submission/demo_video/` (`raw/` = originals, `edit_30fps/` = constant 30 fps copies for the editor). Never commit footage.
 
 ## Fix before the final phone shoot
 1. **"TEAM EMAIL TBD"** shows as the privacy contact on the consent screen and at the bottom of Settings (`privacy_contact`). It is visible in the E1 consent clip. Put the real team email in, then re-record E1 (5 minutes on the emulator).
@@ -46,46 +46,45 @@ The emulator has no usable camera, so nothing past the safety gate can come from
 6. Airplane off → P4 → then turn demo mode off (this removes the demo data).
 7. P5 at the desk.
 
-## Script (Hinglish voiceover, about 2:35)
-Calm pace. The app's Hindi voice plays low under the voiceover and gets English subtitles. **Bold** = text on screen.
+## Voiceover (Hinglish, Sahil + Neerav), for the 2:43 cut
 
-**1. Hook, 0:00 to 0:20.** Visual: a chair, the phone on a table, E1 launch.
-> "Ghar ke buzurg aksar tab doctor tak pahunchte hain jab woh gir chuke hote hain. Par decline girne se mahino pehle shuru ho jaata hai: kursi se uthna dheema, yaad thodi kam, shor mein sunna mushkil. India mein saath saal se upar ke 14.9 crore log hain, aur 2050 tak 34.7 crore honge."
+Fits the current cut (`build/sehat5_video.mp4`, 2:43). One line = one file.
 
-**149 million Indians are 60+ → 347 million by 2050** · *Source: UNFPA & IIPS, India Ageing Report 2023*
+**How to record**
+- Phone voice memo, quiet room (no fan), phone about 15 cm from your mouth, same spot for every line.
+- Name each file by its ID and your name, e.g. `S08_neerav.m4a`. Leave 1 second of silence before and after.
+- Read calmly; don't rush to fit the time. If a line runs long, the video waits for it.
+- Two takes of a line are fine; I'll use the second unless you say otherwise.
 
-**2. What it is, 0:20 to 0:35.** Visual: E7 Home → "जाँच शुरू करें", quick cuts of the 8 steps (E8 + P1).
-> "Yeh hai Sehat5. WHO ka ICOPE Step 1 screen, sirf phone ke apne sensors se. Paanch minute, Hindi mein bol ke guide karta hai, aur bina internet ke. Chhe cheezein dekhta hai: chalna, yaad, sunna, dekhna, mood aur vitality."
+| ID | Starts | Time | Who | Line |
+|---|---|---|---|---|
+| S00 | 0:00 | 4 s | Sahil | Sehat5. Catch the decline, not the fall. |
+| S01 | 0:04 | 6 s | Sahil | Kamzori girne se mahino pehle shuru hoti hai. India mein saath saal se upar, lagbhag pandrah crore log hain. |
+| S02 | 0:10 | 6 s | Sahil | Sehat5 Hindi mein bolkar guide karta hai. Jawab awaaz se, ya ek tap se. Typing kabhi nahi. |
+| S03 | 0:17 | 7 s | Sahil | Data lene se pehle saaf notice aur consent: kya rakhte hain, aur kya kabhi nahi rakhte. |
+| S04 | 0:24 | 7 s | Sahil | Paanch minute, aath steps. WHO ICOPE ki chhe cheezein, sirf phone ke apne sensors se. |
+| S05 | 0:32 | 5 s | Sahil | Yaad ke liye har baar teen naye shabd, jo aakhir mein poochhe jaate hain. |
+| S06 | 0:37 | 4 s | Neerav | Physical test se pehle safety gate. STOP hamesha screen par. |
+| S07 | 0:41 | 6 s | Neerav | Phone dhaai meter door, side mein. Frame hara hua, matlab sab set. |
+| S08 | 0:47 | 18 s | Neerav | Yahan hamari team ke Sahil paanch baar kursi se uth rahe hain. Camera phone par hi ginti aur time karta hai. Chaudah second se zyada laga, to WHO flag. Published Alcázar formula se leg power bhi. Aur camera ki koi photo ya video kabhi save nahi hoti. |
+| S09 | 1:05 | 11 s | Neerav | Sunne ke liye digits-in-noise: shor ke beech teen ank, dus round. Result hamesha apne usual ke saath trend mein dikhta hai, grade nahi. |
+| S10 | 1:16 | 10 s | Neerav | Phir mood, bhookh aur weekly weight, nazar, aur teen shabd, mahina aur din. Low mood par Tele-MANAS helpline bhi dikhti hai. |
+| S11 | 1:26 | 7 s | Sahil | Result aapke apne usual se compare hota hai. Ek bura din, pattern nahi hota. |
+| S12 | 1:33 | 12 s | Sahil | Yeh demo data hai: Amma, bahattar saal. Unka usual gyarah second tha, ab saadhe chaudah. Ek hafte se zyada se aisa hai. Aisa lagaataar badlaav hi alert banata hai. |
+| S13 | 1:45 | 6 s | Sahil | Family ko message user khud padhta hai, aur khud bhejta hai: SMS ya WhatsApp se. |
+| S14 | 1:52 | 5 s | Sahil | Doctor ke liye ek page ki sheet, Hindi ya English mein. |
+| S15 | 1:57 | 7 s | Sahil | ASHA mode: ek phone par poore gaon ke buzurg, har ek ki apni consent, aur referral list. |
+| S16 | 2:04 | 9 s | Neerav | Dawaiyon ke naam aur time ek baar daalo; phir bolkar yaad dilaya jaata hai. Sehat5 dawai ki salaah kabhi nahi deta. |
+| S17 | 2:13 | 15 s | Neerav | Sab kuch phone par hi rehta hai. App ke paas internet permission hi nahi hai, data encrypted hai, aur camera, awaaz ya location kabhi save nahi hote. Dekho kya rakha hai, copy lo, ya sab delete karo: do tap mein. |
+| S18 | 2:28 | 7 s | Neerav | Helper kabhi bhi STOP daba sakta hai. Rukna 'not done' save hota hai, decline nahi. |
+| S19a | 2:36 | 4 s | Sahil | Sehat5: screening aid, diagnosis nahi. Catch the decline, not the fall. |
+| S19b | 2:40 | 2 s | Neerav | Team Agentic Chaos. |
 
-**Based on WHO ICOPE Step 1 (2019), adapted**
+**Say it like this**
+- Sehat5 = "Sehat Five". ICOPE = "eye-cope". ASHA = "aa-sha". Alcázar = "al-kaa-zar". Tele-MANAS = "tele-mun-us".
+- Numbers in Hindi as written: "chaudah second", "saadhe chaudah", "bahattar saal".
 
-**3. Chair rise, 0:35 to 1:05.** Visual: P1 split screen, person left, phone screen right (gate → skeleton and count → result).
-> "Physical test se pehle safety gate: kursi deewar se lagi hai? Bina haath ke sahare uth sakte hain? Phir camera paanch baar uthna ginta hai aur time karta hai. Yahan hamari team ke Sahil dikha rahe hain. Chaudah second se zyada laga to WHO flag. Aur published Alcázar formula se leg power bhi, sirf ek phone se. Camera ki koi photo ya video kabhi save nahi hoti."
-
-**Team member demonstrating** · **WHO flag: 5 rises > 14 s** · *Alcázar et al., Experimental Gerontology 2018*
-
-**4. Memory and hearing, 1:05 to 1:30.** Visual: E8 three words, P1 digits in noise, recall by voice (P5).
-> "Yaad ke liye har baar teen naye shabd: ek paudha, ek ghar ki cheez, ek khaana. Baad mein bol ke yaad karna hai; Hindi voice recognition phone par hi, offline chalti hai. Sunne ke liye digits-in-noise test: shor ke beech Hindi ginti, earphones par. Kahin typing nahi. Har sawaal bola jaata hai, aur caption bhi hota hai."
-
-**5. Amma's alert, 1:30 to 1:55.** Visual: E2 (banner in shot), E3 preview, P4 WhatsApp arriving, E4 doctor sheet.
-> "Ek bura din alert nahi hota. Sehat5 har insaan ko uske apne 'usual' se compare karta hai. Yeh demo data hai: 'Amma, 72'. Pichle das din se kursi se uthna dheema hua hai, to family ke liye message banta hai. User use khud padhta hai, aur khud bhejta hai. Doctor ko dikhane ke liye ek page ka PDF bhi."
-
-**Demo data, not a real person**
-
-**6. Offline and performance, 1:55 to 2:10.** Visual: P3 airplane icon, फ़ोन का प्रदर्शन, E5 "यह ऐप इंटरनेट इस्तेमाल नहीं कर सकता".
-> "Poora check airplane mode mein chalta hai. App ke paas internet ki permission hi nahi hai. Aur yeh raha performance log: FPS, battery, garmi aur memory, har check ke saath."
-
-Show only numbers that are actually on screen in P3. Say "aur 2019 ke OnePlus 7T par bhi" only if Neerav films it on the 7T.
-
-**7. Privacy and safety, 2:10 to 2:22.** Visual: E1 consent with the unticked box, E5 your data → delete, P2 (or E8) STOP.
-> "Data lene se pehle consent. Sab kuch phone par encrypted. Kya rakha hai dekho, copy lo, ya sab kuch delete karo: do tap mein. Aur helper ke liye STOP button hamesha screen par. Rukna 'not done' save hota hai, decline nahi. Dobara karne ka koi pressure nahi."
-
-**DPDP Act 2023 · encrypted on the phone · no internet permission**
-
-**8. Business and close, 2:22 to 2:40.** Visual: E6 referral list, then the end card.
-> "Families ke liye ek monthly plan. Aur ASHA workers ke liye: ek phone par poore gaon ke buzurg, referral list ke saath. Har check ka kharcha lagbhag zero: na extra hardware, na cloud. Sehat5: screening aid, diagnosis nahi. Catch the decline, not the fall."
-
-End card: **Sehat5 · Team Agentic Chaos (1032) · iQOO Builders Cup 2026** · **Screening aid, not a diagnosis.**
+Totals: Sahil 12 files (S00–S05, S11–S15, S19a), Neerav 9 files (S06–S10, S16–S18, S19b).
 
 ### Wording checks (COMPLIANCE.md, CLAUDE.md rules 4 and 5)
 - No condition is named, and nothing says "diagnose" or "detect". The script uses decline, flag, usual and doctor.
