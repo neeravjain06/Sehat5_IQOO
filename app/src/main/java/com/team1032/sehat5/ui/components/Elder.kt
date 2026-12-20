@@ -130,7 +130,7 @@ fun ChoiceTile(label: String, selected: Boolean, onClick: () -> Unit, sub: Strin
     ) {
         // chip: short centred label in a row of several (e.g. Female / Male / Other).
         Column(
-            Modifier.padding(horizontal = if (chip) 4.dp else 20.dp, vertical = 16.dp),
+            Modifier.fillMaxWidth().heightIn(min = 72.dp).padding(horizontal = if (chip) 4.dp else 20.dp, vertical = 12.dp),
             verticalArrangement = Arrangement.Center,
             horizontalAlignment = if (chip) Alignment.CenterHorizontally else Alignment.Start,
         ) {

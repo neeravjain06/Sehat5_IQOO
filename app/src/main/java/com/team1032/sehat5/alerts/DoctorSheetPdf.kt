@@ -41,7 +41,7 @@ class DoctorSheetPdf(context: Context, locale: Locale) {
     private val red = Color.rgb(0xB3, 0x26, 0x1E)
     private val amber = Color.rgb(0x9A, 0x5B, 0x00)
     private val green = Color.rgb(0x1E, 0x6B, 0x3A)
-    private val body: Typeface = runCatching { ResourcesCompat.getFont(ctx, R.font.nunito_sans) }.getOrNull() ?: Typeface.SANS_SERIF
+    private val body: Typeface = runCatching { ResourcesCompat.getFont(ctx, R.font.atkinson_next) }.getOrNull() ?: Typeface.SANS_SERIF
     private val head: Typeface = runCatching { ResourcesCompat.getFont(ctx, R.font.domine) }.getOrNull() ?: Typeface.SERIF
 
     private fun s(id: Int, vararg args: Any) = ctx.getString(id, *args)

@@ -40,7 +40,7 @@ import com.google.mediapipe.tasks.core.Delegate
 import com.google.mediapipe.tasks.vision.core.RunningMode
 import com.google.mediapipe.tasks.vision.poselandmarker.PoseLandmarker
 import com.team1032.sehat5.TAG
-import com.team1032.sehat5.ui.theme.Brand
+import com.team1032.sehat5.ui.theme.Sehat
 import java.util.concurrent.Executors
 import kotlin.math.min
 
@@ -136,9 +136,9 @@ fun PoseCamera(front: Boolean, modifier: Modifier, onFrame: (PoseFrame, Long) ->
     }
 
     val tracked = bodyVisible(latest)
-    Box(modifier.clip(com.team1032.sehat5.ui.components.Card).border(6.dp, if (tracked) Brand.Ok else Brand.GlacierDeep, com.team1032.sehat5.ui.components.Card)) {
+    Box(modifier.clip(com.team1032.sehat5.ui.components.Card).border(6.dp, if (tracked) Sehat.colors.ok else Sehat.colors.outline, com.team1032.sehat5.ui.components.Card)) {
         AndroidView({ previewView }, Modifier.fillMaxSize())
-        val joint = Brand.Lemon
+        val joint = Sehat.colors.note
         Canvas(Modifier.fillMaxSize()) {
             if (latest.size < 33) return@Canvas
             // FIT_CENTER on a 3:4 upright stream: map normalised landmarks into the letterboxed picture.

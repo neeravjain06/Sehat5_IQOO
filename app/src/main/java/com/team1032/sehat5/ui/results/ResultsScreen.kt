@@ -145,8 +145,12 @@ private fun Tile(cap: Capacity, a: CapacityAssessment?, history: List<Measuremen
         modifier = Modifier.fillMaxWidth(),
     ) {
         Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text(stringResource(capName(cap)), style = MaterialTheme.typography.titleLarge, color = c.heading, modifier = Modifier.weight(1f))
+            // FlowRow: on a narrow phone the badge drops under the name instead of squeezing it letter by letter.
+            androidx.compose.foundation.layout.FlowRow(
+                Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.Start), verticalArrangement = Arrangement.spacedBy(6.dp),
+                itemVerticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(stringResource(capName(cap)), style = MaterialTheme.typography.titleLarge, color = c.heading)
                 when (a?.status) {
                     Status.NEEDS_ATTENTION -> Badge(stringResource(label), c.stop)
                     Status.WATCH -> Badge(stringResource(label), c.note, c.heading)

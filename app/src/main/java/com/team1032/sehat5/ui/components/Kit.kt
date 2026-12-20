@@ -232,9 +232,9 @@ fun CheckRow(label: String, on: Boolean, divider: Boolean, onToggle: (Boolean) -
     val c = Sehat.colors
     if (divider) HorizontalDivider(thickness = 2.dp, color = c.outline)
     Row(
-        Modifier.fillMaxWidth().heightIn(min = 72.dp)
+        Modifier.fillMaxWidth().heightIn(min = 64.dp)
             .toggleable(value = on, role = androidx.compose.ui.semantics.Role.Checkbox, onValueChange = onToggle)
-            .padding(horizontal = 20.dp, vertical = 12.dp),
+            .padding(horizontal = 20.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Text(label, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge, color = c.onBackground)

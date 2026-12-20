@@ -24,7 +24,7 @@
 | Grip (P1) | `Vibrator`/`VibratorManager` (`VibrationEffect`), accelerometer at the fastest rate | Above 200 Hz on Android 12+ needs `HIGH_SAMPLING_RATE_SENSORS` |
 | Perf | `BatteryManager` (+ `ACTION_BATTERY_CHANGED` temperature), `PowerManager.currentThermalStatus` (API 29+), `Debug.getPss()` | JSON export |
 | On-device LLM (P2) | **LiteRT-LM Android (Kotlin) API** with `litert-community/Gemma3-1B-IT` (`.litertlm`, about 530 MB, Gemma licence) | The MediaPipe LLM Inference API is maintenance-only, so don't use it. Side-load the model with adb. Only after the camera steps |
-| Fonts | Domine and Nunito Sans (OFL), bundled TTFs | No downloadable fonts (offline) |
+| Fonts | Domine and Atkinson Hyperlegible Next (OFL), bundled TTFs | No downloadable fonts (offline) |
 
 The team's USD 50 of AI credits are for development help only, not the app's core flow.
 

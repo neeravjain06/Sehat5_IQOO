@@ -58,6 +58,6 @@ The rules were notified on 14 Nov 2025, with obligations phasing in over 18 mont
 - `THIRD_PARTY.md` lists:
   - MediaPipe (Apache 2.0), Vosk with its Hindi model (Apache 2.0) and JNA
   - CameraX, Room and SQLCipher (check its licence)
-  - Domine and Nunito Sans (OFL)
+  - Domine and Atkinson Hyperlegible Next (OFL)
   - Gemma 3 (Gemma Terms of Use), if used at the final
   - any adapted sample code, with its source
