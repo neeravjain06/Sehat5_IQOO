@@ -3,12 +3,11 @@
      Needs a native read before the video (open item). -->
 <resources>
     <string name="app_name">सेहत5</string>
-    <string name="home_tagline">गिरने से पहले, कमज़ोरी पकड़ें।</string>
     <string name="screening_disclaimer">यह जाँच में मदद है, निदान नहीं।</string>
     <string name="demo_banner">डेमो डेटा, असली व्यक्ति नहीं</string>
 
     <string name="back">‹ पीछे</string>
-    <string name="hear_again">🔊 फिर से सुनें</string>
+    <string name="hear_again">फिर से सुनें</string>
     <string name="next">आगे</string>
     <string name="skip">छोड़ें</string>
     <string name="yes">हाँ</string>
@@ -136,8 +135,8 @@
         <item>फूल</item><item>दरवाज़ा</item><item>चावल</item>
         <item>पत्ता</item><item>खिड़की</item><item>दाल</item><item>पेड़</item><item>कुर्सी</item><item>रोटी</item>
     </string-array>
-    <string name="mem_learn_prompt">ये तीन शब्द याद रखिए। आख़िर में मैं पूछूँगी: %1$s, %2$s, %3$s। अब इन्हें मुझे दोहराकर सुनाइए।</string>
-    <string name="mem_learn_done">मैंने दोहरा दिए</string>
+    <string name="mem_learn_prompt">ये तीन शब्द याद रखिए। आख़िर में मैं पूछूँगी: %1$s, %2$s, %3$s।</string>
+    <string name="mem_learn_done">याद कर लिए</string>
     <string name="mem_recall_prompt">पहले मैंने आपको तीन शब्द बताए थे। वे कौन से थे? उन्हें छुएँ।</string>
     <string name="mem_recall_done">बस, इतने ही याद हैं</string>
     <string name="mem_month_prompt">अभी कौन सा महीना चल रहा है?</string>
@@ -288,7 +287,7 @@
     <string name="reminder_taken">ले ली</string>
     <string name="medtime_title">%1$s की दवा</string>
     <string name="medtime_prompt">%1$s, %2$s की दवा का समय हो गया है: %3$s। ले ली हो तो हां बोलिए या बटन दबाइए।</string>
-    <string name="medtime_thanks">शाबाश!</string>
+    <string name="medtime_thanks">शाबाश</string>
     <string name="medtime_later">बाद में (15 मिनट)</string>
     <string name="reminders_on">याद दिलाना चालू है।</string>
     <string name="reminders_off">याद दिलाना बंद है।</string>
@@ -382,14 +381,14 @@
     <string name="sheet_step2">कृपया इनके लिए पूरा ICOPE चरण 2 आकलन करें: %1$s।</string>
     <string name="sheet_footer">जाँच में मदद, निदान नहीं। Sehat5 ने फ़ोन पर %1$s को बनाया। पन्ना %2$d।</string>
     <string name="sheet_demo_mark">डेमो डेटा</string>
-    <string name="check_channel">हफ़्ते की जाँच की याद</string>
-    <string name="check_due_title">इस हफ़्ते की जाँच का समय</string>
+    <string name="check_channel">रोज़ की जाँच की याद</string>
+    <string name="check_due_title">आज की जाँच का समय</string>
     <string name="check_due_text">%1$s, लगभग पाँच मिनट लगेंगे। जब तैयार हों, Sehat5 खोलें।</string>
-    <string name="check_remind_weekly">हर हफ़्ते याद दिलाएँ</string>
-    <string name="check_reminder_is_on">हफ़्ते की जाँच की याद: चालू</string>
-    <string name="check_reminder_is_off">हफ़्ते की जाँच की याद: बंद</string>
-    <string name="check_reminder_turn_on">हफ़्ते की याद चालू करें</string>
-    <string name="check_reminder_turn_off">हफ़्ते की याद बंद करें</string>
+    <string name="check_remind_weekly">हर दिन याद दिलाएँ</string>
+    <string name="check_reminder_is_on">रोज़ की जाँच की याद: चालू</string>
+    <string name="check_reminder_is_off">रोज़ की जाँच की याद: बंद</string>
+    <string name="check_reminder_turn_on">रोज़ की याद चालू करें</string>
+    <string name="check_reminder_turn_off">रोज़ की याद बंद करें</string>
     <string name="sheet_reason_ok">व्यक्ति के अपने सामान्य स्तर जैसा।</string>
     <string name="sheet_reason_watch_change">पिछली जाँच में व्यक्ति के सामान्य स्तर से कम।</string>
     <string name="sheet_reason_watch_who">पिछली जाँच में WHO चरण 1 की सीमा से बाहर।</string>
@@ -509,7 +508,7 @@
     <string name="settings_mode_label">मोड</string>
     <string name="mode_short_asha">आशा</string>
     <string name="mode_short_family">परिवार</string>
-    <string name="settings_check_reminder_label">हफ़्ते की जाँच की याद</string>
+    <string name="settings_check_reminder_label">रोज़ की जाँच की याद</string>
     <string name="settings_demo_label">डेमो डेटा</string>
     <string name="settings_privacy_line">निजता के सवाल: %1$s</string>
 </resources>

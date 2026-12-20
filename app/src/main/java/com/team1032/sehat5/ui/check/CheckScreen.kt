@@ -60,7 +60,7 @@ private val stepTitles = mapOf(
 )
 
 /** Steps where the app talking over the mic or the earphones would spoil the measurement. */
-// memory_learn has its own "hear the words again" button, which also listens again.
+// memory_learn has its own "hear the words again" button.
 private val NO_REPLAY = setOf("room", "hearing", "memory_learn")
 
 @Composable

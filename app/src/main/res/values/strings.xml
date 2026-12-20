@@ -2,13 +2,12 @@
 <!-- English. Hindi (the default the app opens in) is in values-hi/. Add every string to both. -->
 <resources>
     <string name="app_name">Sehat5</string>
-    <string name="home_tagline">Catch the decline, not the fall.</string>
     <string name="screening_disclaimer">Screening aid, not a diagnosis.</string>
     <string name="demo_banner">Demo data, not a real person</string>
 
     <!-- common -->
     <string name="back">‹ Back</string>
-    <string name="hear_again">🔊 Hear again</string>
+    <string name="hear_again">Hear again</string>
     <string name="next">Next</string>
     <string name="skip">Skip</string>
     <string name="yes">Yes</string>
@@ -147,8 +146,8 @@
         <item>flower</item><item>door</item><item>rice</item>
         <item>leaf</item><item>window</item><item>lentils</item><item>tree</item><item>chair</item><item>roti</item>
     </string-array>
-    <string name="mem_learn_prompt">Please remember these three words. I will ask for them at the end: %1$s, %2$s, %3$s. Say them back to me now.</string>
-    <string name="mem_learn_done">I\'ve said them</string>
+    <string name="mem_learn_prompt">Please remember these three words. I will ask for them at the end: %1$s, %2$s, %3$s.</string>
+    <string name="mem_learn_done">I have them in mind</string>
     <string name="mem_recall_prompt">Earlier I told you three words. Which were they? Tap them.</string>
     <string name="mem_recall_done">That\'s all I remember</string>
     <string name="mem_month_prompt">Which month is it now?</string>
@@ -308,7 +307,7 @@
     <string name="reminder_taken">Taken</string>
     <string name="medtime_title">%1$s medicines</string>
     <string name="medtime_prompt">%1$s, it is time for your %2$s medicines: %3$s. If you have taken them, tap the button.</string>
-    <string name="medtime_thanks">Well done!</string>
+    <string name="medtime_thanks">Well done</string>
     <string name="medtime_later">Later (15 minutes)</string>
     <string name="reminders_on">Reminders are on.</string>
     <string name="reminders_off">Reminders are off.</string>
@@ -402,14 +401,14 @@
     <string name="sheet_step2">Please consider a full ICOPE Step 2 assessment for: %1$s.</string>
     <string name="sheet_footer">Screening aid, not a diagnosis. Made on the phone by Sehat5 on %1$s. Page %2$d.</string>
     <string name="sheet_demo_mark">DEMO DATA</string>
-    <string name="check_channel">Weekly check reminder</string>
-    <string name="check_due_title">Time for this week\'s check</string>
+    <string name="check_channel">Daily check reminder</string>
+    <string name="check_due_title">Time for today\'s check</string>
     <string name="check_due_text">%1$s, it takes about five minutes. Open Sehat5 when you are ready.</string>
-    <string name="check_remind_weekly">Remind me every week</string>
-    <string name="check_reminder_is_on">Weekly check reminder: on</string>
-    <string name="check_reminder_is_off">Weekly check reminder: off</string>
-    <string name="check_reminder_turn_on">Turn on the weekly reminder</string>
-    <string name="check_reminder_turn_off">Turn off the weekly reminder</string>
+    <string name="check_remind_weekly">Remind me every day</string>
+    <string name="check_reminder_is_on">Daily check reminder: on</string>
+    <string name="check_reminder_is_off">Daily check reminder: off</string>
+    <string name="check_reminder_turn_on">Turn on the daily reminder</string>
+    <string name="check_reminder_turn_off">Turn off the daily reminder</string>
     <string name="sheet_reason_ok">In line with the person\'s own usual level.</string>
     <string name="sheet_reason_watch_change">Below the person\'s usual level on the latest check.</string>
     <string name="sheet_reason_watch_who">Outside the WHO Step 1 range on the latest check.</string>
@@ -529,7 +528,7 @@
     <string name="settings_mode_label">Mode</string>
     <string name="mode_short_asha">ASHA</string>
     <string name="mode_short_family">Family</string>
-    <string name="settings_check_reminder_label">Weekly check reminder</string>
+    <string name="settings_check_reminder_label">Daily check reminder</string>
     <string name="settings_demo_label">Demo data</string>
     <string name="settings_privacy_line">Privacy questions: %1$s</string>
 </resources>

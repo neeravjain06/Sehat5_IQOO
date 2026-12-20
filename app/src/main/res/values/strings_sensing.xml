@@ -46,7 +46,7 @@
     <string name="din_listen">Listen…</string>
     <string name="din_tap">Tap the three numbers you heard, then Done.</string>
     <string name="din_replay">Hear it once more</string>
-    <string name="din_erase">⌫  Erase last</string>
+    <string name="din_erase">Erase last</string>
     <string name="din_ok">Done</string>
     <string name="din_done">Thank you. That\'s the listening done.</string>
     <string name="din_no_voice">The listening test can\'t run on this phone right now, so we will skip it. It never counts against you.</string>

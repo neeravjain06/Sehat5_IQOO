@@ -88,7 +88,7 @@ private fun ShareToggle(on: Boolean, onToggle: (Boolean) -> Unit) {
         modifier = Modifier.fillMaxWidth().toggleable(value = on, role = Role.Checkbox, onValueChange = onToggle),
     ) {
         Row(
-            Modifier.heightIn(min = 72.dp).padding(horizontal = 20.dp, vertical = 16.dp),
+            Modifier.heightIn(min = 64.dp).padding(horizontal = 20.dp, vertical = 16.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(16.dp),
         ) {

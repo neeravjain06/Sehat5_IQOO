@@ -7,12 +7,12 @@ import java.time.ZoneId
 import java.time.temporal.ChronoUnit
 
 /**
- * When the next weekly check is due (PRD §3: weekly in Family mode). Pure, so it is unit-tested.
- * The due day is 7 calendar days after the last check; the reminder rings once that day at
+ * When the next check is due (daily in Family mode; the product owner changed this from the PRD's weekly on 12-20). Pure, so it is unit-tested.
+ * The due day is [CADENCE_DAYS] calendar day after the last check; the reminder rings once that day at
  * [minuteOfDay], and once a day after that until a check is done. Nobody is nagged twice a day.
  */
 object CheckDue {
-    const val CADENCE_DAYS = 7L
+    const val CADENCE_DAYS = 1L
 
     /** 9:00, an hour after the default morning medicine time, so the two don't ring together. */
     const val DEFAULT_MINUTE = 9 * 60

@@ -1,5 +1,6 @@
 package com.team1032.sehat5.ui.meds
 
+import androidx.compose.ui.unit.dp
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -50,7 +51,10 @@ fun TodayMeds(c: AppContainer, personId: Long) {
             val due = at == null || nowMin >= at - 60
             ElderRow(label) {
                 when {
-                    taken -> Text("✓ " + stringResource(R.string.meds_taken), style = MaterialTheme.typography.titleLarge, color = c2.ok)
+                    taken -> androidx.compose.foundation.layout.Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically, horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp)) {
+                        com.team1032.sehat5.ui.components.TickIcon(ink = c2.ok)
+                        Text(stringResource(R.string.meds_taken), style = MaterialTheme.typography.titleLarge, color = c2.ok)
+                    }
                     due -> {
                         val desc = stringResource(R.string.meds_slot_mark, label)
                         BigButton(stringResource(R.string.meds_mark), { c.scope.launch { c.reminders.markTaken(personId, slot, today) } },
