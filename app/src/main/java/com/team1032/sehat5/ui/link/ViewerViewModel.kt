@@ -14,8 +14,12 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 
-/** Family-member phone: opens update files, asks for the code once, imports. Never throws to the UI. */
-class ViewerViewModel(private val c: AppContainer) : ViewModel() {
+/**
+ * Opens update files, asks for the code once, imports. Never throws to the UI.
+ * [single] = true: a family-member phone that follows one elder. false: an ASHA phone, where every elder who
+ * sends from their phone joins her list (nobody is dropped) and her own visit checks stay (see LinkMerge).
+ */
+class ViewerViewModel(private val c: AppContainer, private val single: Boolean = true) : ViewModel() {
     private val _pending = MutableStateFlow<ByteArray?>(null)
     val pending: StateFlow<ByteArray?> = _pending
     private val _message = MutableStateFlow<Int?>(null)
@@ -50,8 +54,9 @@ class ViewerViewModel(private val c: AppContainer) : ViewModel() {
         if (key == null) { _message.value = R.string.viewer_bad_code; return }
         viewModelScope.launch {
             try {
-                val id = c.health.connectIncoming(key, System.currentTimeMillis())
-                c.settings.update { it.copy(activePersonId = id) }
+                val id = c.health.connectIncoming(key, System.currentTimeMillis(), single)
+                // An ASHA keeps checking whoever is active; a blank "waiting" person never becomes active.
+                if (single) c.settings.update { it.copy(activePersonId = id) }
                 onConnected(id)
             } catch (e: Exception) { Log.w(TAG, "link: connect failed", e); _message.value = R.string.viewer_connect_failed }
         }
@@ -61,7 +66,7 @@ class ViewerViewModel(private val c: AppContainer) : ViewModel() {
 
     private suspend fun import(bytes: ByteArray, key: ByteArray, onImported: (Long) -> Unit) {
         try {
-            when (val r = c.health.importUpdate(bytes, key, System.currentTimeMillis())) {
+            when (val r = c.health.importUpdate(bytes, key, System.currentTimeMillis(), single)) {
                 is ImportResult.Imported -> {
                     _pending.value = null
                     c.settings.update { it.copy(activePersonId = r.personId) }
@@ -70,6 +75,7 @@ class ViewerViewModel(private val c: AppContainer) : ViewModel() {
                     onImported(r.personId)
                 }
                 ImportResult.AlreadyHave -> { _pending.value = null; _message.value = R.string.viewer_already }
+                is ImportResult.Paused -> { _pending.value = null; _message.value = R.string.asha_import_paused }
             }
         } catch (e: LinkError.WrongCode) {
             _message.value = R.string.viewer_wrong_code

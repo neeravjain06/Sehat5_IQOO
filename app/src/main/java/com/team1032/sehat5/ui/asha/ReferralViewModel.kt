@@ -39,7 +39,8 @@ data class ReferralState(
 
 /**
  * ASHA referral list (PRD P0 #10): everyone whose latest checks give an ASHA referral (any WHO flag,
- * PRD §6). Built over all people on the phone, so P1 multi-profile needs no rework.
+ * PRD §6). Built over all people on the phone, so P1 multi-profile needs no rework. Elders who send their
+ * own checks from their phone are listed like everyone else; their self-checks only stay out of the impact card.
  */
 class ReferralViewModel(private val c: AppContainer, private val now: () -> Long = System::currentTimeMillis) : ViewModel() {
     private val sent = MutableStateFlow(0)  // bumps after each referral so "sent" shows at once
@@ -63,10 +64,11 @@ class ReferralViewModel(private val c: AppContainer, private val now: () -> Long
         val demoIds = people.filter { it.isDemo }.map { it.id }.toSet()
         val sessions = c.health.allSessions()
         val alerts = c.health.allAlerts()
+        val linked = c.health.incomingLinks().map { it.personId }.toSet()  // elders who send from their own phone
         ReferralState(
             loaded = true, rows = rows,
-            last30 = Impact.compute(sessions, alerts, demoIds, since = t - 30 * Impact.DAY_MS),
-            allTime = Impact.compute(sessions, alerts, demoIds),
+            last30 = Impact.compute(sessions, alerts, demoIds, since = t - 30 * Impact.DAY_MS, linkedIds = linked),
+            allTime = Impact.compute(sessions, alerts, demoIds, linkedIds = linked),
             anyDemo = demoIds.isNotEmpty(),
         )
     }.stateIn(viewModelScope, SharingStarted.Eagerly, ReferralState())

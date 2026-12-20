@@ -87,7 +87,7 @@ Cloud accounts, doctor dashboards, wearables, iOS, diagnosing any condition, and
 
 **Moved into Round 2 (Sahil, 18 Dec):** medicines — list (names + times), polypharmacy review nudge (5+ a day), spoken reminders with "taken", strip expiry check by camera, prescription reading (experimental). See COMPLIANCE §2.
 
-**Added in Round 2 (Neerav, 19 Dec):** family link. A third onboarding role, *Family member*, pastes a one-time code from the elder's phone (Settings → Family member's phone) and then opens encrypted update files the elder sends after each check. It sees read-only Results and the doctor PDF; no checks, no reminders. Offline, no server. See COMPLIANCE §1.
+**Added in Round 2 (Neerav, 19 Dec):** family link. A third onboarding role, *Family member*, pastes a one-time code from the elder's phone (Settings → Family member's phone) and then opens encrypted update files the elder sends after each check. It sees read-only Results and the doctor PDF; no checks, no reminders. Offline, no server. See COMPLIANCE §1. **20 Dec:** an ASHA phone can receive the same code and files (People → *Add a person from their phone*): the elder joins her list and referral list, her own visit checks are kept on each import, and the elder's self-checks never count toward her impact numbers.
 
 ## 5. Functional requirements and acceptance criteria
 

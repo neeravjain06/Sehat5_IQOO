@@ -59,6 +59,20 @@ class ImpactTest {
         assertNull(Impact.doneAt(a, lastCheckAt = (90.0 * day).toLong()))  // flagged again after the visit: open
     }
 
+    /** Elder 4 checks at home and sends files; only the ASHA's own visit to them counts, never their self-checks. */
+    @Test fun selfChecksFromAPhoneDoNotCount() {
+        val linked = sessions + listOf(
+            check(4, 91.0, 900).copy(mode = "FAMILY"), check(4, 92.0, 900).copy(mode = "FAMILY"),
+            check(4, 93.0, 420).copy(mode = "ASHA"),
+        )
+        val n = Impact.compute(linked, alerts, demoIds = setOf(7, 9), linkedIds = setOf(4))
+        assertEquals(4, n.eldersScreened)            // 1, 2, 3 and the visit to 4
+        assertEquals(5, n.checks)
+        assertEquals(6.0, n.medianMinutes!!, 1e-9)  // 240, 300, 360, 420, 600 s: the 900 s self-checks stay out
+        // Without the link (an ordinary person on this phone) every finished check counts, as before.
+        assertEquals(7, Impact.compute(linked, alerts, demoIds = setOf(7, 9)).checks)
+    }
+
     @Test fun medianOdd() = assertEquals(3.0, Impact.median(listOf(5, 1, 3))!!, 0.0)
 
     /** 00:30 and 23:30 on one Indian day fall on two UTC days; it is still one referral. */

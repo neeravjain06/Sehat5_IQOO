@@ -42,6 +42,7 @@ interface CheckDao {
     fun observeMeasurements(personId: Long): Flow<List<MeasurementEntity>>
 
     @Query("DELETE FROM check_session WHERE personId = :personId") suspend fun deleteSessionsFor(personId: Long)
+    @Query("DELETE FROM check_session WHERE id IN (:ids)") suspend fun deleteSessions(ids: List<Long>)
     @Query("DELETE FROM baseline_reset WHERE personId = :personId") suspend fun deleteResetsFor(personId: Long)
 
     @Insert suspend fun insertReset(r: BaselineResetEntity): Long

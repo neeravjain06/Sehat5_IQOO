@@ -26,6 +26,8 @@ import kotlinx.coroutines.flow.map
 sealed interface ImportResult {
     data class Imported(val personId: Long) : ImportResult
     object AlreadyHave : ImportResult
+    /** ASHA phone: this person withdrew on this phone; nothing was added until they agree again. */
+    data class Paused(val personId: Long) : ImportResult
 }
 
 class HealthRepo(private val db: Sehat5Database) {
@@ -115,13 +117,16 @@ class HealthRepo(private val db: Sehat5Database) {
         LinkCode.format(key)
     }
 
-    /** Viewer phone: store the pasted code against a blank placeholder person; the first import fills it in. */
-    suspend fun connectIncoming(key: ByteArray, now: Long): Long = db.withTransaction {
+    /**
+     * Store a pasted code against a blank placeholder person; the first import fills it in. [single]: a family
+     * phone follows one elder (everyone else is dropped); an ASHA phone (false) keeps all her people.
+     */
+    suspend fun connectIncoming(key: ByteArray, now: Long, single: Boolean = true): Long = db.withTransaction {
         val id = LinkFile.linkId(key)
         db.links().get(id)?.let { if (it.outgoing) throw LinkError.WrongCode else return@withTransaction it.personId } // own code
         val pid = db.persons().insert(PersonEntity(name = "", age = 0, sex = "", heightCm = null, weightKg = null, consentAt = null, createdAt = now))
         db.links().insert(LinkEntity(id, pid, key, outgoing = false, createdAt = now))
-        dropOthers(pid)
+        if (single) dropOthers(pid)
         pid
     }
 
@@ -132,6 +137,8 @@ class HealthRepo(private val db: Sehat5Database) {
     private suspend fun dropOthers(keep: Long) = db.persons().all().filter { it.id != keep }.forEach { db.persons().delete(it.id) }
 
     suspend fun incomingLink(personId: Long): LinkEntity? = db.links().incoming().firstOrNull { it.personId == personId }
+    /** Every code this phone receives from (an ASHA phone has one per elder who sends from their phone). */
+    suspend fun incomingLinks(): List<LinkEntity> = db.links().incoming()
 
     /** Viewer phone: remove a followed person; the family_link row cascades. */
     suspend fun deletePerson(id: Long) = db.persons().delete(id)
@@ -160,14 +167,20 @@ class HealthRepo(private val db: Sehat5Database) {
         return db.links().incoming().firstOrNull { it.linkId == id }?.key
     }
 
-    /** Throws [com.team1032.sehat5.link.LinkError] for a wrong code or a file that is not an update. */
-    suspend fun importUpdate(file: ByteArray, key: ByteArray, now: Long): ImportResult {
+    /**
+     * Throws [com.team1032.sehat5.link.LinkError] for a wrong code or a file that is not an update (a file this
+     * phone sent itself is a wrong code). [single] = true (family phone): the file replaces everything about the
+     * elder and every other person is dropped. false (ASHA phone): other people stay, and [LinkMerge] keeps her
+     * own visit checks, resets made here, and a withdrawal made here.
+     */
+    suspend fun importUpdate(file: ByteArray, key: ByteArray, now: Long, single: Boolean = true): ImportResult {
         val snap = SnapshotCodec.decode(LinkFile.open(key, file))
         return db.withTransaction {
             val linkId = LinkFile.linkId(key)
             val link = db.links().get(linkId)
             if (link?.outgoing == true) throw LinkError.WrongCode // a file this phone sent, never an incoming one
             if (link != null && !isNewer(snap.exportedAt, link.lastImportedAt)) return@withTransaction ImportResult.AlreadyHave
+            if (!single) return@withTransaction mergeForAsha(snap, link, linkId, key, now)
             val local = if (link != null) {
                 db.persons().update(snap.person.copy(id = link.personId, withdrawnAt = null))
                 link.personId
@@ -180,18 +193,50 @@ class HealthRepo(private val db: Sehat5Database) {
             db.checks().deleteSessionsFor(local) // cascades measurements
             db.checks().deleteResetsFor(local)
             db.meds().deleteAllFor(local) // cascades doses
-            val sessionMap = HashMap<Long, Long>()
-            snap.sessions.forEach { sessionMap[it.id] = db.checks().insertSession(it.copy(id = 0, personId = local)) }
-            // A measurement whose session is missing would break the FK; skip it.
-            db.checks().insertMeasurements(snap.measurements.mapNotNull { m ->
-                sessionMap[m.sessionId]?.let { m.copy(id = 0, personId = local, sessionId = it) }
-            })
+            insertChecks(local, snap.sessions, snap)
             snap.resets.forEach { db.checks().insertReset(it.copy(id = 0, personId = local)) }
-            val medMap = HashMap<Long, Long>()
-            snap.medicines.forEach { medMap[it.id] = db.meds().insert(it.copy(id = 0, personId = local)) }
-            snap.doses.forEach { d -> medMap[d.medicineId]?.let { db.meds().logDose(d.copy(id = 0, medicineId = it)) } }
+            insertMedicines(local, snap)
             db.links().setImported(linkId, snap.exportedAt)
             ImportResult.Imported(local)
         }
+    }
+
+    /** ASHA phone, inside the import transaction: the rule is in [LinkMerge]. */
+    private suspend fun mergeForAsha(snap: Snapshot, link: LinkEntity?, linkId: String, key: ByteArray, now: Long): ImportResult {
+        val existing = link?.let { db.persons().get(it.personId) }
+        if (existing?.withdrawnAt != null) return ImportResult.Paused(existing.id)
+        val local = if (existing != null) {
+            db.persons().update(LinkMerge.person(existing, snap.person))
+            existing.id
+        } else {
+            // A link row always has its person (the FK cascades), so no link here means a code typed at the file.
+            val id = db.persons().insert(snap.person.copy(id = 0, withdrawnAt = null))
+            db.links().insert(LinkEntity(linkId, id, key, outgoing = false, createdAt = now))
+            id
+        }
+        LinkMerge.replacedSessions(db.checks().sessionsFor(local)).chunked(500).forEach { db.checks().deleteSessions(it) } // cascades measurements
+        insertChecks(local, LinkMerge.incomingSessions(snap.sessions), snap)
+        LinkMerge.newResets(db.checks().resetsFor(local), snap.resets).forEach { db.checks().insertReset(it.copy(id = 0, personId = local)) }
+        if (LinkMerge.replacesMedicines(snap.medicines)) {
+            db.meds().deleteAllFor(local) // cascades doses
+            insertMedicines(local, snap)
+        }
+        db.links().setImported(linkId, snap.exportedAt)
+        return ImportResult.Imported(local)
+    }
+
+    private suspend fun insertChecks(local: Long, sessions: List<CheckSessionEntity>, snap: Snapshot) {
+        val sessionMap = HashMap<Long, Long>()
+        sessions.forEach { sessionMap[it.id] = db.checks().insertSession(it.copy(id = 0, personId = local)) }
+            // A measurement whose session is missing would break the FK; skip it.
+        db.checks().insertMeasurements(snap.measurements.mapNotNull { m ->
+            sessionMap[m.sessionId]?.let { m.copy(id = 0, personId = local, sessionId = it) }
+        })
+    }
+
+    private suspend fun insertMedicines(local: Long, snap: Snapshot) {
+        val medMap = HashMap<Long, Long>()
+        snap.medicines.forEach { medMap[it.id] = db.meds().insert(it.copy(id = 0, personId = local)) }
+        snap.doses.forEach { d -> medMap[d.medicineId]?.let { db.meds().logDose(d.copy(id = 0, medicineId = it)) } }
     }
 }

@@ -44,12 +44,17 @@ import com.team1032.sehat5.ui.components.ElderScreen
 import com.team1032.sehat5.ui.components.Para
 import com.team1032.sehat5.ui.consent.ConsentScreen
 import com.team1032.sehat5.core.model.Mode
+import com.team1032.sehat5.ui.asha.FromPhoneConnectedScreen
+import com.team1032.sehat5.ui.asha.FromPhoneListScreen
+import com.team1032.sehat5.ui.asha.FromPhoneNoticeScreen
 import com.team1032.sehat5.ui.asha.PeopleScreen
 import com.team1032.sehat5.ui.asha.ReferralScreen
 import com.team1032.sehat5.ui.asha.ReferralViewModel
 import com.team1032.sehat5.core.data.db.MedicineEntity
 import com.team1032.sehat5.ui.home.HomeScreen
+import com.team1032.sehat5.ui.link.EnterCodeScreen
 import com.team1032.sehat5.ui.link.FamilyLinkScreen
+import com.team1032.sehat5.ui.link.ViewerViewModel
 import com.team1032.sehat5.ui.link.shareUpdate
 import com.team1032.sehat5.ui.meds.MedicineTimeScreen
 import com.team1032.sehat5.ui.meds.MedicinesScreen
@@ -106,9 +111,10 @@ private fun AppMain(pendingMed: Pair<Int, Int>?, onMedHandled: () -> Unit, pendi
     }
     // An update file opened from another app waits through onboarding, then goes to whoever can take it.
     if (s.viewer) { com.team1032.sehat5.ui.link.ViewerNav(c, s, person, incoming = pendingUpdate, onIncomingHandled = onUpdateHandled); return }
-    if (s.mode == Mode.ASHA) com.team1032.sehat5.ui.link.AshaIncoming(c, pendingUpdate, onUpdateHandled)
-    else com.team1032.sehat5.ui.link.ElderPhoneIncoming(pendingUpdate, onUpdateHandled)
+    if (s.mode != Mode.ASHA) com.team1032.sehat5.ui.link.ElderPhoneIncoming(pendingUpdate, onUpdateHandled)
     val p = person ?: return Box(Modifier.fillMaxSize())
+    // ASHA phone: an update file picked inside the app goes the same way as one opened from WhatsApp/Files.
+    var pickedUpdate by remember { mutableStateOf<android.net.Uri?>(null) }
 
     val nav = rememberNavController()
     val ctx = LocalContext.current
@@ -127,11 +133,12 @@ private fun AppMain(pendingMed: Pair<Int, Int>?, onMedHandled: () -> Unit, pendi
     if (demo) DemoBanner(Modifier.statusBarsPadding())
     val route = nav.currentBackStackEntryAsState().value?.destination?.route
     val family by rememberGuideFamily(c.health, p.id, demo, route)
+    Box(Modifier.weight(1f).then(if (demo) Modifier.consumeWindowInsets(WindowInsets.statusBars) else Modifier)) {
     GuideHost(
         route = route, visible = Guide.visibleOn(route, withdrawn), asha = s.mode == Mode.ASHA, family = family,
         asr = c.asr, mic = s.language != "en", hasChecks = lastCheckAt != null,
         onGo = nav::guideTo, onCall = { dialFamily(ctx, it) },
-        modifier = Modifier.weight(1f).then(if (demo) Modifier.consumeWindowInsets(WindowInsets.statusBars) else Modifier),
+        modifier = Modifier.fillMaxSize(),
     ) {
     NavHost(nav, startDestination = "home",
         enterTransition = { com.team1032.sehat5.ui.components.NavMotion.enter }, exitTransition = { com.team1032.sehat5.ui.components.NavMotion.exit },
@@ -225,8 +232,23 @@ private fun AppMain(pendingMed: Pair<Int, Int>?, onMedHandled: () -> Unit, pendi
             MedicineTimeScreen(c, p.id, p.name, slot, day, onDone = { nav.back("medtime/{slot}/{day}") })
         }
         composable("people") {
-            PeopleScreen(c, p.id, onPick = { id -> app.setActive(id); nav.back("people") }, onAdd = { nav.go("add_person") }, onBack = { nav.back("people") })
+            PeopleScreen(c, p.id, onPick = { id -> app.setActive(id); nav.back("people") }, onAdd = { nav.go("add_person") }, onBack = { nav.back("people") },
+                onAddFromPhone = { nav.go("from_phone_notice") }, onFromPhone = { nav.go("from_phone") })
         }
+        // ASHA: elders who check at home and send updates from their own phone (family link).
+        composable("from_phone") {
+            FromPhoneListScreen(c, onAdd = { nav.go("from_phone_notice") }, onOpenFile = { pickedUpdate = it }, onBack = { nav.back("from_phone") })
+        }
+        composable("from_phone_notice") {
+            FromPhoneNoticeScreen(onAgree = { nav.go("from_phone_code") }, onBack = { nav.back("from_phone_notice") })
+        }
+        composable("from_phone_code") {
+            val vm: ViewerViewModel = viewModel { ViewerViewModel(c, single = false) }
+            val msg by vm.message.collectAsState()
+            EnterCodeScreen(msg, onNext = { t -> vm.onConnect(t) { nav.navigate("from_phone_done") { popUpTo("from_phone_notice") { inclusive = true } } } },
+                onBack = { nav.back("from_phone_code") })
+        }
+        composable("from_phone_done") { FromPhoneConnectedScreen(onDone = { nav.back("from_phone_done") }) }
         composable("add_person") {
             val ob: OnboardingViewModel = viewModel { OnboardingViewModel(c, addPerson = true) }
             OnboardingFlow(ob, onFinished = { nav.popBackStack("home", inclusive = false) }, onCancel = { nav.back("add_person") })
@@ -253,6 +275,14 @@ private fun AppMain(pendingMed: Pair<Int, Int>?, onMedHandled: () -> Unit, pendi
             FamilyLinkScreen(c, p.id, p.name, onBack = { nav.back("family_link") })
         }
     }
+    }
+    // Drawn over the app (guide included) while an elder's update is being added; nothing when idle.
+    if (s.mode == Mode.ASHA) com.team1032.sehat5.ui.link.AshaIncoming(
+        c, pendingUpdate ?: pickedUpdate,
+        onHandled = { if (pendingUpdate != null) onUpdateHandled() else pickedUpdate = null },
+        // The active person is now the elder whose update came in: any screen about someone else is stale.
+        onAdded = { results -> nav.popBackStack("home", inclusive = false); if (results) nav.go("results") },
+    )
     }
     }
 }
