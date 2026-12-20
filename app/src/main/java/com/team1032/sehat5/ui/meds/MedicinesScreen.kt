@@ -25,6 +25,8 @@ import com.team1032.sehat5.R
 import com.team1032.sehat5.core.data.db.Slots
 import com.team1032.sehat5.meds.MedicineReview
 import com.team1032.sehat5.ui.components.BigButton
+import com.team1032.sehat5.ui.guide.GuideTarget
+import com.team1032.sehat5.ui.guide.guideTarget
 import com.team1032.sehat5.ui.components.ChoiceTile
 import com.team1032.sehat5.ui.components.ElderScreen
 import com.team1032.sehat5.ui.components.ElderTextField
@@ -76,8 +78,8 @@ fun MedicinesScreen(vm: MedsViewModel, onBack: () -> Unit, onScan: () -> Unit, o
         SlotPicker(slots) { slots = it }
         BigButton(stringResource(R.string.meds_add), { vm.add(name, slots); name = ""; slots = 0 }, enabled = name.isNotBlank() && slots != 0)
         BigButton(stringResource(R.string.meds_scan_prescription), onScan, outlined = true)
-        BigButton(stringResource(R.string.strip_check_title), onStrip, outlined = true)
-        BigButton(stringResource(R.string.meds_times), onTimes, outlined = true)
+        BigButton(stringResource(R.string.strip_check_title), onStrip, Modifier.guideTarget(GuideTarget.STRIP_DATE), outlined = true)
+        BigButton(stringResource(R.string.meds_times), onTimes, Modifier.guideTarget(GuideTarget.REMINDER_TIMES), outlined = true)
 
         if (meds.isEmpty()) {
             Text(stringResource(R.string.meds_count_q), style = MaterialTheme.typography.titleLarge, color = Sehat.colors.heading)

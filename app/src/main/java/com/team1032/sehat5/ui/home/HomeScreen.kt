@@ -26,6 +26,8 @@ import androidx.compose.ui.unit.dp
 import com.team1032.sehat5.R
 import com.team1032.sehat5.core.data.db.PersonEntity
 import com.team1032.sehat5.ui.components.BigButton
+import com.team1032.sehat5.ui.guide.GuideTarget
+import com.team1032.sehat5.ui.guide.guideTarget
 import com.team1032.sehat5.ui.components.Card
 import com.team1032.sehat5.ui.components.ElderCard
 import com.team1032.sehat5.ui.components.ElderScreen
@@ -63,6 +65,7 @@ fun HomeScreen(
         speak = listOfNotNull(hello, next?.let { "${it.label} ${it.key}. ${it.sub}" }).joinToString(". "),
         headerExtra = { ThemeCord(onToggleTheme) },
         primary = stringResource(R.string.home_start) to onStart,
+        primaryModifier = Modifier.guideTarget(GuideTarget.START_CHECK),
         secondary = stringResource(R.string.home_results) to onResults,
     ) {
         if (asha) CheckingNow(person.name, lastCheckAt) else next?.let { NextCheckCard(it) }

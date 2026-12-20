@@ -1,5 +1,6 @@
 package com.team1032.sehat5.ui.results
 
+import com.team1032.sehat5.ui.guide.guideTarget
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.height
@@ -96,7 +97,7 @@ fun ResultsScreen(vm: ResultsViewModel, onBack: () -> Unit, onSendUpdate: (() ->
             ElderCard { Text(stringResource(R.string.meds_week, taken, expected), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(20.dp)) }
         }
         onSendUpdate?.let { BigButton(stringResource(R.string.link_send_update), it, outlined = true) }
-        if (s.history.isNotEmpty()) com.team1032.sehat5.alerts.DoctorSheetButton(com.team1032.sehat5.ui.container(), vm.person.id)
+        if (s.history.isNotEmpty()) com.team1032.sehat5.alerts.DoctorSheetButton(com.team1032.sehat5.ui.container(), vm.person.id, modifier = androidx.compose.ui.Modifier.guideTarget(com.team1032.sehat5.ui.guide.GuideTarget.DOCTOR_SHEET))
         Text(stringResource(R.string.screening_disclaimer), style = MaterialTheme.typography.bodyLarge, color = Sehat.colors.muted,
             textAlign = androidx.compose.ui.text.style.TextAlign.Center, modifier = Modifier.fillMaxWidth())
     }
