@@ -57,7 +57,7 @@
     <string name="consent_not_now">Not now</string>
     <string name="consent_declined">That\'s fine. Nothing has been saved. You can start again any time.</string>
     <!-- TODO(Sahil): the team email for privacy questions (COMPLIANCE §1 grievance). Not translated. -->
-    <string name="privacy_contact" translatable="false">TEAM EMAIL TBD</string>
+    <string name="privacy_contact" translatable="false">sahilsadhwani25@gmail.com</string>
 
     <!-- onboarding: profile -->
     <string name="ob_profile_title">About the elder</string>
