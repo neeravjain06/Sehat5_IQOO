@@ -2,10 +2,10 @@ package com.team1032.sehat5.ui.guide
 
 /** What the helper is doing. Pure, so every step is unit-tested without a screen. */
 sealed interface GuideState {
-    /** Only the strip is showing. */
+    /** Only the floating bear is showing. */
     data object Closed : GuideState
 
-    /** The sheet is open. [misses]: times in a row the answer was not understood. */
+    /** The popup is open. [misses]: times in a row the answer was not understood. */
     data class Open(val more: Boolean = false, val listening: Boolean = false, val misses: Int = 0) : GuideState {
         /** Say "didn't catch that" and offer the mic again. */
         val unsure: Boolean get() = !listening && misses > 0
@@ -32,11 +32,14 @@ fun GuideState.showMore(more: Boolean): GuideState = if (this is GuideState.Open
 /** The mic button. Ignored once only taps are offered. */
 fun GuideState.listen(): GuideState = if (this is GuideState.Open && !tapsOnly) copy(listening = true) else this
 
-/** The mic closed without a usable answer. Ignored if the person has already tapped or closed the sheet. */
+/** The mic closed without a usable answer. Ignored if the person has already tapped or closed the popup. */
 fun GuideState.notUnderstood(): GuideState =
     if (this is GuideState.Open && listening) copy(listening = false, misses = misses + 1) else this
 
-/** A choice by tap or voice. Only an open sheet can choose, so a late voice answer does nothing. */
+/** The mic was refused: don't ask for speech again, they choose by tapping. */
+fun GuideState.micRefused(): GuideState = if (this is GuideState.Open) copy(listening = false, misses = GuideState.MAX_MISSES) else this
+
+/** A choice by tap or voice. Only an open popup can choose, so a late voice answer does nothing. */
 fun GuideState.choose(intent: GuideIntent): Pair<GuideState, GuideAction?> {
     if (this !is GuideState.Open) return this to null
     val route = intent.route ?: return GuideState.Closed to GuideAction.CallFamily

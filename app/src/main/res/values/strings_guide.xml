@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The floating helper (ui/guide). Keep both languages in step. -->
+<resources>
+    <string name="guide_help">Need help?</string>
+    <string name="guide_help_desc">Need help? Ask me</string>
+    <string name="guide_move">Move to the other side</string>
+    <string name="guide_question">What would you like to do?</string>
+    <string name="guide_more_question">More choices</string>
+    <string name="guide_more">See more</string>
+    <string name="guide_back">Back</string>
+    <string name="guide_close">Close</string>
+    <string name="guide_hear">Hear again</string>
+    <string name="guide_talk">Say it aloud</string>
+    <string name="guide_talk_again">Say it again</string>
+    <string name="guide_listening">Listening…</string>
+    <string name="guide_listen_title">Speak now</string>
+    <string name="guide_listen_hint">For example: “medicine”, “results”, “doctor”</string>
+    <string name="guide_unsure_title">I did not understand</string>
+    <string name="guide_unsure_body">Say it again, or choose below.</string>
+    <string name="guide_taps_title">Please choose below</string>
+    <string name="guide_demo_call">This is demo data, so no call is made.</string>
+    <string name="guide_check">Do my check</string>
+    <string name="guide_medicines">My medicines</string>
+    <string name="guide_results">My results</string>
+    <string name="guide_call">Call my family</string>
+    <string name="guide_strip">Check a medicine’s date</string>
+    <string name="guide_times">Reminder times</string>
+    <string name="guide_doctor">Sheet for the doctor</string>
+    <string name="guide_settings">Settings</string>
+    <string name="guide_people">Check someone else</string>
+    <string name="guide_referrals">Referral list</string>
+    <string name="guide_point_check">To start your check, press here</string>
+    <string name="guide_point_strip">To check a medicine’s date, press here</string>
+    <string name="guide_point_times">To change the reminder times, press here</string>
+    <string name="guide_point_doctor">To make a sheet for the doctor, press here</string>
+</resources>

@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The floating helper (ui/guide). Keep both languages in step. -->
+<resources>
+    <string name="guide_help">मदद चाहिए?</string>
+    <string name="guide_help_desc">मदद चाहिए? मुझसे पूछें</string>
+    <string name="guide_move">दूसरी तरफ़ ले जाएँ</string>
+    <string name="guide_question">आप क्या करना चाहते हैं?</string>
+    <string name="guide_more_question">और क्या देखना है?</string>
+    <string name="guide_more">और देखें</string>
+    <string name="guide_back">पीछे</string>
+    <string name="guide_close">बंद करें</string>
+    <string name="guide_hear">फिर से सुनें</string>
+    <string name="guide_talk">बोलकर बताएँ</string>
+    <string name="guide_talk_again">फिर से बोलें</string>
+    <string name="guide_listening">सुन रहे हैं…</string>
+    <string name="guide_listen_title">अब बोलिए</string>
+    <string name="guide_listen_hint">जैसे: “दवा”, “नतीजे”, “डॉक्टर”</string>
+    <string name="guide_unsure_title">समझ नहीं आया</string>
+    <string name="guide_unsure_body">फिर से बोलिए, या नीचे से चुनें।</string>
+    <string name="guide_taps_title">नीचे से चुनें</string>
+    <string name="guide_demo_call">यह डेमो डेटा है, इसलिए फ़ोन नहीं लगाया जाता।</string>
+    <string name="guide_check">जाँच करनी है</string>
+    <string name="guide_medicines">मेरी दवाइयाँ</string>
+    <string name="guide_results">मेरे नतीजे</string>
+    <string name="guide_call">परिवार को फ़ोन करें</string>
+    <string name="guide_strip">दवा की तारीख़ देखें</string>
+    <string name="guide_times">याद दिलाने का समय</string>
+    <string name="guide_doctor">डॉक्टर के लिए पन्ना</string>
+    <string name="guide_settings">सेटिंग्स</string>
+    <string name="guide_people">दूसरे व्यक्ति की जाँच</string>
+    <string name="guide_referrals">रेफ़रल सूची</string>
+    <string name="guide_point_check">जाँच शुरू करने के लिए यहाँ दबाएँ</string>
+    <string name="guide_point_strip">दवा की तारीख़ देखने के लिए यहाँ दबाएँ</string>
+    <string name="guide_point_times">याद दिलाने का समय बदलने के लिए यहाँ दबाएँ</string>
+    <string name="guide_point_doctor">डॉक्टर के लिए पन्ना बनाने के लिए यहाँ दबाएँ</string>
+</resources>

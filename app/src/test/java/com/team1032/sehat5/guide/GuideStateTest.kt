@@ -9,6 +9,7 @@ import com.team1032.sehat5.ui.guide.GuideState.Pointing
 import com.team1032.sehat5.ui.guide.GuideTarget
 import com.team1032.sehat5.ui.guide.choose
 import com.team1032.sehat5.ui.guide.listen
+import com.team1032.sehat5.ui.guide.micRefused
 import com.team1032.sehat5.ui.guide.movedTo
 import com.team1032.sehat5.ui.guide.notUnderstood
 import com.team1032.sehat5.ui.guide.open
@@ -32,6 +33,11 @@ class GuideStateTest {
         val twice = once.listen().notUnderstood() as Open
         assertTrue(twice.tapsOnly)
         assertEquals(twice, twice.listen())
+    }
+
+    @Test fun refusedMicLeavesOnlyTaps() {
+        assertTrue((Closed.open().listen().micRefused() as Open).tapsOnly)
+        assertEquals(Closed, Closed.micRefused())
     }
 
     @Test fun morePageClosesTheMicAndStartsFresh() = assertEquals(Open(more = true), Closed.open().listen().showMore(true))

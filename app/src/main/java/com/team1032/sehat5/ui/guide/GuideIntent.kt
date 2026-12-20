@@ -21,7 +21,7 @@ enum class GuideIntent(val route: String?, val target: GuideTarget? = null) {
     REFERRALS("referrals"),
 }
 
-/** The sheet's two pages. Voice accepts anything on either page. */
+/** The popup's two pages. Voice accepts anything on either page. */
 data class GuideChoices(val first: List<GuideIntent>, val more: List<GuideIntent>) {
     val all: List<GuideIntent> get() = first + more
 }
