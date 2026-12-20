@@ -71,10 +71,6 @@ fun HomeScreen(
         if (asha) BigButton(stringResource(R.string.people_switch), onPeople, outlined = true)
         if (asha) BigButton(stringResource(R.string.referral_title), onReferrals, outlined = true)
         BigButton(stringResource(R.string.home_settings), onSettings, outlined = true)
-        Text(
-            stringResource(R.string.screening_disclaimer), Modifier.fillMaxWidth(),
-            style = MaterialTheme.typography.bodyLarge, color = Sehat.colors.muted, textAlign = TextAlign.Center,
-        )
     }
 }
 

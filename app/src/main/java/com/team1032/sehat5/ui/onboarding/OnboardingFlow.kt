@@ -1,5 +1,6 @@
 package com.team1032.sehat5.ui.onboarding
 
+import com.team1032.sehat5.ui.components.stepMotion
 import androidx.activity.compose.BackHandler
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.compose.runtime.Composable
@@ -26,6 +27,9 @@ fun OnboardingFlow(vm: OnboardingViewModel, onFinished: () -> Unit, onCancel: ()
     // Adding a person starts at GUARDIAN: going back from there leaves the flow.
     val atStart = vm.addPerson && s.step == ObStep.GUARDIAN
     BackHandler(enabled = s.step.ordinal > 0 && s.step != ObStep.DONE || s.step == ObStep.VIEWER_NOTICE) { if (atStart) onCancel() else vm.back() }
+    // Each step slides in (forward) or back; `s` is pinned to the step being drawn so the outgoing one keeps its own content.
+    androidx.compose.animation.AnimatedContent(s.step, transitionSpec = { stepMotion() }, label = "onboarding") { step ->
+    @Suppress("NAME_SHADOWING") val s = s.copy(step = step)
     when (s.step) {
         ObStep.LANGUAGE -> LanguageStep(s.language, s.declined) { tag ->
             vm.edit { it.copy(language = tag, declined = false) }
@@ -108,6 +112,7 @@ fun OnboardingFlow(vm: OnboardingViewModel, onFinished: () -> Unit, onCancel: ()
                 }
             }
         }
+    }
     }
 }
 

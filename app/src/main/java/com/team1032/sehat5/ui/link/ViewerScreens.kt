@@ -86,7 +86,9 @@ fun ViewerNav(c: AppContainer, s: AppSettings, person: PersonEntity?) {
     Column(Modifier.fillMaxSize()) {
         if (demo) DemoBanner(Modifier.statusBarsPadding())
         NavHost(nav, startDestination = "viewer_home",
-            modifier = Modifier.weight(1f).then(if (demo) Modifier.consumeWindowInsets(WindowInsets.statusBars) else Modifier)) {
+            modifier = Modifier.weight(1f).then(if (demo) Modifier.consumeWindowInsets(WindowInsets.statusBars) else Modifier),
+        enterTransition = { com.team1032.sehat5.ui.components.NavMotion.enter }, exitTransition = { com.team1032.sehat5.ui.components.NavMotion.exit },
+        popEnterTransition = { com.team1032.sehat5.ui.components.NavMotion.popEnter }, popExitTransition = { com.team1032.sehat5.ui.components.NavMotion.popExit }) {
             composable("viewer_home") {
                 val msg by vm.message.collectAsState()
                 val imports by vm.imports.collectAsState()

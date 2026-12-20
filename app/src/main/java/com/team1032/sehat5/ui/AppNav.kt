@@ -71,6 +71,15 @@ fun container(): AppContainer = (LocalContext.current.applicationContext as App)
 /** [pendingMed]: (slot, day) from a tapped medicine reminder; opens the medicine-time screen once. */
 @Composable
 fun AppNav(pendingMed: Pair<Int, Int>? = null, onMedHandled: () -> Unit = {}) {
+    // Sunrise launch screen once per app start (kept across a language switch); a medicine reminder goes straight in.
+    var launched by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(pendingMed != null) }
+    androidx.compose.animation.Crossfade(launched, androidx.compose.ui.Modifier.fillMaxSize(), androidx.compose.animation.core.tween(400), label = "launch") { done ->
+        if (!done) com.team1032.sehat5.ui.launch.LaunchScreen(onDone = { launched = true }) else AppMain(pendingMed, onMedHandled)
+    }
+}
+
+@Composable
+private fun AppMain(pendingMed: Pair<Int, Int>?, onMedHandled: () -> Unit) {
     val c = container()
     val app: AppViewModel = viewModel { AppViewModel(c) }
     val settings by app.settings.collectAsState()
@@ -104,7 +113,9 @@ fun AppNav(pendingMed: Pair<Int, Int>? = null, onMedHandled: () -> Unit = {}) {
     // COMPLIANCE §4: while demo data is on, every screen carries the banner, including the check.
     Column(Modifier.fillMaxSize()) {
     if (demo) DemoBanner(Modifier.statusBarsPadding())
-    NavHost(nav, startDestination = "home", modifier = Modifier.weight(1f).then(if (demo) Modifier.consumeWindowInsets(WindowInsets.statusBars) else Modifier)) {
+    NavHost(nav, startDestination = "home", modifier = Modifier.weight(1f).then(if (demo) Modifier.consumeWindowInsets(WindowInsets.statusBars) else Modifier),
+        enterTransition = { com.team1032.sehat5.ui.components.NavMotion.enter }, exitTransition = { com.team1032.sehat5.ui.components.NavMotion.exit },
+        popEnterTransition = { com.team1032.sehat5.ui.components.NavMotion.popEnter }, popExitTransition = { com.team1032.sehat5.ui.components.NavMotion.popExit }) {
         composable("home") {
             val isSystemDark = androidx.compose.foundation.isSystemInDarkTheme()
             if (withdrawn) WithdrawnHome(
