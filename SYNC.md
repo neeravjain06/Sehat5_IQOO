@@ -8,7 +8,7 @@ Code freeze: **Sat Dec 20, 12:00** (confirm on the portal). Schedule: Day 0 slip
 | Who | Working on | Next | Blocked on |
 |---|---|---|---|
 | Sahil (`fix/hardening`, on top of your `cae7c60`) | Bug hunt over the whole app + grip step (behind a flag) | Grip trial and one full check on the OnePlus 9 Pro, final release APK, video, README tables | Phone |
-| Neerav (`feat/ui-reskin`) | **UI reskin** to `sehat5-ui-handoff/` (light + dark, SehatTheme, pull-cord theme toggle), all `ui/` screens, area by area | Freeze 21:00 IST; merged `origin/main` first | |
+| Neerav (`feat/ui-reskin`) | **UI reskin** to `sehat5-ui-handoff/` (light + dark, SehatTheme, pull-cord theme toggle), all `ui/` screens, area by area | Pushed to `origin/feat/ui-reskin` (areas 1-8 + phase 3 polish, merged `fix/hardening`); PR into main is next | |
 
 ## Asks
 - [ ] 12-20 Neerav → Sahil: FYI (already discussed): I'm reskinning **every `ui/` screen** plus `Elder.kt`/theme on `feat/ui-reskin` (from `main` 07ff48e) until the 21:00 freeze; no logic, routes, scoring or DPDP changes. Please avoid UI edits until I post here; for anything urgent in `ui/`, tell me first so we don't conflict. One commit per area; I'll post when each lands.
@@ -99,6 +99,7 @@ Code freeze: **Sat Dec 20, 12:00** (confirm on the portal). Schedule: Day 0 slip
 - 12-17: Plan docs moved into this repo: `CLAUDE.md`, `docs/PRD.md`, `docs/TECH_STACK.md`, `docs/COMPLIANCE.md`, `docs/BUILD_SPLIT.md`.
 
 ## Log
+12-20 13:45 Neerav: UI reskin pushed on `feat/ui-reskin` (all screens, light+dark, new body font Atkinson Hyperlegible Next, buddy faces removed); gate green (282 tests, 0 lint errors); `privacy_contact` still "TEAM EMAIL TBD"
 - 12-19 Sahil: **bug hunt.** Check: STOP on the last step no longer hangs on "saving", a double tap can't open two sessions or answer two questions, Back works on every check screen. Voice: busy mic no longer crashes, memory words are heard with pauses between them, first line is spoken on a cold start. Strip check: "MRP 12.50" is no longer read as a date, and "MFG EXP" headings return the expiry. Reminders: two slots at the same time both ring, text is in the app's language, snooze survives an app restart, none after withdrawal. Data: export now includes doses taken and usual-level resets. Demo on twice then off returns to the real person. New tests: random walks over the check, 10,000 random histories through your engine, migrations and reminders on the emulator.
 - 12-19 Neerav: **family link** on `feat/sensing`: onboarding role "Family member"; elder Settings → Family member's phone (code shown once, share code + `.s5` update files); family phone pastes code, opens files, read-only Results ("their usual") + doctor PDF, never schedules reminders; DB v3 `family_link`. Also: hearing test **Erase/Done** (no auto-submit), chair rise counts side-on stands + calibrates only when seated (real-fixture tests). 234 tests, lint 0 errors; phone run on the OnePlus 7T both roles, EN+HI. Docs: COMPLIANCE row, PRD note, `docs/UI_SCREEN_MAP.md`.
 - 12-19 Neerav: merged `main` (213 tests green). `Vitality` on `Metrics.WEIGHT_KG`, meals rule dropped; safety gate fits a 6.4" screen; Phone performance screen ready for your route.
