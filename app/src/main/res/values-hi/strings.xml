@@ -512,4 +512,5 @@
     <string name="settings_check_reminder_label">रोज़ की जाँच की याद</string>
     <string name="settings_demo_label">डेमो डेटा</string>
     <string name="settings_privacy_line">निजता के सवाल: %1$s</string>
+    <string name="link_open_elsewhere">यह Sehat5 अपडेट फ़ाइल है। इसे परिवार के सदस्य या आशा के फ़ोन पर खोलें, कोड से जुड़ने के बाद।</string>
 </resources>

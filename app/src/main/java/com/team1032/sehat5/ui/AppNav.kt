@@ -76,16 +76,19 @@ fun container(): AppContainer = (LocalContext.current.applicationContext as App)
 
 /** [pendingMed]: (slot, day) from a tapped medicine reminder; opens the medicine-time screen once. */
 @Composable
-fun AppNav(pendingMed: Pair<Int, Int>? = null, onMedHandled: () -> Unit = {}) {
+fun AppNav(
+    pendingMed: Pair<Int, Int>? = null, onMedHandled: () -> Unit = {},
+    pendingUpdate: android.net.Uri? = null, onUpdateHandled: () -> Unit = {},
+) {
     // Sunrise launch screen once per app start (kept across a language switch); a medicine reminder goes straight in.
-    var launched by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(pendingMed != null) }
+    var launched by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(pendingMed != null || pendingUpdate != null) }
     androidx.compose.animation.Crossfade(launched, androidx.compose.ui.Modifier.fillMaxSize(), androidx.compose.animation.core.tween(400), label = "launch") { done ->
-        if (!done) com.team1032.sehat5.ui.launch.LaunchScreen(onDone = { launched = true }) else AppMain(pendingMed, onMedHandled)
+        if (!done) com.team1032.sehat5.ui.launch.LaunchScreen(onDone = { launched = true }) else AppMain(pendingMed, onMedHandled, pendingUpdate, onUpdateHandled)
     }
 }
 
 @Composable
-private fun AppMain(pendingMed: Pair<Int, Int>?, onMedHandled: () -> Unit) {
+private fun AppMain(pendingMed: Pair<Int, Int>?, onMedHandled: () -> Unit, pendingUpdate: android.net.Uri?, onUpdateHandled: () -> Unit) {
     val c = container()
     val app: AppViewModel = viewModel { AppViewModel(c) }
     val settings by app.settings.collectAsState()
@@ -101,7 +104,10 @@ private fun AppMain(pendingMed: Pair<Int, Int>?, onMedHandled: () -> Unit) {
         OnboardingFlow(ob, onFinished = ob::closeDone)
         return
     }
-    if (s.viewer) { com.team1032.sehat5.ui.link.ViewerNav(c, s, person); return }
+    // An update file opened from another app waits through onboarding, then goes to whoever can take it.
+    if (s.viewer) { com.team1032.sehat5.ui.link.ViewerNav(c, s, person, incoming = pendingUpdate, onIncomingHandled = onUpdateHandled); return }
+    if (s.mode == Mode.ASHA) com.team1032.sehat5.ui.link.AshaIncoming(c, pendingUpdate, onUpdateHandled)
+    else com.team1032.sehat5.ui.link.ElderPhoneIncoming(pendingUpdate, onUpdateHandled)
     val p = person ?: return Box(Modifier.fillMaxSize())
 
     val nav = rememberNavController()

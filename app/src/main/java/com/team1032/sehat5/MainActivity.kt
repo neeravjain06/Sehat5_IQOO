@@ -25,6 +25,15 @@ class MainActivity : AppCompatActivity() {
     private lateinit var speaker: Speaker
     /** (slot, day) when opened from a medicine reminder. */
     private val pendingMed = mutableStateOf<Pair<Int, Int>?>(null)
+    /** A family-link update file opened from another app (WhatsApp, Files, Gmail). */
+    private val pendingUpdate = mutableStateOf<android.net.Uri?>(null)
+
+    private fun readUpdate(i: Intent?) {
+        if (i == null || i.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0) return  // reopened from recents
+        val uri = com.team1032.sehat5.ui.link.updateUri(i) ?: return
+        pendingUpdate.value = uri
+        i.action = Intent.ACTION_MAIN  // once only
+    }
 
     private fun readMed(i: Intent?) {
         val slot = i?.getIntExtra(Reminders.EXTRA_SLOT, 0) ?: 0
@@ -36,6 +45,7 @@ class MainActivity : AppCompatActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         readMed(intent)
+        readUpdate(intent)
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -48,7 +58,7 @@ class MainActivity : AppCompatActivity() {
         }
         enableEdgeToEdge()
         speaker = Speaker(this)
-        if (savedInstanceState == null) readMed(intent)  // not again after a language switch
+        if (savedInstanceState == null) { readMed(intent); readUpdate(intent) }  // not again after a language switch
         rememberLanguage()
         setContent {
             CompositionLocalProvider(LocalSpeaker provides speaker) {
@@ -61,7 +71,8 @@ class MainActivity : AppCompatActivity() {
                         isAppearanceLightStatusBars = !isDark; isAppearanceLightNavigationBars = !isDark
                     }
                 }
-                SehatTheme(isDark) { AppNav(pendingMed.value, onMedHandled = { pendingMed.value = null }) }
+                SehatTheme(isDark) { AppNav(pendingMed.value, onMedHandled = { pendingMed.value = null },
+                    pendingUpdate = pendingUpdate.value, onUpdateHandled = { pendingUpdate.value = null }) }
             }
         }
     }

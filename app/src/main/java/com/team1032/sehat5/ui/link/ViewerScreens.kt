@@ -65,7 +65,11 @@ private fun readCapped(input: java.io.InputStream): ByteArray? {
 
 /** The family-member phone's whole app: home, enter code, read-only results, settings. */
 @Composable
-fun ViewerNav(c: AppContainer, s: AppSettings, person: PersonEntity?) {
+fun ViewerNav(
+    c: AppContainer, s: AppSettings, person: PersonEntity?,
+    // TODO(family agent): import [incoming] (a file opened from WhatsApp/Files) like a picked file, then call onIncomingHandled.
+    incoming: android.net.Uri? = null, onIncomingHandled: () -> Unit = {},
+) {
     val nav = rememberNavController()
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()

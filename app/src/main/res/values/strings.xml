@@ -533,4 +533,5 @@
     <string name="settings_check_reminder_label">Daily check reminder</string>
     <string name="settings_demo_label">Demo data</string>
     <string name="settings_privacy_line">Privacy questions: %1$s</string>
+    <string name="link_open_elsewhere">This is a Sehat5 update file. Open it on the family member\'s or ASHA\'s phone, after they connect with the code.</string>
 </resources>
