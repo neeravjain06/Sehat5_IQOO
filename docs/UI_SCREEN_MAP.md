@@ -275,7 +275,7 @@ Mode/active person change → reminders re-planned
 
 **Colours** (`ui/theme/Theme.kt` `Brand`): Navy `#0F2340`, Steel `#2E6290` (primary), Slate `#34465F`, Glacier `#EAF3F9`, GlacierDeep `#D4E6F2`, Snow `#F7FBFE`, Lemon `#F2E85C` (notes/banner), Ok `#1E6B3A`, Watch `#B26B00`, Attention `#B3261E` (also STOP).
 
-**Type**: Domine (headings, 48/34/30sp) + Nunito Sans (body, **24sp minimum everywhere**).
+**Type**: Domine (headings, 48/34/30sp) + Atkinson Hyperlegible Next (body, **24sp minimum everywhere**).
 
 **Hard rules (CLAUDE.md + code)**: touch targets ≥64dp (STOP and tiles use 72dp) · portrait only · one main action per screen · no typing inside the check · STOP always visible in physical steps · never diagnostic words (a test enforces this on strings) · every screen speakable · Hindi first.
 

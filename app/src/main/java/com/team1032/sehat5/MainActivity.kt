@@ -13,8 +13,11 @@ import androidx.compose.runtime.CompositionLocalProvider
 import com.team1032.sehat5.core.voice.Speaker
 import com.team1032.sehat5.ui.AppNav
 import com.team1032.sehat5.ui.theme.LocalSpeaker
-import com.team1032.sehat5.ui.theme.Sehat5Theme
+import com.team1032.sehat5.ui.theme.SehatTheme
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.map
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.collectAsState
 
 // Single activity. AppCompatActivity (not ComponentActivity) so the per-app Hindi locale
 // also applies on Android 8 to 12.
@@ -49,7 +52,16 @@ class MainActivity : AppCompatActivity() {
         rememberLanguage()
         setContent {
             CompositionLocalProvider(LocalSpeaker provides speaker) {
-                Sehat5Theme { AppNav(pendingMed.value, onMedHandled = { pendingMed.value = null }) }
+                val darkFlow = androidx.compose.runtime.remember { (application as App).container.settings.settings.map { it.darkTheme } }
+                val dark by darkFlow.collectAsState(initial = null)
+                val isDark = dark ?: androidx.compose.foundation.isSystemInDarkTheme()
+                // Status/nav bar icons follow the app's theme, not only the phone's (the pull cord can differ).
+                androidx.compose.runtime.SideEffect {
+                    androidx.core.view.WindowCompat.getInsetsController(window, window.decorView).apply {
+                        isAppearanceLightStatusBars = !isDark; isAppearanceLightNavigationBars = !isDark
+                    }
+                }
+                SehatTheme(isDark) { AppNav(pendingMed.value, onMedHandled = { pendingMed.value = null }) }
             }
         }
     }

@@ -16,7 +16,12 @@ import com.team1032.sehat5.R
 import com.team1032.sehat5.core.data.db.Slots
 import com.team1032.sehat5.meds.ReminderPlan
 import com.team1032.sehat5.ui.components.BigButton
-import com.team1032.sehat5.ui.theme.Brand
+import com.team1032.sehat5.ui.theme.Sehat
+import com.team1032.sehat5.ui.components.ElderCard
+import com.team1032.sehat5.ui.components.ElderRow
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -29,13 +34,40 @@ fun TodayMeds(c: AppContainer, personId: Long) {
     LifecycleResumeEffect(Unit) { today = ReminderPlan.dayKey(System.currentTimeMillis()); onPauseOrDispose { } }
     LaunchedEffect(Unit) { while (true) { delay(20_000); today = ReminderPlan.dayKey(System.currentTimeMillis()) } }
     val doses by remember(personId, today) { c.health.observeDoses(personId, today) }.collectAsState(initial = emptyList())
+    val settings by c.settings.settings.collectAsState(initial = null)
     if (meds.isEmpty()) return
-    Text(stringResource(R.string.meds_today), style = MaterialTheme.typography.titleLarge, color = Brand.Steel)
-    Slots.ALL.filter { s -> meds.any { it.slots and s != 0 } }.forEach { slot ->
-        val inSlot = meds.filter { it.slots and slot != 0 }
-        val taken = inSlot.all { m -> doses.any { it.medicineId == m.id && it.slot == slot && it.day == today } }
-        val label = stringResource(slotName(slot))
-        if (taken) Text(stringResource(R.string.meds_slot_taken, label), style = MaterialTheme.typography.titleMedium, color = Brand.Ok)
-        else BigButton(stringResource(R.string.meds_slot_mark, label), { c.scope.launch { c.reminders.markTaken(personId, slot, today) } }, outlined = true)
+    val minutes = ReminderPlan.decode(settings?.slotTimes)
+    val nowMin = java.time.LocalTime.now().let { it.hour * 60 + it.minute }
+    val c2 = Sehat.colors
+    ElderCard {
+        ElderRow(stringResource(R.string.meds_today), divider = false, bold = true)
+        Slots.ALL.filter { s -> meds.any { it.slots and s != 0 } }.forEach { slot ->
+            val inSlot = meds.filter { it.slots and slot != 0 }
+            val taken = inSlot.all { m -> doses.any { it.medicineId == m.id && it.slot == slot && it.day == today } }
+            val label = stringResource(slotName(slot))
+            val at = minutes[slot]
+            // A slot more than an hour away shows its time; marking opens an hour before (the reminder can still be used).
+            val due = at == null || nowMin >= at - 60
+            ElderRow(label) {
+                when {
+                    taken -> Text("✓ " + stringResource(R.string.meds_taken), style = MaterialTheme.typography.titleLarge, color = c2.ok)
+                    due -> {
+                        val desc = stringResource(R.string.meds_slot_mark, label)
+                        BigButton(stringResource(R.string.meds_mark), { c.scope.launch { c.reminders.markTaken(personId, slot, today) } },
+                            Modifier.semantics { contentDescription = desc }, outlined = true, fill = false)
+                    }
+                    else -> Text(clock(at), style = MaterialTheme.typography.bodyLarge, color = c2.muted)
+                }
+            }
+        }
     }
+}
+
+/** "9:00 PM" / "21:00" in the phone's clock format. */
+@Composable
+internal fun clock(minuteOfDay: Int?): String {
+    val m = minuteOfDay ?: return ""
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    val cal = java.util.Calendar.getInstance().apply { set(java.util.Calendar.HOUR_OF_DAY, m / 60); set(java.util.Calendar.MINUTE, m % 60) }
+    return android.text.format.DateFormat.getTimeFormat(ctx).format(cal.time)
 }

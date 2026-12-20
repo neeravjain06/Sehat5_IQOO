@@ -1,5 +1,9 @@
 package com.team1032.sehat5.perf
 
+import androidx.compose.foundation.layout.padding
+import androidx.compose.ui.unit.dp
+import com.team1032.sehat5.ui.components.ElderCard
+
 import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -42,14 +46,17 @@ fun DiagnosticsScreen(perf: PerfLogger, onBack: () -> Unit) {
             ctx.startActivity(Intent.createChooser(send, shareTitle))
         },
     ) {
-        Row2(stringResource(R.string.diag_device), "${Build.MANUFACTURER} ${Build.MODEL}, Android ${Build.VERSION.RELEASE}")
+        ElderCard {
+        Row2(stringResource(R.string.diag_device), "${Build.MANUFACTURER} ${Build.MODEL}, Android ${Build.VERSION.RELEASE}", first = true)
         Row2(stringResource(R.string.diag_airplane), stringResource(if (airplane) R.string.diag_on else R.string.diag_off))
         Row2(stringResource(R.string.diag_internet), stringResource(if (internet) R.string.diag_yes else R.string.diag_no_internet))
+        }
         if (s.checkS == null) {
-            Text(stringResource(R.string.diag_no_check), style = MaterialTheme.typography.bodyLarge)
+            Text(stringResource(R.string.diag_no_check), style = MaterialTheme.typography.bodyLarge, color = com.team1032.sehat5.ui.theme.Sehat.colors.muted)
             return@ElderScreen
         }
-        Row2(stringResource(R.string.diag_check_time), n(s.checkS, "s", 0))
+        ElderCard {
+        Row2(stringResource(R.string.diag_check_time), n(s.checkS, "s", 0), first = true)
         s.stepS.forEach { (step, sec) -> Row2("  $step", n(sec, "s", 0)) }
         Row2(stringResource(R.string.diag_fps), if (s.fpsMean == null) none else "%.1f (min %.1f)".format(s.fpsMean, s.fpsMin))
         Row2(stringResource(R.string.diag_infer), n(s.inferMsMean, "ms", 0))
@@ -58,6 +65,7 @@ fun DiagnosticsScreen(perf: PerfLogger, onBack: () -> Unit) {
         Row2(stringResource(R.string.diag_temp), n(s.maxTempC, "°C"))
         Row2(stringResource(R.string.diag_thermal), s.maxThermal?.let { thermalName(it) } ?: none)
         Row2(stringResource(R.string.diag_memory), n(s.peakPssMb, "MB", 0))
+        }
     }
 }
 
@@ -65,9 +73,11 @@ fun DiagnosticsScreen(perf: PerfLogger, onBack: () -> Unit) {
 private fun thermalName(t: Int) = listOf("NONE", "LIGHT", "MODERATE", "SEVERE", "CRITICAL", "EMERGENCY", "SHUTDOWN").getOrElse(t) { "$t" }
 
 @Composable
-private fun Row2(label: String, value: String) {
-    Row(Modifier.fillMaxWidth()) {
-        Text(label, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
-        Text(value, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Bold)
+private fun Row2(label: String, value: String, first: Boolean = false) {
+    if (!first) androidx.compose.material3.HorizontalDivider(thickness = 2.dp, color = com.team1032.sehat5.ui.theme.Sehat.colors.outline)
+    // Label over value: device and permission texts are long, and a side-by-side row squeezed the label to one letter per line.
+    androidx.compose.foundation.layout.Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 12.dp)) {
+        Text(label, style = MaterialTheme.typography.bodyLarge, color = com.team1032.sehat5.ui.theme.Sehat.colors.muted)
+        Text(value, style = MaterialTheme.typography.titleLarge, color = com.team1032.sehat5.ui.theme.Sehat.colors.heading)
     }
 }

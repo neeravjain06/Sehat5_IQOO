@@ -15,7 +15,6 @@ import com.team1032.sehat5.core.data.db.ContactEntity
 import com.team1032.sehat5.ui.components.BigButton
 import com.team1032.sehat5.ui.components.ElderScreen
 import com.team1032.sehat5.ui.components.ElderTextField
-import com.team1032.sehat5.ui.components.Para
 import kotlinx.coroutines.launch
 
 /** Add, change or remove who alerts go to, after onboarding. Edits only the contact for the current mode. */
@@ -44,11 +43,11 @@ fun ContactScreen(c: AppContainer, personId: Long, asha: Boolean, onDone: () -> 
         title = title,
         speak = "$title. $body",
         onBack = onDone,
+        subtitle = body,
         primary = stringResource(R.string.contact_save) to { save(keep = true) },
         primaryEnabled = valid,
         secondary = if (had) stringResource(R.string.contact_remove) to { save(keep = false) } else null,
     ) {
-        Para(body)
         ElderTextField(name, { name = it }, stringResource(R.string.ob_contact_name))
         ElderTextField(phone, { v -> phone = v.filter { ch -> ch.isDigit() || ch == '+' || ch == ' ' }.take(16) }, stringResource(R.string.ob_contact_phone), KeyboardType.Phone)
     }

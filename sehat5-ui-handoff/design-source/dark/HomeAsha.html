@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Home</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Domine:wght@700&amp;family=Nunito+Sans:wght@400;800&amp;family=Noto+Sans+Devanagari:wght@400;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}*{box-sizing:border-box}
+.root{position:relative;width:390px;overflow:hidden;font-family:'Nunito Sans','Noto Sans Devanagari',sans-serif;font-size:24px;line-height:32px;color:var(--ink);display:flex;flex-direction:column;padding:0 20px 24px}
+.sb{height:44px;flex:none;display:flex;align-items:center;justify-content:space-between;font-size:16px;font-weight:700}
+.h{font-family:Domine,'Noto Sans Devanagari',serif;font-size:32px;line-height:40px;font-weight:700;color:var(--head);margin:0}
+.k{font-family:Domine,serif;font-size:48px;line-height:56px;font-weight:700;color:var(--head)}
+.m{color:var(--mute)}.b{font-weight:800}.bc{font-weight:800;color:var(--head)}
+.card{background:var(--surf);border:2px solid var(--line);border-radius:24px}
+.note{background:var(--press);border-radius:24px;padding:16px 20px}
+.btn{height:64px;flex:none;border-radius:24px;border:0;background:var(--acc);color:var(--ink);font:800 24px/32px 'Nunito Sans',sans-serif;display:flex;align-items:center;justify-content:center;gap:12px;text-decoration:none;cursor:pointer;transition:background .1s,transform .1s}
+.btn:active{background:var(--accp);transform:scale(.98)}
+.btn2{height:64px;flex:none;border-radius:24px;border:2px solid var(--head);background:transparent;color:var(--head);font:800 24px/32px 'Nunito Sans',sans-serif;display:flex;align-items:center;justify-content:center;gap:12px;text-decoration:none;cursor:pointer;padding:0 20px;transition:background .1s,transform .1s}
+.btn2:active{background:var(--press);transform:scale(.98)}
+.dark .btn2{border-color:var(--steel);color:var(--onp)}.dark .btn2:active{background:var(--panel2)}
+.tap{cursor:pointer;transition:background .1s,transform .1s;text-decoration:none;color:inherit}
+.tap:active{background:var(--press) !important;transform:scale(.98)}
+.link{align-self:center;min-height:64px;display:flex;align-items:center;font-weight:800;color:var(--head);text-decoration:underline;padding:0 12px;border-radius:24px}
+.link:active{background:var(--press)}.dark .link{color:var(--onp2)}.dark .link:active{background:var(--panel2)}
+.badge{display:inline-flex;align-items:center;height:32px;padding:0 12px;border-radius:24px;background:var(--panel);color:var(--onp);font-weight:800;white-space:nowrap}
+.seg{height:8px;border-radius:24px}
+.tile{min-height:72px;padding:16px 20px;display:flex;flex-direction:column;justify-content:center;background:var(--surf);border:2px solid var(--line);border-radius:24px;font-weight:800;color:var(--head);text-decoration:none;cursor:pointer;transition:background .1s,transform .1s}
+.tile:active{background:var(--press);transform:scale(.98)}
+.tile.sel{background:var(--acc);border-color:var(--acc);color:var(--ink)}
+.tile .m{font-weight:400}.tile.sel .m{color:var(--ink)}
+.field{height:64px;padding:0 16px;display:flex;align-items:center;background:var(--surf);border:2px solid var(--line);border-radius:24px}
+.lbl{font-weight:800;color:var(--head);margin:16px 0 8px}
+.stop{width:128px;height:72px;flex:none;border-radius:24px;background:var(--red);color:#FFFFFF;font-weight:800;display:flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;transition:background .1s,transform .1s}
+.stop:active{background:var(--redp);transform:scale(.98)}
+.box{width:32px;height:32px;flex:none;border-radius:24px;border:2px solid currentColor;display:flex;align-items:center;justify-content:center}
+.box.on{background:var(--panel);border-color:var(--head);color:var(--onp)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:72px;padding:12px 20px}
+.row+.row{border-top:2px solid var(--line)}
+.sw{width:64px;height:40px;flex:none;border-radius:24px;background:var(--press);position:relative}
+.sw::after{content:'';position:absolute;left:4px;top:4px;width:32px;height:32px;border-radius:24px;background:var(--surf)}
+.sw.on{background:var(--acc)}.sw.on::after{left:28px}
+.sheet{margin:auto -20px -24px;background:var(--bg);border-radius:24px 16px 0 0;padding:24px 20px 24px;display:flex;flex-direction:column}
+.rope{position:absolute;right:36px;top:44px;display:flex;flex-direction:column;align-items:center;z-index:2}
+.cord{width:4px;background:var(--steel);border-radius:24px;transition:height .18s ease-out}
+.knob{width:32px;height:44px;border-radius:24px;border:0;padding:0;background:var(--acc);cursor:grab;transition:transform .1s}
+.knob:active{transform:translateY(12px)}
+
+.root,.lt{--bg:#F4F5FD;--surf:#FFFFFF;--line:#E1E4F7;--press:#E8EBFB;--chip:#E6E9FB;--head:#1F2A6B;--ink:#26305E;--mute:#646EA3;--onp:#FFFFFF;--onp2:#DDE2FF;--panel:#4C5FCF;--panel2:#2B3A8F;--panel3:#3A4BB0;--steel:#6C7FD8;--acc:#F47C5E;--accp:#E0623F;--onacc:#1F2A6B;--red:#D63B3B;--redp:#B32828;--ok:#2A8A55;--note:#FDE7DF;--dim:#3B4485;--sky:#F9D9D4;--sun:#FFE7C7;--m1:#B4C0F4;--m2:#8094E6;--m3:#5468D4;--snow:#FFFFFF;--tree:#1F2A6B;--river:#9CCBF2}
+.dk{--bg:#1B2468;--surf:#2C3A8C;--line:#3D4CA6;--press:#3A4799;--chip:#3D4CA6;--head:#FFFFFF;--ink:#EEF0FF;--mute:#B4BCF0;--onp:#FFFFFF;--onp2:#DDE2FF;--panel:#5468D4;--panel2:#222C7A;--panel3:#3A4BB0;--steel:#9AA8FF;--acc:#F68A6C;--accp:#E26E4E;--onacc:#1B2468;--red:#F05252;--redp:#C93C3C;--ok:#6BE0A4;--note:#3F3E8C;--dim:#0B0F33;--sky:#7183E2;--sun:#F9D5D3;--m1:#5A6DD6;--m2:#4053BD;--m3:#2E3D9E;--snow:#DDE2FF;--tree:#141B5C;--river:#8FB4FF}
+.root,.wrap{background:var(--bg);color:var(--ink)}
+.root>*,.wrap>*{position:relative;z-index:1}
+.root>.hero,.wrap>.hero{position:absolute;left:0;top:0;z-index:0}
+.wrap>.rope{position:absolute;z-index:2}
+.btn,.btn .h,.tile.sel,.tile.sel .m,.tile.sel span{color:var(--onacc) !important}
+.btn,.btn2,.badge,.stop,.link{border-radius:999px !important}
+.note{background:var(--note) !important}
+.sw::after{background:#FFFFFF}
+.h{letter-spacing:-0.3px}
+.btn[style*="height:200px"],.btn[style*="height:160px"]{border-radius:24px !important}
+</style>
+</helmet>
+<div class="root dk " style="height:1108px;background:var(--bg)">
+<div class="wrap {{theme}}" style="position:absolute;inset:0;padding:0 20px 24px;display:flex;flex-direction:column;background:var(--bg)">
+<div class="sb" style="color:var(--ink)"><span>10:30</span><span style="display:flex;gap:8px;align-items:center"><svg width="20" height="16" viewBox="0 0 20 16" style="fill:var(--ink)" aria-hidden="true"><rect x="0" y="10" width="4" height="6" rx="1"/><rect x="5" y="7" width="4" height="9" rx="1"/><rect x="10" y="4" width="4" height="12" rx="1"/><rect x="15" y="0" width="4" height="16" rx="1"/></svg><svg width="28" height="16" viewBox="0 0 28 16" fill="none" aria-hidden="true"><rect x="1" y="1" width="22" height="14" rx="4" style="stroke:var(--ink)" stroke-width="2"/><rect x="4" y="4" width="14" height="8" rx="2" style="fill:var(--ink)"/><rect x="25" y="5" width="2" height="6" rx="1" style="fill:var(--ink)"/></svg></span></div><div style="margin:0 -20px;height:48px;flex:none;background:var(--chip);color:var(--head);font-weight:800;display:flex;align-items:center;justify-content:center">Demo data, not a real person</div><div class="rope" style="top:92px"><div class="cord" style="height:{{cord}}px"></div><button class="knob" onClick="{{pull}}" aria-label="{{label}}" title="{{label}}"></button></div>
+<div style="display:flex;align-items:center;gap:12px;margin-top:20px;padding-right:56px"><svg width="72" height="58" viewBox="0 0 120 96" aria-hidden="true" style="flex:none"><g fill="#8EA1F7"><circle cx="36" cy="60" r="26"/><circle cx="60" cy="40" r="28"/><circle cx="86" cy="58" r="26"/><rect x="24" y="52" width="74" height="36" rx="18"/></g><circle cx="50" cy="58" r="6" fill="#1B2266"/><circle cx="72" cy="58" r="6" fill="#1B2266"/><path d="M53 70q8 8 16 0" stroke="#1B2266" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="40" cy="70" r="4" fill="#F7A8C0"/><circle cx="82" cy="70" r="4" fill="#F7A8C0"/></svg><h1 class="h">Hello, Sunita</h1></div>
+<div class="m">Catch the decline, not the fall.</div>
+<a href="v4d-People.dc.html" class="card tap" style="margin-top:20px;padding:16px 20px;display:block"><div class="m">Checking now</div><div class="bc">Kamla Devi</div><div class="m">Last check 3 days ago</div></a>
+<div style="margin-top:20px"><a href="v4d-Meds.dc.html" class="btn2" style="justify-content:flex-start;margin-top:12px"><svg width="28" height="28" viewBox="0 0 24 24" style="color:currentColor;flex:none" aria-hidden="true"><rect x="3" y="8" width="18" height="8" rx="4" stroke="currentColor" stroke-width="2" fill="none"/><path d="M12 8v8" stroke="currentColor" stroke-width="2"/></svg>Medicines</a><a href="v4d-People.dc.html" class="btn2" style="justify-content:flex-start;margin-top:12px"><svg width="28" height="28" viewBox="0 0 24 24" style="color:currentColor;flex:none" aria-hidden="true"><circle cx="9" cy="8" r="3.5" stroke="currentColor" stroke-width="2" fill="none"/><path d="M2 20c0-4 3-6 7-6s7 2 7 6M16 4.5a3.5 3.5 0 010 7M18 14c2.5.5 4 2.5 4 6" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>Check someone else</a><a href="v4d-Referrals.dc.html" class="btn2" style="justify-content:flex-start;margin-top:12px"><svg width="28" height="28" viewBox="0 0 24 24" style="color:currentColor;flex:none" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>Referral list</a><a href="v4d-Settings.dc.html" class="btn2" style="justify-content:flex-start;margin-top:12px"><svg width="28" height="28" viewBox="0 0 24 24" style="color:currentColor;flex:none" aria-hidden="true"><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="2" fill="none"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Settings</a></div>
+<div class="m" style="margin-top:16px;text-align:center">Screening aid, not a diagnosis</div>
+<div style="flex:1"></div><a href="v4d-CkPrecheck.dc.html" class="btn" style="margin-top:24px"><svg width="24" height="24" viewBox="0 0 24 24" style="color:currentColor;flex:none" aria-hidden="true"><path d="M7 4l13 8-13 8z" fill="currentColor"/></svg>Start check</a><a href="v4d-Results.dc.html" class="btn2" style="margin-top:12px">My results</a>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1108}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { dark: true, pulled: false }; }
+  renderVals() {
+    const { dark, pulled } = this.state;
+    return { theme: dark ? 'dk' : 'lt', cord: pulled ? 64 : 36,
+      label: dark ? 'Pull the cord for light mode' : 'Pull the cord for dark mode',
+      pull: () => { if (this.state.pulled) return; this.setState({ pulled: true });
+        setTimeout(() => this.setState({ pulled: false, dark: !this.state.dark }), 220); } };
+  }
+}
+</script>
+</body>
+</html>

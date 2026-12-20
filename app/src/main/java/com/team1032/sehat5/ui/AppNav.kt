@@ -78,9 +78,12 @@ fun AppNav(pendingMed: Pair<Int, Int>? = null, onMedHandled: () -> Unit = {}) {
     val lastCheckAt by app.lastCheckAt.collectAsState()
     val s = settings ?: return Box(Modifier.fillMaxSize())  // settings still loading
 
-    if (!s.onboarded) {
-        val ob: OnboardingViewModel = viewModel { OnboardingViewModel(c) }
-        OnboardingFlow(ob, onFinished = { /* settings flow flips onboarded and recomposes */ })
+    // finish() saves and flips `onboarded` at once; the flow stays up until "All set" is dismissed (found 20 Dec:
+    // the Done screen never showed on first run).
+    val ob: OnboardingViewModel = viewModel { OnboardingViewModel(c) }
+    val obState by ob.state.collectAsState()
+    if (!s.onboarded || obState.step == com.team1032.sehat5.ui.onboarding.ObStep.DONE) {
+        OnboardingFlow(ob, onFinished = ob::closeDone)
         return
     }
     if (s.viewer) { com.team1032.sehat5.ui.link.ViewerNav(c, s, person); return }
@@ -103,6 +106,7 @@ fun AppNav(pendingMed: Pair<Int, Int>? = null, onMedHandled: () -> Unit = {}) {
     if (demo) DemoBanner(Modifier.statusBarsPadding())
     NavHost(nav, startDestination = "home", modifier = Modifier.weight(1f).then(if (demo) Modifier.consumeWindowInsets(WindowInsets.statusBars) else Modifier)) {
         composable("home") {
+            val isSystemDark = androidx.compose.foundation.isSystemInDarkTheme()
             if (withdrawn) WithdrawnHome(
                 asha = s.mode == Mode.ASHA,
                 onAgree = { optIn -> app.reconsent(optIn) },
@@ -118,6 +122,11 @@ fun AppNav(pendingMed: Pair<Int, Int>? = null, onMedHandled: () -> Unit = {}) {
                 onPeople = { nav.go("people") },
                 onMedicines = { nav.go("meds") },
                 today = { if (s.mode != Mode.ASHA) TodayMeds(c, p.id) },
+                onToggleTheme = {
+                    // The cord saves the opposite of what is showing now (system default or an earlier pull).
+                    val darkNow = s.darkTheme ?: isSystemDark
+                    scope.launch { c.settings.update { it.copy(darkTheme = !darkNow) } }
+                },
                 onStart = { nav.go("check") },
                 onResults = { nav.go("results") },
                 onSettings = { nav.go("settings") },
@@ -237,8 +246,11 @@ private fun WithdrawnHome(
     }
     val title = stringResource(R.string.withdrawn_title)
     val body = stringResource(R.string.withdrawn_body)
-    ElderScreen(title = title, speak = "$title. $body", primary = stringResource(R.string.withdrawn_agree_again) to { reading = true }) {
-        Para(body)
+    ElderScreen(
+        title = title, speak = "$title. $body", subtitle = body,
+        scene = true,
+        primary = stringResource(R.string.withdrawn_agree_again) to { reading = true },
+    ) {
         if (asha) BigButton(stringResource(R.string.people_switch), onPeople, outlined = true)
         if (demoOn) BigButton(stringResource(R.string.settings_demo_off), onDemoOff, outlined = true)
         BigButton(stringResource(R.string.settings_export), onExport, outlined = true)

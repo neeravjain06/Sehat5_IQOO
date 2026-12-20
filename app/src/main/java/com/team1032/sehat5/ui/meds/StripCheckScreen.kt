@@ -29,7 +29,9 @@ import com.team1032.sehat5.meds.ExpiryParser
 import com.team1032.sehat5.ui.components.BigButton
 import com.team1032.sehat5.ui.components.ElderScreen
 import com.team1032.sehat5.ui.components.Para
-import com.team1032.sehat5.ui.theme.Brand
+import com.team1032.sehat5.ui.theme.Sehat
+import com.team1032.sehat5.ui.components.Card
+import androidx.compose.ui.graphics.Color
 import com.team1032.sehat5.ui.theme.LocalSpeaker
 import kotlinx.coroutines.delay
 import java.time.YearMonth
@@ -73,12 +75,14 @@ fun StripCheckScreen(medicines: List<MedicineEntity>, onBack: () -> Unit) {
         primary = if (found != null || timedOut) stringResource(R.string.strip_again) to { found = null; candidate = null; matched = null; attempt++ } else null) {
         if (result != null) {
             val expired = ExpiryParser.status(found!!, YearMonth.now()) == ExpiryParser.Status.EXPIRED
-            Surface(color = if (expired) Brand.Attention else Brand.Glacier, contentColor = if (expired) Brand.Snow else Brand.Navy,
-                shape = RoundedCornerShape(20.dp), modifier = Modifier.fillMaxWidth()) {
-                Text(listOfNotNull(result, match).joinToString("\n"), style = MaterialTheme.typography.headlineMedium, modifier = Modifier.padding(20.dp))
+            val c = Sehat.colors
+            // Date only, never "safe": red only when the printed date has passed, otherwise a plain card.
+            Surface(color = if (expired) c.stop else c.surface, contentColor = if (expired) Color.White else c.heading,
+                shape = Card, border = androidx.compose.foundation.BorderStroke(2.dp, if (expired) c.stop else c.outline), modifier = Modifier.fillMaxWidth()) {
+                Text(listOfNotNull(result, match).joinToString("\n"), style = MaterialTheme.typography.headlineLarge, modifier = Modifier.padding(20.dp))
             }
         } else {
-            Para(if (timedOut) noRead else stringResource(R.string.strip_hold))
+            Text(if (timedOut) noRead else stringResource(R.string.strip_hold), style = MaterialTheme.typography.bodyLarge, color = Sehat.colors.muted)
             if (granted) TextCamera(onText = { lines ->
                 val text = lines.joinToString("\n")
                 val ym = ExpiryParser.parse(text) ?: return@TextCamera
@@ -88,6 +92,6 @@ fun StripCheckScreen(medicines: List<MedicineEntity>, onBack: () -> Unit) {
                 } else candidate = ym
             })
         }
-        Para(stringResource(R.string.strip_only_date))
+        Text(stringResource(R.string.strip_only_date), style = MaterialTheme.typography.bodyLarge, color = Sehat.colors.muted)
     }
 }

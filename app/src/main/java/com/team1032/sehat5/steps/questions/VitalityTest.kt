@@ -27,6 +27,8 @@ import com.team1032.sehat5.core.model.PerfSink
 import com.team1032.sehat5.core.model.Person
 import com.team1032.sehat5.scoring.Vitality
 import com.team1032.sehat5.ui.components.BigButton
+import com.team1032.sehat5.ui.components.StepperCard
+import com.team1032.sehat5.ui.theme.Sehat
 import com.team1032.sehat5.ui.components.Para
 import com.team1032.sehat5.ui.theme.LocalSpeaker
 import kotlinx.coroutines.launch
@@ -68,16 +70,18 @@ class VitalityTest(
             Phase.WEIGHT -> {
                 val prompt = stringResource(R.string.weight_prompt)
                 LaunchedEffect(Unit) { speaker?.say(prompt) }
-                Para(prompt)
-                Text(
-                    stringResource(R.string.weight_value, String.format(java.util.Locale.US, "%.1f", kg)),
-                    style = MaterialTheme.typography.displayLarge,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    listOf(-1.0 to "−1", -0.5 to "−½", 0.5 to "+½", 1.0 to "+1").forEach { (d, label) ->
-                        BigButton(label, { kg = WeightSchedule.step(kg, d) }, modifier = Modifier.weight(1f), outlined = true, compact = true)
+                Text(prompt, style = MaterialTheme.typography.bodyLarge, color = Sehat.colors.muted)
+                val shown = String.format(java.util.Locale.US, "%.1f", kg)
+                StepperCard(
+                    value = shown, unit = stringResource(R.string.unit_kg), desc = stringResource(R.string.weight_value, shown),
+                    minusLabel = stringResource(R.string.weight_less), plusLabel = stringResource(R.string.weight_more),
+                    onMinus = { kg = WeightSchedule.step(kg, -1.0) }, onPlus = { kg = WeightSchedule.step(kg, 1.0) },
+                ) {
+                    // Half-kilo steps stay one tap away, as before.
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        listOf(-0.5 to "−½", 0.5 to "+½").forEach { (d, label) ->
+                            BigButton(label, { kg = WeightSchedule.step(kg, d) }, modifier = Modifier.weight(1f), outlined = true, compact = true)
+                        }
                     }
                 }
                 BigButton(stringResource(R.string.weight_confirm), {

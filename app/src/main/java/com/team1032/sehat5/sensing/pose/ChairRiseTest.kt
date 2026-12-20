@@ -86,13 +86,15 @@ private fun SafetyGate(onGo: () -> Unit, onNo: () -> Unit) {
     var ticked by remember { mutableStateOf(setOf<Int>()) }
     var canStand by remember { mutableStateOf<Boolean?>(null) }
     // The intro is spoken, not shown: on a 6.4" screen with the demo banner the yes/no fell below the fold.
-    items.forEachIndexed { i, s ->
-        ChoiceTile((if (i in ticked) "✓ " else "◻ ") + s, i in ticked, { ticked = if (i in ticked) ticked - i else ticked + i })
+    com.team1032.sehat5.ui.components.ElderCard {
+        items.forEachIndexed { i, s ->
+            com.team1032.sehat5.ui.components.CheckRow(s, i in ticked, divider = i > 0) { on -> ticked = if (on) ticked + i else ticked - i }
+        }
     }
-    Para(question)
+    Text(question, style = MaterialTheme.typography.titleLarge, color = com.team1032.sehat5.ui.theme.Sehat.colors.heading)
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        Box(Modifier.weight(1f)) { ChoiceTile(stringResource(R.string.yes), canStand == true, { canStand = true }) }
-        Box(Modifier.weight(1f)) { ChoiceTile(stringResource(R.string.no), canStand == false, { canStand = false; onNo() }) }
+        ChoiceTile(stringResource(R.string.yes), canStand == true, { canStand = true }, modifier = Modifier.weight(1f))
+        ChoiceTile(stringResource(R.string.no), canStand == false, { canStand = false; onNo() }, modifier = Modifier.weight(1f))
     }
     // Chair and floor are required; a helper beside them is recommended, not required (many elders live alone).
     BigButton(stringResource(R.string.next), onGo, enabled = ticked.containsAll(REQUIRED) && canStand == true)
@@ -209,13 +211,13 @@ private fun TapRun(perf: PerfSink, onDone: (StsResult) -> Unit) {
         speaker?.say(startWord)
         tap = HelperTap(SystemClock.elapsedRealtime())
     }
-    Para(body)
-    Text(stringResource(R.string.cr_count, taps), style = MaterialTheme.typography.displayLarge, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
+    Text(body, style = MaterialTheme.typography.bodyLarge, color = com.team1032.sehat5.ui.theme.Sehat.colors.muted)
+    Text(stringResource(R.string.cr_count, taps), style = MaterialTheme.typography.displayLarge, color = com.team1032.sehat5.ui.theme.Sehat.colors.heading)
     BigButton(stringResource(R.string.cr_tap_button), {
         val h = tap ?: return@BigButton
         val r = h.tap(SystemClock.elapsedRealtime())
         taps = h.taps
         r?.let(onDone)
-    }, modifier = Modifier.height(160.dp), enabled = tap != null)
+    }, modifier = Modifier.height(200.dp), enabled = tap != null, shape = com.team1032.sehat5.ui.components.Card)
     BigButton(stringResource(R.string.cr_tap_cannot), { onDone((tap ?: HelperTap(0)).couldNotFinish()) }, outlined = true)
 }

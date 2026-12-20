@@ -114,4 +114,7 @@ class OnboardingViewModel(
             onDone()
         }
     }
+
+    /** Leaves the "All set" screen. Everything is already saved by [finish]. */
+    fun closeDone() = _s.update { if (it.step == ObStep.DONE) it.copy(step = ObStep.LANGUAGE) else it }
 }

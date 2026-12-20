@@ -32,7 +32,13 @@ import com.team1032.sehat5.sensing.room.RoomNoise
 import com.team1032.sehat5.ui.components.BigButton
 import com.team1032.sehat5.ui.components.Para
 import com.team1032.sehat5.ui.components.TapGuard
-import com.team1032.sehat5.ui.theme.Brand
+import com.team1032.sehat5.ui.theme.Sehat
+import com.team1032.sehat5.ui.components.ChoiceTile
+import com.team1032.sehat5.ui.components.ElderCard
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.text.style.TextAlign
 import com.team1032.sehat5.ui.theme.LocalSpeaker
 
 /**
@@ -77,8 +83,15 @@ class QuestionsTest(
         if (showSupport && supportOnYes != null) {
             val msg = stringResource(supportOnYes)
             LaunchedEffect(msg) { speaker?.say(msg) }
-            Surface(color = Brand.Glacier, shape = MaterialTheme.shapes.large) {
-                Text(msg, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(20.dp))
+            val ctx = androidx.compose.ui.platform.LocalContext.current
+            // Outlined card with the call one tap away: the dialer opens with 14416 filled in (no permission, no network).
+            ElderCard {
+                Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Text(msg, style = MaterialTheme.typography.bodyLarge)
+                    BigButton(stringResource(R.string.q_mood_call), {
+                        runCatching { ctx.startActivity(android.content.Intent(android.content.Intent.ACTION_DIAL, android.net.Uri.parse("tel:14416"))) }
+                    }, outlined = true)
+                }
             }
             BigButton(stringResource(R.string.next), { if (taps.allow()) finish() })
             return
@@ -106,12 +119,16 @@ class QuestionsTest(
                 if (heard != null) { byVoice = true; answer(heard); return@LaunchedEffect }
             }
         }
-        Para(q)
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+        if (id == "mood") {
+            Text(q, style = MaterialTheme.typography.headlineLarge, color = Sehat.colors.heading, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
+        } else Text(q, style = MaterialTheme.typography.bodyLarge)
+        // Yes and No look the same: neither answer is nudged (a screening question).
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             listOf(true to R.string.yes, false to R.string.no).forEach { (value, label) ->
-                BigButton(stringResource(label), { if (taps.allow()) answer(value) }, modifier = Modifier.weight(1f), outlined = !value)
+                ChoiceTile(stringResource(label), false, { if (taps.allow()) answer(value) }, modifier = Modifier.weight(1f))
             }
         }
+        if (asr != null) Text(stringResource(R.string.voice_yes_no_hint), style = MaterialTheme.typography.bodyLarge, color = Sehat.colors.muted)
     }
 
     companion object {

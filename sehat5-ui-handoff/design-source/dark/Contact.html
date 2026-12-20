@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Alert contact</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Domine:wght@700&amp;family=Nunito+Sans:wght@400;800&amp;family=Noto+Sans+Devanagari:wght@400;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}*{box-sizing:border-box}
+.root{position:relative;width:390px;overflow:hidden;font-family:'Nunito Sans','Noto Sans Devanagari',sans-serif;font-size:24px;line-height:32px;color:var(--ink);display:flex;flex-direction:column;padding:0 20px 24px}
+.sb{height:44px;flex:none;display:flex;align-items:center;justify-content:space-between;font-size:16px;font-weight:700}
+.h{font-family:Domine,'Noto Sans Devanagari',serif;font-size:32px;line-height:40px;font-weight:700;color:var(--head);margin:0}
+.k{font-family:Domine,serif;font-size:48px;line-height:56px;font-weight:700;color:var(--head)}
+.m{color:var(--mute)}.b{font-weight:800}.bc{font-weight:800;color:var(--head)}
+.card{background:var(--surf);border:2px solid var(--line);border-radius:24px}
+.note{background:var(--press);border-radius:24px;padding:16px 20px}
+.btn{height:64px;flex:none;border-radius:24px;border:0;background:var(--acc);color:var(--ink);font:800 24px/32px 'Nunito Sans',sans-serif;display:flex;align-items:center;justify-content:center;gap:12px;text-decoration:none;cursor:pointer;transition:background .1s,transform .1s}
+.btn:active{background:var(--accp);transform:scale(.98)}
+.btn2{height:64px;flex:none;border-radius:24px;border:2px solid var(--head);background:transparent;color:var(--head);font:800 24px/32px 'Nunito Sans',sans-serif;display:flex;align-items:center;justify-content:center;gap:12px;text-decoration:none;cursor:pointer;padding:0 20px;transition:background .1s,transform .1s}
+.btn2:active{background:var(--press);transform:scale(.98)}
+.dark .btn2{border-color:var(--steel);color:var(--onp)}.dark .btn2:active{background:var(--panel2)}
+.tap{cursor:pointer;transition:background .1s,transform .1s;text-decoration:none;color:inherit}
+.tap:active{background:var(--press) !important;transform:scale(.98)}
+.link{align-self:center;min-height:64px;display:flex;align-items:center;font-weight:800;color:var(--head);text-decoration:underline;padding:0 12px;border-radius:24px}
+.link:active{background:var(--press)}.dark .link{color:var(--onp2)}.dark .link:active{background:var(--panel2)}
+.badge{display:inline-flex;align-items:center;height:32px;padding:0 12px;border-radius:24px;background:var(--panel);color:var(--onp);font-weight:800;white-space:nowrap}
+.seg{height:8px;border-radius:24px}
+.tile{min-height:72px;padding:16px 20px;display:flex;flex-direction:column;justify-content:center;background:var(--surf);border:2px solid var(--line);border-radius:24px;font-weight:800;color:var(--head);text-decoration:none;cursor:pointer;transition:background .1s,transform .1s}
+.tile:active{background:var(--press);transform:scale(.98)}
+.tile.sel{background:var(--acc);border-color:var(--acc);color:var(--ink)}
+.tile .m{font-weight:400}.tile.sel .m{color:var(--ink)}
+.field{height:64px;padding:0 16px;display:flex;align-items:center;background:var(--surf);border:2px solid var(--line);border-radius:24px}
+.lbl{font-weight:800;color:var(--head);margin:16px 0 8px}
+.stop{width:128px;height:72px;flex:none;border-radius:24px;background:var(--red);color:#FFFFFF;font-weight:800;display:flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;transition:background .1s,transform .1s}
+.stop:active{background:var(--redp);transform:scale(.98)}
+.box{width:32px;height:32px;flex:none;border-radius:24px;border:2px solid currentColor;display:flex;align-items:center;justify-content:center}
+.box.on{background:var(--panel);border-color:var(--head);color:var(--onp)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:72px;padding:12px 20px}
+.row+.row{border-top:2px solid var(--line)}
+.sw{width:64px;height:40px;flex:none;border-radius:24px;background:var(--press);position:relative}
+.sw::after{content:'';position:absolute;left:4px;top:4px;width:32px;height:32px;border-radius:24px;background:var(--surf)}
+.sw.on{background:var(--acc)}.sw.on::after{left:28px}
+.sheet{margin:auto -20px -24px;background:var(--bg);border-radius:24px 16px 0 0;padding:24px 20px 24px;display:flex;flex-direction:column}
+.rope{position:absolute;right:36px;top:44px;display:flex;flex-direction:column;align-items:center;z-index:2}
+.cord{width:4px;background:var(--steel);border-radius:24px;transition:height .18s ease-out}
+.knob{width:32px;height:44px;border-radius:24px;border:0;padding:0;background:var(--acc);cursor:grab;transition:transform .1s}
+.knob:active{transform:translateY(12px)}
+
+.root,.lt{--bg:#F4F5FD;--surf:#FFFFFF;--line:#E1E4F7;--press:#E8EBFB;--chip:#E6E9FB;--head:#1F2A6B;--ink:#26305E;--mute:#646EA3;--onp:#FFFFFF;--onp2:#DDE2FF;--panel:#4C5FCF;--panel2:#2B3A8F;--panel3:#3A4BB0;--steel:#6C7FD8;--acc:#F47C5E;--accp:#E0623F;--onacc:#1F2A6B;--red:#D63B3B;--redp:#B32828;--ok:#2A8A55;--note:#FDE7DF;--dim:#3B4485;--sky:#F9D9D4;--sun:#FFE7C7;--m1:#B4C0F4;--m2:#8094E6;--m3:#5468D4;--snow:#FFFFFF;--tree:#1F2A6B;--river:#9CCBF2}
+.dk{--bg:#1B2468;--surf:#2C3A8C;--line:#3D4CA6;--press:#3A4799;--chip:#3D4CA6;--head:#FFFFFF;--ink:#EEF0FF;--mute:#B4BCF0;--onp:#FFFFFF;--onp2:#DDE2FF;--panel:#5468D4;--panel2:#222C7A;--panel3:#3A4BB0;--steel:#9AA8FF;--acc:#F68A6C;--accp:#E26E4E;--onacc:#1B2468;--red:#F05252;--redp:#C93C3C;--ok:#6BE0A4;--note:#3F3E8C;--dim:#0B0F33;--sky:#7183E2;--sun:#F9D5D3;--m1:#5A6DD6;--m2:#4053BD;--m3:#2E3D9E;--snow:#DDE2FF;--tree:#141B5C;--river:#8FB4FF}
+.root,.wrap{background:var(--bg);color:var(--ink)}
+.root>*,.wrap>*{position:relative;z-index:1}
+.root>.hero,.wrap>.hero{position:absolute;left:0;top:0;z-index:0}
+.wrap>.rope{position:absolute;z-index:2}
+.btn,.btn .h,.tile.sel,.tile.sel .m,.tile.sel span{color:var(--onacc) !important}
+.btn,.btn2,.badge,.stop,.link{border-radius:999px !important}
+.note{background:var(--note) !important}
+.sw::after{background:#FFFFFF}
+.h{letter-spacing:-0.3px}
+.btn[style*="height:200px"],.btn[style*="height:160px"]{border-radius:24px !important}
+</style>
+</helmet>
+<div class="root dk " style="height:844px;background:var(--bg)">
+<div class="sb" style="color:var(--ink)"><span>10:30</span><span style="display:flex;gap:8px;align-items:center"><svg width="20" height="16" viewBox="0 0 20 16" style="fill:var(--ink)" aria-hidden="true"><rect x="0" y="10" width="4" height="6" rx="1"/><rect x="5" y="7" width="4" height="9" rx="1"/><rect x="10" y="4" width="4" height="12" rx="1"/><rect x="15" y="0" width="4" height="16" rx="1"/></svg><svg width="28" height="16" viewBox="0 0 28 16" fill="none" aria-hidden="true"><rect x="1" y="1" width="22" height="14" rx="4" style="stroke:var(--ink)" stroke-width="2"/><rect x="4" y="4" width="14" height="8" rx="2" style="fill:var(--ink)"/><rect x="25" y="5" width="2" height="6" rx="1" style="fill:var(--ink)"/></svg></span></div><div style="display:flex;align-items:center;gap:16px;height:64px;margin-top:8px;flex:none"><a href="v4d-Settings.dc.html" class="card tap" aria-label="Back" style="width:64px;height:64px;display:flex;align-items:center;justify-content:center;color:var(--head)"><svg width="28" height="28" viewBox="0 0 24 24" style="color:currentColor;flex:none" aria-hidden="true"><path d="M15 5l-7 7 7 7" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></a><span class="m b"></span></div><h1 class="h" style="margin-top:16px">Alert contact</h1><div class="m" style="margin-top:8px">For Family mode. Only used for alerts you approve.</div><div class="lbl">Name</div><div class="field">Ravi (son)</div><div class="lbl">Phone</div><div class="field">98765 43210</div><div style="flex:1"></div><a href="v4d-Settings.dc.html" class="btn" style="margin-top:24px">Save</a><a href="v4d-Settings.dc.html" class="btn2" style="margin-top:12px">Remove contact</a>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic { renderVals() { return {}; } }
+</script>
+</body>
+</html>

@@ -14,6 +14,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
@@ -36,7 +37,7 @@ fun TextCamera(onText: (List<String>) -> Unit, modifier: Modifier = Modifier.fil
     val ctx = LocalContext.current
     val deliver by rememberUpdatedState(onText)  // the camera outlives a recomposition; always call the newest one
     val owner = LocalLifecycleOwner.current
-    val view = remember { PreviewView(ctx) }
+    val view = remember { PreviewView(ctx).apply { implementationMode = PreviewView.ImplementationMode.COMPATIBLE } }  // TextureView: clips and scrolls with the page
     val recognizer = remember { TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS) }
     val worker = remember { Executors.newSingleThreadExecutor() }
     DisposableEffect(owner) {
@@ -67,5 +68,5 @@ fun TextCamera(onText: (List<String>) -> Unit, modifier: Modifier = Modifier.fil
         }, ContextCompat.getMainExecutor(ctx))
         onDispose { closed.set(true); provider?.unbindAll(); recognizer.close(); worker.shutdown() }
     }
-    AndroidView({ view }, modifier)
+    AndroidView({ view }, modifier.clip(com.team1032.sehat5.ui.components.Card))
 }

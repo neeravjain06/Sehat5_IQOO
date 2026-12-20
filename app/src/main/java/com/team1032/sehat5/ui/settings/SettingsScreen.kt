@@ -1,5 +1,22 @@
 package com.team1032.sehat5.ui.settings
 
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import com.team1032.sehat5.ui.components.ChevronRight
+import com.team1032.sehat5.ui.components.ElderCard
+import com.team1032.sehat5.ui.components.ElderDialog
+import com.team1032.sehat5.ui.components.ElderRow
+import com.team1032.sehat5.ui.components.SwitchRow
+import com.team1032.sehat5.ui.theme.Sehat
+
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
@@ -41,6 +58,7 @@ fun SettingsScreen(
     onPerformance: (() -> Unit)? = null,
 ) {
     var confirm by remember { mutableStateOf<String?>(null) }
+    var about by remember { mutableStateOf(false) }
     val speaker = LocalSpeaker.current
     val isEnglish = AppCompatDelegate.getApplicationLocales().toLanguageTags().startsWith("en")
 
@@ -48,43 +66,60 @@ fun SettingsScreen(
         title = stringResource(R.string.settings_title),
         onBack = onBack,
     ) {
-        Para(stringResource(R.string.settings_language))
-        BigButton(stringResource(R.string.settings_switch_language), {
-            AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(if (isEnglish) "hi" else "en"))
-        }, outlined = true)
-        if (!viewer) {
-            Para(stringResource(if (asha) R.string.settings_mode_asha else R.string.settings_mode_family))
-            BigButton(stringResource(if (asha) R.string.settings_switch_family else R.string.settings_switch_asha), { onMode(!asha) }, outlined = true)
+        val c = Sehat.colors
+        // Group 1: how the app is set up.
+        ElderCard {
+            ElderRow(stringResource(R.string.settings_lang_label), bold = true, divider = false, onClick = {
+                AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(if (isEnglish) "hi" else "en"))
+            }, trailing = { RowValue(stringResource(if (isEnglish) R.string.lang_name_en else R.string.lang_name_hi)) })
+            if (!viewer) ElderRow(stringResource(R.string.settings_mode_label), bold = true, onClick = { onMode(!asha) },
+                trailing = { RowValue(stringResource(if (asha) R.string.mode_short_asha else R.string.mode_short_family)) })
+            if (!asha && !viewer) {
+                val ctx = androidx.compose.ui.platform.LocalContext.current
+                val ask = androidx.activity.compose.rememberLauncherForActivityResult(
+                    androidx.activity.result.contract.ActivityResultContracts.RequestPermission(),
+                ) { onCheckReminder(true) }
+                SwitchRow(stringResource(R.string.settings_check_reminder_label), checkReminderOn, divider = true) {
+                    val needAsk = !checkReminderOn && android.os.Build.VERSION.SDK_INT >= 33 &&
+                        androidx.core.content.ContextCompat.checkSelfPermission(ctx, android.Manifest.permission.POST_NOTIFICATIONS) !=
+                        android.content.pm.PackageManager.PERMISSION_GRANTED
+                    if (needAsk) ask.launch(android.Manifest.permission.POST_NOTIFICATIONS) else onCheckReminder(!checkReminderOn)
+                }
+            }
+            if (elder) ElderRow(stringResource(R.string.link_settings_button), bold = true, onClick = onFamilyLink, trailing = { ChevronRight() })
+            if (!viewer) {
+                ElderRow(stringResource(R.string.settings_contact), bold = true, onClick = onContact, trailing = { ChevronRight() })
+                ElderRow(stringResource(R.string.home_medicines), bold = true, onClick = onMedicines, trailing = { ChevronRight() })
+            }
+            ElderRow(stringResource(R.string.settings_your_data), bold = true, onClick = onYourData, trailing = { ChevronRight() })
         }
-        if (!asha && !viewer) {
-            val ctx = androidx.compose.ui.platform.LocalContext.current
-            val ask = androidx.activity.compose.rememberLauncherForActivityResult(
-                androidx.activity.result.contract.ActivityResultContracts.RequestPermission(),
-            ) { onCheckReminder(true) }
-            Para(stringResource(if (checkReminderOn) R.string.check_reminder_is_on else R.string.check_reminder_is_off))
-            BigButton(stringResource(if (checkReminderOn) R.string.check_reminder_turn_off else R.string.check_reminder_turn_on), {
-                val needAsk = !checkReminderOn && android.os.Build.VERSION.SDK_INT >= 33 &&
-                    androidx.core.content.ContextCompat.checkSelfPermission(ctx, android.Manifest.permission.POST_NOTIFICATIONS) !=
-                    android.content.pm.PackageManager.PERMISSION_GRANTED
-                if (needAsk) ask.launch(android.Manifest.permission.POST_NOTIFICATIONS) else onCheckReminder(!checkReminderOn)
-            }, outlined = true)
+        // Group 2: your rights. Delete is the only red row.
+        ElderCard {
+            ElderRow(stringResource(R.string.settings_export), bold = true, divider = false, onClick = onExport, trailing = { ChevronRight() })
+            if (!viewer) {
+                ElderRow(stringResource(R.string.settings_reset_baseline), bold = true, onClick = { confirm = "reset" }, trailing = { ChevronRight() })
+                ElderRow(stringResource(R.string.settings_withdraw), bold = true, onClick = { confirm = "withdraw" }, trailing = { ChevronRight() })
+            }
+            HorizontalDivider(thickness = 2.dp, color = c.outline)
+            Row(
+                Modifier.fillMaxWidth().heightIn(min = 72.dp).clickable { confirm = "delete" }.padding(horizontal = 20.dp, vertical = 12.dp),
+                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                Text(stringResource(R.string.settings_delete), Modifier.weight(1f), style = MaterialTheme.typography.titleLarge, color = c.stop)
+                ChevronRight(c.stop)
+            }
         }
-        if (elder) BigButton(stringResource(R.string.link_settings_button), onFamilyLink, outlined = true)
-        if (!viewer) {
-            BigButton(stringResource(R.string.settings_contact), onContact, outlined = true)
-            BigButton(stringResource(R.string.home_medicines), onMedicines, outlined = true)
+        // Group 3: for testing and information.
+        ElderCard {
+            if (!viewer) SwitchRow(stringResource(R.string.settings_demo_label), demoOn) { onDemo(!demoOn) }
+            if (onPerformance != null) ElderRow(stringResource(R.string.diag_title), bold = true, divider = !viewer, onClick = onPerformance, trailing = { ChevronRight() })
+            ElderRow(stringResource(R.string.settings_about), bold = true, divider = !viewer || onPerformance != null, onClick = { about = true }, trailing = { ChevronRight() })
         }
-        BigButton(stringResource(R.string.settings_your_data), onYourData, outlined = true)
-        BigButton(stringResource(R.string.settings_export), onExport, outlined = true)
-        if (!viewer) {
-            BigButton(stringResource(R.string.settings_reset_baseline), { confirm = "reset" }, outlined = true)
-            BigButton(stringResource(R.string.settings_withdraw), { confirm = "withdraw" }, outlined = true)
-        }
-        BigButton(stringResource(R.string.settings_delete), { confirm = "delete" })
-        if (!viewer) BigButton(stringResource(if (demoOn) R.string.settings_demo_off else R.string.settings_demo_on), { onDemo(!demoOn) }, outlined = true)
-        if (onPerformance != null) BigButton(stringResource(R.string.diag_title), onPerformance, outlined = true)
-        Text(stringResource(R.string.settings_about), style = MaterialTheme.typography.titleLarge)
-        Para(stringResource(R.string.about_body, stringResource(R.string.privacy_contact)))
+        Text(stringResource(R.string.settings_privacy_line, stringResource(R.string.privacy_contact)), style = MaterialTheme.typography.bodyLarge, color = c.muted)
+    }
+
+    if (about) ElderDialog(stringResource(R.string.settings_about), { about = false }) {
+        Text(stringResource(R.string.about_body, stringResource(R.string.privacy_contact)), style = MaterialTheme.typography.bodyLarge)
     }
 
     val withdrawBody = stringResource(R.string.settings_withdraw_body)
@@ -92,6 +127,7 @@ fun SettingsScreen(
     val resetBody = stringResource(R.string.settings_reset_body)
     when (confirm) {
         "withdraw" -> Confirm(
+            title = stringResource(R.string.settings_withdraw), danger = true,
             body = withdrawBody,
             confirmLabel = stringResource(R.string.settings_withdraw_confirm),
             onConfirm = { confirm = null; onWithdraw() },
@@ -99,6 +135,7 @@ fun SettingsScreen(
             onShow = { speaker?.say(withdrawBody) },
         )
         "reset" -> Confirm(
+            title = stringResource(R.string.settings_reset_baseline),
             body = resetBody,
             confirmLabel = stringResource(R.string.settings_reset_confirm),
             onConfirm = { confirm = null; onResetBaseline() },
@@ -106,6 +143,7 @@ fun SettingsScreen(
             onShow = { speaker?.say(resetBody) },
         )
         "delete" -> Confirm(
+            title = stringResource(R.string.settings_delete), danger = true,
             body = deleteBody,
             confirmLabel = stringResource(R.string.settings_delete_confirm),
             onConfirm = { confirm = null; onDeleteAll() },
@@ -115,13 +153,21 @@ fun SettingsScreen(
     }
 }
 
+/** Bottom-sheet confirmation. [danger]: the confirm button is red (withdraw, delete). Back or Cancel keeps things as they are. */
 @Composable
-internal fun Confirm(body: String, confirmLabel: String, onConfirm: () -> Unit, onDismiss: () -> Unit, onShow: () -> Unit) {
+internal fun Confirm(
+    body: String, confirmLabel: String, onConfirm: () -> Unit, onDismiss: () -> Unit, onShow: () -> Unit,
+    title: String = confirmLabel, danger: Boolean = false,
+) {
     androidx.compose.runtime.LaunchedEffect(body) { onShow() }
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        text = { Text(body, style = MaterialTheme.typography.bodyLarge) },
-        confirmButton = { TextButton(onConfirm) { Text(confirmLabel, style = MaterialTheme.typography.titleMedium) } },
-        dismissButton = { TextButton(onDismiss) { Text(stringResource(R.string.cancel), style = MaterialTheme.typography.titleMedium) } },
-    )
+    ElderDialog(title, onDismiss, subtitle = body) {
+        BigButton(confirmLabel, onConfirm, danger = danger)
+    }
+}
+
+/** Right-aligned current value in a settings row ("English", "Family"). */
+@Composable
+private fun RowValue(text: String) {
+    Text(text, style = MaterialTheme.typography.bodyLarge, color = Sehat.colors.muted)
+    ChevronRight()
 }

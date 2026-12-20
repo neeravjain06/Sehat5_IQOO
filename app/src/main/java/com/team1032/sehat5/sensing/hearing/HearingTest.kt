@@ -39,7 +39,16 @@ import com.team1032.sehat5.core.model.Person
 import com.team1032.sehat5.sensing.room.RoomNoise
 import com.team1032.sehat5.ui.components.BigButton
 import com.team1032.sehat5.ui.components.Para
-import com.team1032.sehat5.ui.theme.Brand
+import com.team1032.sehat5.ui.theme.Sehat
+import com.team1032.sehat5.ui.components.Card
+import com.team1032.sehat5.ui.components.ElderCard
+import com.team1032.sehat5.ui.components.ElderRow
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Box
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import com.team1032.sehat5.ui.theme.LocalSpeaker
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
@@ -121,8 +130,8 @@ class HearingTest(private val now: () -> Long = System::currentTimeMillis) : Mea
                 // rendering made the digits queue behind it and time out (phone run 1).
                 val ready = bank != null
                 LaunchedEffect(ready, earphones) { if (ready) speaker?.say("$intro $ear") }
-                Para(intro)
-                Para(ear)
+                Text(intro, style = MaterialTheme.typography.bodyLarge, color = Sehat.colors.muted)
+                ElderCard { ElderRow(ear, divider = false, bold = true) }
                 if (!earphones) BigButton(stringResource(R.string.din_check_again), { earphones = hasEarphones(ctx) }, outlined = true)
                 when {
                     bank == null -> Para(stringResource(R.string.din_preparing))
@@ -130,22 +139,19 @@ class HearingTest(private val now: () -> Long = System::currentTimeMillis) : Mea
                 }
             }
             Phase.RUN -> {
-                Text(stringResource(R.string.din_progress, triplet + 1, Din.TRIPLETS), style = MaterialTheme.typography.titleMedium)
-                Para(stringResource(if (playing) R.string.din_listen else R.string.din_tap))
-                Text(
-                    (0 until 3).joinToString("  ") { entered.getOrNull(it)?.toString() ?: "_" },
-                    style = MaterialTheme.typography.displayLarge, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth(),
-                )
+                Text(stringResource(R.string.din_progress, triplet + 1, Din.TRIPLETS), style = MaterialTheme.typography.bodyLarge, color = Sehat.colors.muted)
+                Text(stringResource(if (playing) R.string.din_listen else R.string.din_tap), style = MaterialTheme.typography.bodyLarge)
+                AnswerSlots(entered)
                 // No auto-submit on the third digit: a wrong tap can be erased, then Done sends the answer.
                 Keypad(enabled = !playing && entered.size < 3) { d -> entered = entered + d }
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     BigButton(stringResource(R.string.din_erase), { entered = entered.dropLast(1) }, Modifier.weight(1f),
-                        outlined = true, enabled = entered.isNotEmpty() && !playing, compact = true)
+                        outlined = true, enabled = entered.isNotEmpty() && !playing)
                     BigButton(stringResource(R.string.din_ok), {
                         stair.answer(entered == current)
                         triplet++
                         if (stair.done) { phase = Phase.DONE; finish() } else nextTriplet()
-                    }, Modifier.weight(1f), enabled = entered.size == 3 && !playing, compact = true)
+                    }, Modifier.weight(1f), enabled = entered.size == 3 && !playing)
                 }
                 BigButton(stringResource(R.string.din_replay), { replayed = true; entered = emptyList(); playCurrent() },
                     outlined = true, enabled = !replayed && !playing)
@@ -169,22 +175,40 @@ class HearingTest(private val now: () -> Long = System::currentTimeMillis) : Mea
     }
 }
 
+/** The three answer boxes; the next one to fill has a dark outline. Read out as "7, blank, blank". */
+@Composable
+private fun AnswerSlots(entered: List<Int>) {
+    val c = Sehat.colors
+    val desc = (0 until 3).joinToString(", ") { entered.getOrNull(it)?.toString() ?: "–" }
+    Row(Modifier.fillMaxWidth().semantics(mergeDescendants = true) { contentDescription = desc }, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        (0 until 3).forEach { i ->
+            val next = i == entered.size
+            Box(
+                Modifier.weight(1f).heightIn(min = 80.dp).background(c.surface, Card)
+                    .border(2.dp, if (next || i < entered.size) c.heading else c.outline, Card),
+                contentAlignment = Alignment.Center,
+            ) { Text(entered.getOrNull(i)?.toString() ?: "", style = MaterialTheme.typography.displayLarge, color = c.heading) }
+        }
+    }
+}
+
 /** 3×3 keypad, digits 1..9, big targets. */
 @Composable
 private fun Keypad(enabled: Boolean, onDigit: (Int) -> Unit) {
+    val c = Sehat.colors
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Din.DIGITS.chunked(3).forEach { row ->
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 row.forEach { d ->
                     Surface(
                         onClick = { onDigit(d) }, enabled = enabled,
-                        modifier = Modifier.weight(1f).heightIn(min = 80.dp),
-                        shape = RoundedCornerShape(16.dp),
-                        color = if (enabled) Brand.Glacier else Brand.GlacierDeep,
-                        contentColor = Brand.Navy,
-                        border = BorderStroke(2.dp, Brand.Steel),
+                        modifier = Modifier.weight(1f).heightIn(min = 72.dp),
+                        shape = Card,
+                        color = if (enabled) c.surface else c.chip,
+                        contentColor = if (enabled) c.heading else c.muted,
+                        border = BorderStroke(2.dp, c.outline),
                     ) {
-                        Text(d.toString(), style = MaterialTheme.typography.displayMedium, textAlign = TextAlign.Center, modifier = Modifier.padding(12.dp))
+                        Box(contentAlignment = Alignment.Center) { Text(d.toString(), style = MaterialTheme.typography.headlineLarge) }
                     }
                 }
             }

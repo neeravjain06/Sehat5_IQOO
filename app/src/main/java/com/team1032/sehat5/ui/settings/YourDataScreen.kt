@@ -23,7 +23,13 @@ import com.team1032.sehat5.core.data.PermissionReason
 import com.team1032.sehat5.ui.components.BigButton
 import com.team1032.sehat5.ui.components.ElderScreen
 import com.team1032.sehat5.ui.components.Para
-import com.team1032.sehat5.ui.theme.Brand
+import com.team1032.sehat5.ui.theme.Sehat
+import com.team1032.sehat5.ui.components.Card
+import com.team1032.sehat5.ui.components.ElderCard
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.ui.Alignment
 
 /**
  * "Your data" (COMPLIANCE §1): what is kept, where, what is never kept, what the app may do, and who
@@ -34,39 +40,41 @@ fun YourDataScreen(vm: YourDataViewModel, onExport: () -> Unit, onBack: () -> Un
     val s by vm.state.collectAsState()
     val title = stringResource(R.string.data_title)
     val intro = stringResource(R.string.data_intro)
-    ElderScreen(title = title, speak = "$title. $intro", onBack = onBack) {
-        Para(intro)
+    ElderScreen(title = title, speak = "$title. $intro", onBack = onBack, subtitle = intro, primary = stringResource(R.string.settings_export) to onExport) {
         if (!s.loaded) return@ElderScreen
-
+        val c = Sehat.colors
+        // The one number that matters most: how much the internet was used (never, in this app).
+        Surface(Modifier.fillMaxWidth(), shape = Card, color = if (s.internet) c.stop else c.panel, contentColor = c.onPanel) {
+            Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(stringResource(R.string.data_internet_title), style = MaterialTheme.typography.bodyLarge, color = c.onPanelMuted)
+                Text(stringResource(if (s.internet) R.string.data_internet_yes else R.string.data_internet_no), style = MaterialTheme.typography.titleLarge)
+            }
+        }
         Section(stringResource(R.string.data_kept_title)) {
-            val c = s.counts
-            Count(R.string.data_count_people, c.people)
-            Count(R.string.data_count_checks, c.checks)
-            Count(R.string.data_count_measurements, c.measurements)
-            Count(R.string.data_count_medicines, c.medicines)
-            Count(R.string.data_count_taps, c.medicineTaps)
-            Count(R.string.data_count_contacts, c.contacts)
-            Count(R.string.data_count_sent, c.messagesSent)
-            Count(R.string.data_count_links, c.links)
-            Line(stringResource(R.string.data_size, DataInventory.size(s.dbBytes)))
+            val k = s.counts
+            Count(R.string.data_count_people, k.people, first = true)
+            Count(R.string.data_count_checks, k.checks)
+            Count(R.string.data_count_measurements, k.measurements)
+            Count(R.string.data_count_medicines, k.medicines)
+            Count(R.string.data_count_taps, k.medicineTaps)
+            Count(R.string.data_count_contacts, k.contacts)
+            Count(R.string.data_count_sent, k.messagesSent)
+            Count(R.string.data_count_links, k.links)
+            Text(stringResource(R.string.data_size, DataInventory.size(s.dbBytes)), style = MaterialTheme.typography.bodyLarge,
+                modifier = Modifier.padding(horizontal = 20.dp, vertical = 12.dp))
         }
         Section(stringResource(R.string.data_where_title)) { Line(stringResource(R.string.data_where_body)) }
         Section(stringResource(R.string.data_never_title)) { Line(stringResource(R.string.data_never_body)) }
-        Section(stringResource(R.string.data_internet_title)) {
-            Text(
-                stringResource(if (s.internet) R.string.data_internet_yes else R.string.data_internet_no),
-                style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold,
-                color = if (s.internet) MaterialTheme.colorScheme.error else Brand.Steel,
-            )
-        }
         Section(stringResource(R.string.data_perms_title)) {
-            s.permissions.forEach { p ->
+            s.permissions.forEachIndexed { i, p ->
                 val state = stringResource(if (p.granted) R.string.data_perm_on else R.string.data_perm_off)
-                Line("${p.reason?.let { stringResource(reasonText(it)) } ?: p.name.substringAfterLast('.')}: $state")
+                Pair(p.reason?.let { stringResource(reasonText(it)) } ?: p.name.substringAfterLast('.'), state).let { (label, v) ->
+                    KeyValue(label, v, first = i == 0)
+                }
             }
         }
-        Section(stringResource(R.string.data_who_title)) { Line(stringResource(R.string.data_who_body)) }
-        BigButton(stringResource(R.string.settings_export), onExport, outlined = true)
+        Text(stringResource(R.string.data_who_title), style = MaterialTheme.typography.titleLarge, color = c.heading)
+        Text(stringResource(R.string.data_who_body), style = MaterialTheme.typography.bodyLarge, color = c.muted)
     }
 }
 
@@ -79,22 +87,24 @@ private fun reasonText(r: PermissionReason) = when (r) {
     PermissionReason.BOOT -> R.string.data_perm_boot
 }
 
+/** Heading above a card (the card holds the rows). */
 @Composable
-private fun Section(title: String, content: @Composable () -> Unit) = Surface(
-    shape = RoundedCornerShape(20.dp), color = Brand.Glacier, border = BorderStroke(2.dp, Brand.GlacierDeep),
-    modifier = Modifier.fillMaxWidth(),
-) {
-    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Text(title, style = MaterialTheme.typography.titleLarge, color = Brand.Navy)
-        content()
+private fun Section(title: String, content: @Composable ColumnScope.() -> Unit) = Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Text(title, style = MaterialTheme.typography.titleLarge, color = Sehat.colors.heading)
+    ElderCard(content = content)
+}
+
+@Composable
+private fun Count(label: Int, n: Int, first: Boolean = false) = KeyValue(stringResource(label), "$n", first)
+
+@Composable
+private fun KeyValue(label: String, value: String, first: Boolean = false) {
+    if (!first) HorizontalDivider(thickness = 2.dp, color = Sehat.colors.outline)
+    Row(Modifier.fillMaxWidth().heightIn(min = 64.dp).padding(horizontal = 20.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+        Text(label, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+        Text(value, style = MaterialTheme.typography.titleLarge, color = Sehat.colors.heading)
     }
 }
 
 @Composable
-private fun Count(label: Int, n: Int) = Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-    Text(stringResource(label), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
-    Text("$n", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-}
-
-@Composable
-private fun Line(text: String) = Text(text, style = MaterialTheme.typography.bodyLarge)
+private fun Line(text: String) = Text(text, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(20.dp))

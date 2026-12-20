@@ -23,6 +23,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import com.team1032.sehat5.R
+import com.team1032.sehat5.ui.components.Badge
+import com.team1032.sehat5.ui.components.CheckRow
+import com.team1032.sehat5.ui.components.ElderCard
+import com.team1032.sehat5.ui.theme.Sehat
 import com.team1032.sehat5.core.data.db.Slots
 import com.team1032.sehat5.ui.components.BigButton
 import com.team1032.sehat5.ui.components.ChoiceTile
@@ -51,20 +55,19 @@ fun ScanScreen(onAdd: (names: List<String>, slots: Int) -> Unit, onBack: () -> U
         primaryEnabled = if (frozen == null) live.isNotEmpty() else ticked.isNotEmpty() && slots != 0,
         secondary = frozen?.let { stringResource(R.string.strip_again) to { frozen = null; ticked = emptySet() } },
     ) {
-        Para(stringResource(R.string.scan_note))
+        Badge(stringResource(R.string.experimental), Sehat.colors.panel, Sehat.colors.onPanel)
+        Text(stringResource(R.string.scan_note), style = MaterialTheme.typography.bodyLarge, color = Sehat.colors.muted)
         val lines = frozen
         if (lines == null) {
             if (granted) TextCamera(onText = { live = it })
-            Text(stringResource(R.string.scan_seen, live.size), style = MaterialTheme.typography.bodyLarge)
+            Text(stringResource(R.string.scan_seen, live.size), style = MaterialTheme.typography.bodyLarge, color = Sehat.colors.muted)
         } else {
-            Text(stringResource(R.string.scan_tick), style = MaterialTheme.typography.titleMedium)
-            lines.forEach { l -> ChoiceTile(l, l in ticked, { ticked = if (l in ticked) ticked - l else ticked + l }) }
-            Text(stringResource(R.string.meds_when), style = MaterialTheme.typography.titleMedium)
-            Slots.ALL.chunked(2).forEach { row ->
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    row.forEach { s -> Column(Modifier.weight(1f)) { ChoiceTile(stringResource(slotName(s)), slots and s != 0, { slots = slots xor s }) } }
-                }
+            Text(stringResource(R.string.scan_tick), style = MaterialTheme.typography.titleLarge, color = Sehat.colors.heading)
+            ElderCard {
+                lines.forEachIndexed { i, l -> CheckRow(l, l in ticked, divider = i > 0) { on -> ticked = if (on) ticked + l else ticked - l } }
             }
+            Text(stringResource(R.string.meds_when), style = MaterialTheme.typography.titleLarge, color = Sehat.colors.heading)
+            SlotPicker(slots) { slots = it }
         }
     }
 }

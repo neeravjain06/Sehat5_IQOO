@@ -25,6 +25,8 @@ import com.team1032.sehat5.core.data.db.AlertKinds
 import com.team1032.sehat5.core.data.db.AlertLogEntity
 import com.team1032.sehat5.scoring.applyResets
 import com.team1032.sehat5.ui.components.BigButton
+import com.team1032.sehat5.ui.components.ChoiceTile
+import com.team1032.sehat5.ui.components.ElderDialog
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -46,33 +48,29 @@ fun DoctorSheetButton(c: AppContainer, personId: Long, compact: Boolean = false)
     BigButton(stringResource(if (busy) R.string.sheet_making else R.string.sheet_button), { asking = true },
         outlined = true, compact = compact, enabled = !busy)
 
-    if (asking) AlertDialog(
-        onDismissRequest = { asking = false },
-        title = { Text(stringResource(R.string.sheet_language_q), style = MaterialTheme.typography.titleLarge) },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                listOf(Locale("en", "IN") to R.string.sheet_lang_en, Locale("hi", "IN") to R.string.sheet_lang_hi).forEach { (loc, label) ->
-                    BigButton(stringResource(label), {
-                        asking = false; busy = true
-                        scope.launch {
-                            runCatching {
-                                val file = withContext(Dispatchers.IO) { make(c, personId, loc) }
-                                val uri = FileProvider.getUriForFile(ctx, "${ctx.packageName}.files", file)
-                                val send = Intent(Intent.ACTION_SEND).setType("application/pdf")
-                                    .putExtra(Intent.EXTRA_STREAM, uri).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-                                ctx.startActivity(Intent.createChooser(send, null))
-                                c.health.logAlert(AlertLogEntity(personId = personId, at = System.currentTimeMillis(),
-                                    kind = AlertKinds.DOCTOR_SHEET, capacities = "", text = file.name))
-                            }.onFailure { Log.e(TAG, "sheet: failed", it) }
-                            busy = false
-                        }
-                    }, outlined = loc.language == "hi")
+    if (asking) {
+        var en by remember { mutableStateOf(true) }
+        ElderDialog(stringResource(R.string.sheet_language_q), { asking = false }, subtitle = stringResource(R.string.sheet_language_sub)) {
+            ChoiceTile(stringResource(R.string.sheet_lang_en), en, { en = true }, sub = stringResource(R.string.sheet_lang_en_sub))
+            ChoiceTile(stringResource(R.string.sheet_lang_hi), !en, { en = false }, sub = stringResource(R.string.sheet_lang_hi_sub))
+            BigButton(stringResource(R.string.sheet_make), {
+                val loc = if (en) Locale("en", "IN") else Locale("hi", "IN")
+                asking = false; busy = true
+                scope.launch {
+                    runCatching {
+                        val file = withContext(Dispatchers.IO) { make(c, personId, loc) }
+                        val uri = FileProvider.getUriForFile(ctx, "${ctx.packageName}.files", file)
+                        val send = Intent(Intent.ACTION_SEND).setType("application/pdf")
+                            .putExtra(Intent.EXTRA_STREAM, uri).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                        ctx.startActivity(Intent.createChooser(send, null))
+                        c.health.logAlert(AlertLogEntity(personId = personId, at = System.currentTimeMillis(),
+                            kind = AlertKinds.DOCTOR_SHEET, capacities = "", text = file.name))
+                    }.onFailure { Log.e(TAG, "sheet: failed", it) }
+                    busy = false
                 }
-            }
-        },
-        confirmButton = {},
-        dismissButton = { TextButton({ asking = false }) { Text(stringResource(R.string.cancel), style = MaterialTheme.typography.titleMedium) } },
-    )
+            })
+        }
+    }
 }
 
 private suspend fun make(c: AppContainer, personId: Long, locale: Locale): File {

@@ -73,7 +73,6 @@
     <string name="ob_contact_name">उनका नाम</string>
     <string name="ob_contact_phone">फ़ोन नंबर</string>
     <string name="ob_done_title">सब तैयार है</string>
-    <string name="ob_done_body">जाँच में लगभग 5 मिनट लगते हैं। बिना हत्थे की कुर्सी और ईयरफ़ोन पास रखें।</string>
 
     <string name="home_hello">नमस्ते, %1$s</string>
     <string name="home_start">जाँच शुरू करें</string>
@@ -95,7 +94,7 @@
     <string name="settings_demo_on">डेमो मोड चालू करें</string>
     <string name="settings_demo_off">डेमो मोड बंद करें (डेमो डेटा हट जाएगा)</string>
     <string name="settings_about">ऐप के बारे में</string>
-    <string name="about_body">सेहत5, WHO ICOPE चरण 1 की जाँच पर आधारित है (बदलावों के साथ)। यह जाँच में मदद है, निदान नहीं: कुछ भी चिह्नित हो तो डॉक्टर या अपनी आशा से मिलें। सब कुछ इसी फ़ोन पर रहता है। निजता संपर्क: %1$s। टीम 1032, iQOO Builders Cup 2026।</string>
+    <string name="about_body">सेहत5, WHO ICOPE चरण 1 की जाँच पर आधारित है (बदलावों के साथ)। यह जाँच में मदद है, निदान नहीं: कुछ भी चिह्नित हो तो डॉक्टर या अपनी आशा से मिलें। सब कुछ इसी फ़ोन पर रहता है। निजता संपर्क: %1$s। टीम Agentic Chaos, iQOO Builders Cup 2026।</string>
     <string name="withdrawn_title">डेटा का इस्तेमाल बंद है</string>
     <string name="withdrawn_body">अब कुछ नया इकट्ठा नहीं होगा। सेहत5 फिर से इस्तेमाल करने के लिए नीचे दोबारा सहमति दें।</string>
     <string name="withdrawn_agree_again">पढ़ें और दोबारा सहमति दें</string>
@@ -277,7 +276,6 @@
     <string name="meds_notice_title">दवाइयों के बारे में</string>
     <string name="meds_notice_body">अगर आप दवाइयाँ जोड़ते हैं, तो सेहत5 सिर्फ़ उनके नाम और आपके चुने समय इसी फ़ोन पर रखता है, ताकि याद दिला सके और डॉक्टर को दिखा सकें। यह खुराक या दवाओं का मेल नहीं जाँचता। पत्ते या पर्चे की कैमरा तस्वीर पढ़कर फेंक दी जाती है, कभी सेव नहीं होती। आप कभी भी दवाइयाँ हटा सकते हैं या सब कुछ मिटा सकते हैं।</string>
     <string name="meds_today">आज की दवाइयाँ</string>
-    <string name="meds_slot_taken">%1$s की दवा ले ली ✓</string>
     <string name="meds_slot_mark">%1$s की दवा ले ली</string>
     <string name="meds_week">इस हफ़्ते दवा ली: %2$d में से %1$d बार</string>
     <string name="home_medicines">दवाइयाँ</string>
@@ -357,7 +355,7 @@
     <string name="sheet_button">डॉक्टर के लिए पन्ना (PDF)</string>
     <string name="sheet_making">पन्ना बन रहा है…</string>
     <string name="sheet_language_q">पन्ना किस भाषा में हो?</string>
-    <string name="sheet_lang_en">English (डॉक्टर के लिए)</string>
+    <string name="sheet_lang_en">English</string>
     <string name="sheet_lang_hi">हिंदी</string>
     <string name="sheet_title">Sehat5: बुज़ुर्ग स्वास्थ्य जाँच का सार</string>
     <string name="sheet_subtitle">WHO ICOPE चरण 1 जाँच (अनुकूलित), फ़ोन पर की गई। हर व्यक्ति की तुलना WHO की सीमाओं से और उनके अपने सामान्य स्तर से होती है।</string>
@@ -387,16 +385,11 @@
     <string name="check_channel">हफ़्ते की जाँच की याद</string>
     <string name="check_due_title">इस हफ़्ते की जाँच का समय</string>
     <string name="check_due_text">%1$s, लगभग पाँच मिनट लगेंगे। जब तैयार हों, Sehat5 खोलें।</string>
-    <string name="check_due_today">आज जाँच का दिन है।</string>
     <string name="check_remind_weekly">हर हफ़्ते याद दिलाएँ</string>
     <string name="check_reminder_is_on">हफ़्ते की जाँच की याद: चालू</string>
     <string name="check_reminder_is_off">हफ़्ते की जाँच की याद: बंद</string>
     <string name="check_reminder_turn_on">हफ़्ते की याद चालू करें</string>
     <string name="check_reminder_turn_off">हफ़्ते की याद बंद करें</string>
-    <plurals name="check_due_in">
-        <item quantity="one">अगली जाँच %1$d दिन में।</item>
-        <item quantity="other">अगली जाँच %1$d दिन में।</item>
-    </plurals>
     <string name="sheet_reason_ok">व्यक्ति के अपने सामान्य स्तर जैसा।</string>
     <string name="sheet_reason_watch_change">पिछली जाँच में व्यक्ति के सामान्य स्तर से कम।</string>
     <string name="sheet_reason_watch_who">पिछली जाँच में WHO चरण 1 की सीमा से बाहर।</string>
@@ -469,4 +462,54 @@
     <string name="results_ok_v">सब कुछ उनके सामान्य जैसा है।</string>
     <string name="results_watch_v">इस बार कुछ थोड़ा अलग था। एक दिन से कुछ तय नहीं होता: वे कुछ दिन बाद फिर से जाँच कर सकते हैं।</string>
     <string name="viewer_imported">अपडेट खुल गया। ये सबसे नए नतीजे हैं।</string>
+    <string name="theme_toggle">हल्की या गहरी स्क्रीन बदलें</string>
+    <string name="setup_step">सेटअप %1$d / %2$d</string>
+    <string name="ob_language_sub">Choose a language. आप इसे बाद में सेटिंग्स में बदल सकते हैं।</string>
+    <string name="ob_mode_sub">एक चुनें। आप बाद में बदल सकते हैं।</string>
+    <string name="ob_done_title_name">सब तैयार है, %1$s</string>
+    <string name="ob_done_lead">पहली जाँच में लगभग इतना समय लगता है</string>
+    <string name="ob_done_time">5 मिनट</string>
+    <string name="ob_done_tip">बिना हत्थे की कुर्सी और ईयरफ़ोन पास रखें।</string>
+    <string name="unit_cm">सेमी</string>
+    <string name="chair_less">कम करें</string>
+    <string name="chair_more">बढ़ाएँ</string>
+    <string name="home_hello_plain">नमस्ते</string>
+    <string name="home_next_in">अगली जाँच</string>
+    <string name="home_next_label">अगली जाँच</string>
+    <string name="home_today_key">आज</string>
+    <string name="home_since_today">आज जाँच हो चुकी है</string>
+    <string name="home_checking_now">अभी जाँच</string>
+    <string name="home_never_short">अभी तक कोई जाँच नहीं</string>
+    <string name="meds_taken">ले ली</string>
+    <string name="meds_mark">ले ली, दर्ज करें</string>
+    <plurals name="home_days_key">
+        <item quantity="one">%1$d दिन में</item>
+        <item quantity="other">%1$d दिन में</item>
+    </plurals>
+    <plurals name="home_since">
+        <item quantity="one">पिछली जाँच को %1$d दिन हुए</item>
+        <item quantity="other">पिछली जाँच को %1$d दिन हुए</item>
+    </plurals>
+    <string name="q_mood_call">14416 पर कॉल करें</string>
+    <string name="voice_yes_no_hint">आप हां या नहीं बोलकर भी जवाब दे सकते हैं।</string>
+    <string name="unit_kg">किलो</string>
+    <string name="weight_less">1 किलो कम</string>
+    <string name="weight_more">1 किलो ज़्यादा</string>
+    <string name="sheet_language_sub">नतीजे, दवाइयाँ और आगे की सुझाई जाँचें, एक पन्ने पर।</string>
+    <string name="sheet_lang_en_sub">डॉक्टर के लिए</string>
+    <string name="sheet_lang_hi_sub">आपके और परिवार के लिए</string>
+    <string name="sheet_make">PDF बनाएँ</string>
+    <string name="experimental">प्रायोगिक</string>
+    <string name="reminders_label">याद दिलाना</string>
+    <string name="time_earlier">15 मिनट पहले</string>
+    <string name="time_later">15 मिनट बाद</string>
+    <string name="settings_lang_label">भाषा</string>
+    <string name="lang_name_en">English</string>
+    <string name="lang_name_hi">हिन्दी</string>
+    <string name="settings_mode_label">मोड</string>
+    <string name="mode_short_asha">आशा</string>
+    <string name="mode_short_family">परिवार</string>
+    <string name="settings_check_reminder_label">हफ़्ते की जाँच की याद</string>
+    <string name="settings_demo_label">डेमो डेटा</string>
+    <string name="settings_privacy_line">निजता के सवाल: %1$s</string>
 </resources>

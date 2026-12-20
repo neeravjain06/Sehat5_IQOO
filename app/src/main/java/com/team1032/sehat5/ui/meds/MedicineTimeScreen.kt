@@ -17,6 +17,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.team1032.sehat5.AppContainer
 import com.team1032.sehat5.R
+import com.team1032.sehat5.ui.theme.Sehat
 import com.team1032.sehat5.core.data.db.MedicineEntity
 import com.team1032.sehat5.core.voice.Grammars
 import com.team1032.sehat5.meds.Reminders
@@ -66,8 +67,8 @@ fun MedicineTimeScreen(c: AppContainer, personId: Long, personName: String, slot
         secondary = stringResource(R.string.medtime_later) to { c.reminders.snooze(slot, day); onDone() },
     ) {
         meds.forEach { m ->
-            Text(m.name, style = MaterialTheme.typography.displayLarge, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp))
+            Text(m.name, style = MaterialTheme.typography.headlineLarge, color = Sehat.colors.heading, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp))
         }
-        if (done) Text(thanks, style = MaterialTheme.typography.headlineMedium)
+        if (done) Text(thanks, style = MaterialTheme.typography.headlineLarge, color = Sehat.colors.heading)
     }
 }

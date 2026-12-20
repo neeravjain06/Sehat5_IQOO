@@ -27,7 +27,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.team1032.sehat5.TAG
 import com.team1032.sehat5.ui.components.BigButton
-import com.team1032.sehat5.ui.theme.Sehat5Theme
+import com.team1032.sehat5.ui.theme.SehatTheme
 import kotlinx.coroutines.delay
 import java.io.File
 import java.util.Locale
@@ -42,7 +42,7 @@ class GripTrialActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         val sensor = GripSensor(this)
-        setContent { Sehat5Theme { Surface(Modifier.fillMaxSize()) {
+        setContent { SehatTheme { Surface(Modifier.fillMaxSize()) {
             var run by remember { mutableIntStateOf(0) }
             var cue by remember { mutableStateOf("Sit down. Hold the lower half of the phone in one hand, arm resting on your lap.") }
             val rounds = remember { mutableStateListOf<GripMath.Round>() }

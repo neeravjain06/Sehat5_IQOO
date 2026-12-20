@@ -22,6 +22,15 @@ import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import com.team1032.sehat5.AppContainer
 import com.team1032.sehat5.R
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.padding
+import com.team1032.sehat5.ui.components.ElderCard
+import com.team1032.sehat5.ui.components.SwitchRow
+import com.team1032.sehat5.ui.components.RoundStepButton
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.ui.graphics.Color
+import com.team1032.sehat5.ui.theme.Sehat
 import com.team1032.sehat5.core.data.db.Slots
 import com.team1032.sehat5.meds.ReminderPlan
 import com.team1032.sehat5.ui.components.BigButton
@@ -44,20 +53,26 @@ fun ReminderTimesScreen(c: AppContainer, onBack: () -> Unit) {
     val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { save(on = true) }
     val title = stringResource(R.string.meds_times)
     ElderScreen(title = title, speak = title, onBack = onBack) {
-        Para(stringResource(if (settings.remindersOn) R.string.reminders_on else R.string.reminders_off))
-        BigButton(stringResource(if (settings.remindersOn) R.string.reminders_turn_off else R.string.reminders_turn_on), {
+        val toggle = {
             val needAsk = !settings.remindersOn && Build.VERSION.SDK_INT >= 33 &&
                 ContextCompat.checkSelfPermission(ctx, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
             if (needAsk) ask.launch(Manifest.permission.POST_NOTIFICATIONS) else save(on = !settings.remindersOn)
-        })
-        Slots.ALL.forEach { slot ->
-            val m = minutes.getValue(slot)
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("${stringResource(slotName(slot))}  %02d:%02d".format(m / 60, m % 60), style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1.6f))
-                BigButton("−15", { save(m = minutes + (slot to (m - 15).coerceAtLeast(0))) }, outlined = true, compact = true, modifier = Modifier.weight(1f))
-                BigButton("+15", { save(m = minutes + (slot to (m + 15).coerceAtMost(23 * 60 + 45))) }, outlined = true, compact = true, modifier = Modifier.weight(1f))
+        }
+        ElderCard { SwitchRow(stringResource(R.string.reminders_label), settings.remindersOn) { toggle() } }
+        ElderCard {
+            Slots.ALL.forEachIndexed { i, slot ->
+                val m = minutes.getValue(slot)
+                if (i > 0) androidx.compose.material3.HorizontalDivider(thickness = 2.dp, color = Sehat.colors.outline)
+                Column(Modifier.padding(horizontal = 20.dp, vertical = 12.dp)) {
+                    Text(stringResource(slotName(slot)), style = MaterialTheme.typography.titleLarge, color = Sehat.colors.heading)
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+                        RoundStepButton("−", stringResource(R.string.time_earlier)) { save(m = minutes + (slot to (m - 15).coerceAtLeast(0))) }
+                        Text(clock(m), style = MaterialTheme.typography.titleLarge)
+                        RoundStepButton("+", stringResource(R.string.time_later)) { save(m = minutes + (slot to (m + 15).coerceAtMost(23 * 60 + 45))) }
+                    }
+                }
             }
         }
-        Para(stringResource(R.string.reminders_note))
+        Text(stringResource(R.string.reminders_note), style = MaterialTheme.typography.bodyLarge, color = Sehat.colors.muted)
     }
 }

@@ -25,7 +25,15 @@ import com.team1032.sehat5.R
 import com.team1032.sehat5.ui.components.BigButton
 import com.team1032.sehat5.ui.components.ElderScreen
 import com.team1032.sehat5.ui.components.Para
-import com.team1032.sehat5.ui.theme.Brand
+import com.team1032.sehat5.ui.theme.Sehat
+import com.team1032.sehat5.ui.components.Badge
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.ui.Alignment
+import com.team1032.sehat5.ui.components.ChevronRight
+import com.team1032.sehat5.ui.components.ElderCard
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.ui.graphics.Color
 
 /** ASHA mode (P1 multi-profile): everyone on this phone. Tap to check that person; or add someone new. */
 @Composable
@@ -42,25 +50,27 @@ fun PeopleScreen(c: AppContainer, activeId: Long, onPick: (Long) -> Unit, onAdd:
         onBack = onBack,
         primary = stringResource(R.string.people_add) to onAdd,
     ) {
-        Para(stringResource(R.string.people_body))
-        people.forEach { p ->
-            val active = p.id == activeId
-            Surface(
-                onClick = { onPick(p.id) },
-                shape = RoundedCornerShape(20.dp),
-                color = if (active) Brand.Navy else Brand.Glacier,
-                contentColor = if (active) Brand.Snow else Brand.Navy,
-                border = BorderStroke(2.dp, if (active) Brand.Navy else Brand.GlacierDeep),
-                modifier = Modifier.fillMaxWidth().heightIn(min = 80.dp),
-            ) {
-                Column(Modifier.padding(20.dp)) {
-                    Text(stringResource(R.string.referral_person, p.name, p.age) + if (p.isDemo) " · " + stringResource(R.string.people_demo) else "",
-                        style = MaterialTheme.typography.titleLarge)
-                    val t = last[p.id] ?: 0L
-                    Text(
-                        if (t == 0L) stringResource(R.string.people_never) else stringResource(R.string.referral_last_check, DateUtils.getRelativeTimeSpanString(t).toString()),
-                        style = MaterialTheme.typography.bodyLarge,
-                    )
+        Text(stringResource(R.string.people_body), style = MaterialTheme.typography.bodyLarge, color = Sehat.colors.muted)
+        ElderCard {
+            people.forEachIndexed { i, p ->
+                val active = p.id == activeId
+                val t = last[p.id] ?: 0L
+                val sub = if (t == 0L) stringResource(R.string.people_never)
+                else stringResource(R.string.referral_last_check, DateUtils.getRelativeTimeSpanString(t).toString())
+                if (i > 0) HorizontalDivider(thickness = 2.dp, color = Sehat.colors.outline)
+                Surface(
+                    onClick = { onPick(p.id) },
+                    color = if (active) Sehat.colors.chip else Color.Transparent,
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 80.dp),
+                ) {
+                    Row(Modifier.padding(horizontal = 20.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        Column(Modifier.weight(1f)) {
+                            Text(stringResource(R.string.referral_person, p.name, p.age), style = MaterialTheme.typography.titleLarge, color = Sehat.colors.heading)
+                            Text(sub, style = MaterialTheme.typography.bodyLarge, color = Sehat.colors.muted)
+                        }
+                        if (p.isDemo) Badge(stringResource(R.string.people_demo), Sehat.colors.panel, Sehat.colors.onPanel)
+                        ChevronRight()
+                    }
                 }
             }
         }
