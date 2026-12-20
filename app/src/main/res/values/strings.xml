@@ -489,4 +489,5 @@
     <string name="results_ok_v">Everything looks like their usual.</string>
     <string name="results_watch_v">Something was a little different this time. One day is not a pattern: they can check again in a few days.</string>
     <string name="viewer_imported">Update opened. These are the newest results.</string>
+    <string name="theme_toggle">Switch light or dark screen</string>
 </resources>

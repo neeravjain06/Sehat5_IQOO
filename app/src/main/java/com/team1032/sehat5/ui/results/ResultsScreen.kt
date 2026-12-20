@@ -170,6 +170,7 @@ private fun TrendBlock(kind: TrendKind, points: List<TrendPoint>, baseline: Doub
         )
     }
     val desc = stringResource(R.string.trend_desc, points.size)
+    val base = Brand.Slate; val line = Brand.Steel
     Canvas(
         Modifier.fillMaxWidth().height(64.dp).semantics { contentDescription = desc },
     ) {
@@ -184,12 +185,12 @@ private fun TrendBlock(kind: TrendKind, points: List<TrendPoint>, baseline: Doub
             return pad + (if (kind.higherIsWorse) t else 1f - t) * (size.height - 2 * pad)
         }
         baseline?.let {
-            drawLine(Brand.Slate, Offset(pad, y(it)), Offset(size.width - pad, y(it)), strokeWidth = 2.dp.toPx(),
+            drawLine(base, Offset(pad, y(it)), Offset(size.width - pad, y(it)), strokeWidth = 2.dp.toPx(),
                 pathEffect = PathEffect.dashPathEffect(floatArrayOf(10f, 8f)))
         }
         val path = Path().apply { points.forEachIndexed { i, p -> if (i == 0) moveTo(x(i), y(p.value)) else lineTo(x(i), y(p.value)) } }
-        drawPath(path, Brand.Steel, style = Stroke(width = 3.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
-        points.forEachIndexed { i, p -> drawCircle(Brand.Steel, 4.dp.toPx(), Offset(x(i), y(p.value))) }
+        drawPath(path, line, style = Stroke(width = 3.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
+        points.forEachIndexed { i, p -> drawCircle(line, 4.dp.toPx(), Offset(x(i), y(p.value))) }
         drawCircle(accent, 7.dp.toPx(), Offset(x(points.lastIndex), y(latest)))
     }
 }

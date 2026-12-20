@@ -1,5 +1,6 @@
 package com.team1032.sehat5.ui.check
 
+import com.team1032.sehat5.ui.components.StepFrame
 import android.view.WindowManager
 import android.Manifest
 import android.content.pm.PackageManager
@@ -158,50 +159,6 @@ fun CheckScreen(vm: CheckViewModel, onExit: () -> Unit, onDone: () -> Unit) {
                     }, outlined = true)
                 }
                 Para(stringResource(R.string.screening_disclaimer))
-            }
-        }
-    }
-}
-
-/** Progress, step name and the always-visible STOP for the helper (rule 3). */
-@Composable
-private fun StepFrame(index: Int, attempt: Int, total: Int, title: String, onStop: () -> Unit, onRepeat: (() -> Unit)? = null, content: @Composable () -> Unit) {
-    Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-        Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
-            Row(
-                Modifier.fillMaxWidth().padding(16.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(16.dp),
-            ) {
-                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(stringResource(R.string.step_progress, index + 1, total), style = MaterialTheme.typography.titleMedium)
-                    LinearProgressIndicator(
-                        progress = { (index + 1f) / total },
-                        modifier = Modifier.fillMaxWidth().heightIn(min = 10.dp),
-                        color = Brand.Steel,
-                        trackColor = Brand.GlacierDeep,
-                    )
-                }
-                Button(
-                    onClick = onStop,
-                    modifier = Modifier.heightIn(min = 72.dp),
-                    shape = RoundedCornerShape(20.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = Brand.Attention),
-                ) { Text(stringResource(R.string.stop), style = MaterialTheme.typography.titleLarge) }
-            }
-            // Each step starts at the top, and the second half of a double tap never answers the new step.
-            val scroll = key(index, attempt) { rememberScrollState() }
-            Column(
-                Modifier.weight(1f).ignoreTouchesAtFirst(index, attempt).verticalScroll(scroll).padding(horizontal = 24.dp),
-                verticalArrangement = Arrangement.spacedBy(20.dp),
-            ) {
-                Text(title, style = MaterialTheme.typography.headlineLarge, color = MaterialTheme.colorScheme.primary)
-                if (onRepeat != null) {
-                    androidx.compose.material3.OutlinedButton(onRepeat, Modifier.heightIn(min = 64.dp), shape = RoundedCornerShape(20.dp)) {
-                        Text(stringResource(R.string.hear_again), style = MaterialTheme.typography.titleMedium)
-                    }
-                }
-                content()
             }
         }
     }

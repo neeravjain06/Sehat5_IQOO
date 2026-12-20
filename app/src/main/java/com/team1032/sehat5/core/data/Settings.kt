@@ -32,6 +32,8 @@ data class AppSettings(
     val checkReminderOn: Boolean = true,
     /** Family-member phone: read-only viewer of an elder's results. Never schedules reminders. */
     val viewer: Boolean = false,
+    /** Pull cord on Home: null follows the phone's dark-mode setting; true/false is the user's override. */
+    val darkTheme: Boolean? = null,
 )
 
 class SettingsRepo(private val context: Context) {
@@ -46,6 +48,7 @@ class SettingsRepo(private val context: Context) {
         val slotTimes = stringPreferencesKey("slot_times")
         val checkReminder = booleanPreferencesKey("check_reminder_on")
         val viewer = booleanPreferencesKey("viewer")
+        val darkTheme = booleanPreferencesKey("dark_theme")
     }
 
     val settings: Flow<AppSettings> = context.store.data.map { it.toSettings() }
@@ -65,6 +68,7 @@ class SettingsRepo(private val context: Context) {
             p[K.slotTimes] = s.slotTimes
             p[K.checkReminder] = s.checkReminderOn
             p[K.viewer] = s.viewer
+            if (s.darkTheme != null) p[K.darkTheme] = s.darkTheme else p.remove(K.darkTheme)
         }
     }
 
@@ -83,5 +87,6 @@ class SettingsRepo(private val context: Context) {
         slotTimes = this[K.slotTimes] ?: "08:00,13:00,19:00,21:00",
         checkReminderOn = this[K.checkReminder] ?: true,
         viewer = this[K.viewer] ?: false,
+        darkTheme = this[K.darkTheme],
     )
 }

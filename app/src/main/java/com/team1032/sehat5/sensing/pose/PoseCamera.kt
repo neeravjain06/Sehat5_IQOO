@@ -137,6 +137,7 @@ fun PoseCamera(front: Boolean, modifier: Modifier, onFrame: (PoseFrame, Long) ->
     val tracked = bodyVisible(latest)
     Box(modifier.border(6.dp, if (tracked) Brand.Ok else Brand.GlacierDeep)) {
         AndroidView({ previewView }, Modifier.fillMaxSize())
+        val joint = Brand.Lemon
         Canvas(Modifier.fillMaxSize()) {
             if (latest.size < 33) return@Canvas
             // FIT_CENTER on a 3:4 upright stream: map normalised landmarks into the letterboxed picture.
@@ -148,7 +149,7 @@ fun PoseCamera(front: Boolean, modifier: Modifier, onFrame: (PoseFrame, Long) ->
                 if (side.all { latest[it].visibility >= 0.5f }) {
                     drawLine(Color.Yellow, pt(side[0]), pt(side[1]), 8f)
                     drawLine(Color.Yellow, pt(side[1]), pt(side[2]), 8f)
-                    side.forEach { drawCircle(Brand.Lemon, 14f, pt(it)) }
+                    side.forEach { drawCircle(joint, 14f, pt(it)) }
                 }
             }
         }

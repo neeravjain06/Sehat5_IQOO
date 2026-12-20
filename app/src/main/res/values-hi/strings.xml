@@ -469,4 +469,5 @@
     <string name="results_ok_v">सब कुछ उनके सामान्य जैसा है।</string>
     <string name="results_watch_v">इस बार कुछ थोड़ा अलग था। एक दिन से कुछ तय नहीं होता: वे कुछ दिन बाद फिर से जाँच कर सकते हैं।</string>
     <string name="viewer_imported">अपडेट खुल गया। ये सबसे नए नतीजे हैं।</string>
+    <string name="theme_toggle">हल्की या गहरी स्क्रीन बदलें</string>
 </resources>

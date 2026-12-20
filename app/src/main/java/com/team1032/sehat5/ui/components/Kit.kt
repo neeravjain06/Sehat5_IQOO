@@ -1,0 +1,190 @@
+package com.team1032.sehat5.ui.components
+
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import com.team1032.sehat5.R
+import com.team1032.sehat5.ui.theme.Sehat
+
+/** White card, 24dp corners, 2dp outline. Holds [ElderRow]s, which draw their own dividers. */
+@Composable
+fun ElderCard(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
+    Surface(
+        modifier = modifier.fillMaxWidth(), shape = Card, color = Sehat.colors.surface,
+        contentColor = Sehat.colors.onBackground, border = BorderStroke(2.dp, Sehat.colors.outline),
+    ) { Column(content = content) }
+}
+
+/**
+ * One row of an [ElderCard], 72dp or taller. [divider]: draw the 2dp line above (false for the first row).
+ * [onClick] makes the whole row tappable; [trailing] holds a status, a time or a small button.
+ */
+@Composable
+fun ElderRow(
+    label: String,
+    modifier: Modifier = Modifier,
+    divider: Boolean = true,
+    bold: Boolean = false,
+    onClick: (() -> Unit)? = null,
+    trailing: (@Composable RowScope.() -> Unit)? = null,
+) {
+    val c = Sehat.colors
+    if (divider) HorizontalDivider(thickness = 2.dp, color = c.outline)
+    val src = remember { MutableInteractionSource() }
+    val pressed by src.collectIsPressedAsState()
+    val body: @Composable () -> Unit = {
+        Row(
+            Modifier.fillMaxWidth().heightIn(min = 72.dp).padding(horizontal = 20.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Text(
+                label, Modifier.weight(1f),
+                style = if (bold) MaterialTheme.typography.titleLarge else MaterialTheme.typography.bodyLarge,
+                color = if (bold) c.heading else c.onBackground,
+            )
+            trailing?.invoke(this)
+        }
+    }
+    if (onClick == null) Box(modifier) { body() }
+    else Surface(onClick = onClick, interactionSource = src, color = if (pressed) c.pressed else Color.Transparent, modifier = modifier) { body() }
+}
+
+/** Soft note (replaces the old lemon box): bold first line, plain body, no border. */
+@Composable
+fun NoteBox(title: String?, body: String? = null, modifier: Modifier = Modifier, extra: (@Composable ColumnScope.() -> Unit)? = null) {
+    Surface(modifier.fillMaxWidth(), shape = Card, color = Sehat.colors.note, contentColor = Sehat.colors.onBackground) {
+        Column(Modifier.padding(horizontal = 20.dp, vertical = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            title?.let { Text(it, style = MaterialTheme.typography.titleLarge, color = Sehat.colors.heading) }
+            body?.let { Text(it, style = MaterialTheme.typography.bodyLarge) }
+            extra?.invoke(this)
+        }
+    }
+}
+
+/** Small filled badge (status line on Results). Max one "needs attention" badge per screen. */
+@Composable
+fun Badge(text: String, fill: Color, ink: Color = Color.White) {
+    Surface(shape = Pill, color = fill, contentColor = ink) {
+        Text(text, Modifier.padding(horizontal = 12.dp, vertical = 2.dp), style = MaterialTheme.typography.labelLarge)
+    }
+}
+
+/**
+ * The frame around every check step: "Step n of N", segmented progress, the always-visible red STOP
+ * pill for the helper (rule 3), the step heading and an optional "Hear again" pill.
+ */
+@Composable
+fun StepFrame(index: Int, attempt: Int, total: Int, title: String, onStop: () -> Unit, onRepeat: (() -> Unit)? = null, content: @Composable () -> Unit) {
+    val c = Sehat.colors
+    Surface(Modifier.fillMaxSize(), color = c.background, contentColor = c.onBackground) {
+        Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
+            Row(
+                Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 16.dp, bottom = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(16.dp),
+            ) {
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Text(stringResource(R.string.step_progress, index + 1, total), style = MaterialTheme.typography.titleMedium, color = c.muted)
+                    Segments(done = index + 1, total = total)
+                }
+                StopPill(onStop)
+            }
+            // Each step starts at the top, and the second half of a double tap never answers the new step.
+            val scroll = key(index, attempt) { rememberScrollState() }
+            Column(
+                Modifier.weight(1f).ignoreTouchesAtFirst(index, attempt).verticalScroll(scroll).padding(horizontal = 20.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp),
+            ) {
+                Text(title, style = MaterialTheme.typography.headlineLarge, color = c.heading, modifier = Modifier.semantics { heading() })
+                if (onRepeat != null) BigButton(stringResource(R.string.hear_again), onRepeat, Modifier.widthIn(max = 260.dp), outlined = true)
+                content()
+                Box(Modifier.height(8.dp))
+            }
+        }
+    }
+}
+
+/** N rounded 8dp segments: the first [done] in Progress, the rest in Outline. */
+@Composable
+fun Segments(done: Int, total: Int, modifier: Modifier = Modifier) {
+    val on = Sehat.colors.progress; val off = Sehat.colors.outline
+    Canvas(modifier.fillMaxWidth().height(8.dp)) {
+        val gap = 6.dp.toPx(); val w = (size.width - gap * (total - 1)) / total
+        repeat(total) { i ->
+            drawRoundRect(if (i < done) on else off, topLeft = androidx.compose.ui.geometry.Offset(i * (w + gap), 0f),
+                size = androidx.compose.ui.geometry.Size(w, size.height), cornerRadius = CornerRadius(size.height / 2))
+        }
+    }
+}
+
+/** Red STOP pill, 128 x 72dp. Reserved for stopping the check (rule 3). */
+@Composable
+fun StopPill(onStop: () -> Unit) {
+    val c = Sehat.colors
+    val src = remember { MutableInteractionSource() }
+    val pressed by src.collectIsPressedAsState()
+    Surface(
+        onClick = onStop, interactionSource = src, shape = Pill,
+        color = if (pressed) c.stopPressed else c.stop, contentColor = Color.White,
+        modifier = Modifier.widthIn(min = 128.dp).height(72.dp).pressScale(pressed),
+    ) {
+        Row(Modifier.padding(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally), verticalAlignment = Alignment.CenterVertically) {
+            StopIcon()
+            Text(stringResource(R.string.stop), style = MaterialTheme.typography.titleLarge, maxLines = 1)
+        }
+    }
+}
+
+/** Rounded square, drawn so no icon library is needed. Uses the current content colour. */
+@Composable
+fun StopIcon(size: Dp = 20.dp) {
+    val ink = androidx.compose.material3.LocalContentColor.current
+    Box(Modifier.size(size).background(ink, androidx.compose.foundation.shape.RoundedCornerShape(4.dp)))
+}
+
+/** Play triangle for "Start check". */
+@Composable
+fun PlayIcon(size: Dp = 22.dp) {
+    val ink = androidx.compose.material3.LocalContentColor.current
+    Canvas(Modifier.size(size)) {
+        drawPath(Path().apply { moveTo(size.toPx() * 0.15f, 0f); lineTo(size.toPx(), size.toPx() / 2); lineTo(size.toPx() * 0.15f, size.toPx()); close() }, ink)
+    }
+}

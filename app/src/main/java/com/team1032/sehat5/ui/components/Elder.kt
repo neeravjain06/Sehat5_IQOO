@@ -35,7 +35,16 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.team1032.sehat5.R
-import com.team1032.sehat5.ui.theme.Brand
+import com.team1032.sehat5.ui.theme.Sehat
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.text.style.TextDecoration
 import com.team1032.sehat5.ui.theme.LocalSpeaker
 
 // Elder-friendly building blocks (CLAUDE.md rule 7): text 24sp or more, targets 64dp or more,
@@ -58,7 +67,7 @@ fun ElderScreen(
 ) {
     val speaker = LocalSpeaker.current
     LaunchedEffect(speak) { if (speak != null) speaker?.say(speak) }
-    Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+    Surface(Modifier.fillMaxSize(), color = Sehat.colors.background, contentColor = Sehat.colors.onBackground) {
         // imePadding: the action buttons ride above the keyboard instead of hiding behind it
         // (found on the emulator: "Next" was covered while typing the age).
         Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().imePadding()) {
@@ -68,32 +77,24 @@ fun ElderScreen(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                if (onBack != null) {
-                    TextButton(onBack, Modifier.heightIn(min = 64.dp)) {
-                        Text(stringResource(R.string.back), style = MaterialTheme.typography.labelLarge)
-                    }
-                } else Spacer(Modifier)
-                if (speak != null) {
-                    TextButton({ speaker?.say(speak) }, Modifier.heightIn(min = 64.dp)) {
-                        Text(stringResource(R.string.hear_again), style = MaterialTheme.typography.labelLarge)
-                    }
-                }
+                if (onBack != null) ElderLink(stringResource(R.string.back), onBack, underline = false) else Spacer(Modifier)
+                if (speak != null) ElderLink(stringResource(R.string.hear_again), { speaker?.say(speak) }, underline = false)
             }
             Column(
-                Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 24.dp),
-                verticalArrangement = Arrangement.spacedBy(20.dp),
+                Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
                 Text(
                     title,
                     style = MaterialTheme.typography.headlineLarge,
-                    color = MaterialTheme.colorScheme.primary,
+                    color = Sehat.colors.heading,
                     modifier = Modifier.semantics { heading() },
                 )
                 body()
                 Spacer(Modifier.heightIn(min = 8.dp))
             }
             Column(
-                Modifier.fillMaxWidth().padding(24.dp),
+                Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 12.dp, bottom = 24.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 primary?.let { (label, action) -> BigButton(label, action, enabled = primaryEnabled) }
@@ -103,38 +104,81 @@ fun ElderScreen(
     }
 }
 
+/**
+ * Pill button, 64dp tall. Filled = the one main action (coral, navy text); [outlined] = secondary.
+ * [compact]: less side padding, for rows of several short buttons (e.g. the weight picker), so labels stay on one line.
+ * [leading]: optional small icon drawn before the label (e.g. [PlayIcon]).
+ */
 @Composable
-/** [compact]: less side padding, for rows of several short buttons (e.g. the weight picker), so labels stay on one line. */
-fun BigButton(label: String, onClick: () -> Unit, modifier: Modifier = Modifier, outlined: Boolean = false, enabled: Boolean = true, compact: Boolean = false) {
-    val m = modifier.fillMaxWidth().heightIn(min = 72.dp)
-    val shape = RoundedCornerShape(20.dp)
-    val pad = if (compact) androidx.compose.foundation.layout.PaddingValues(horizontal = 4.dp, vertical = 8.dp) else ButtonDefaults.ContentPadding
-    if (outlined) {
-        OutlinedButton(onClick, m, enabled = enabled, shape = shape, border = BorderStroke(2.dp, Brand.Steel), contentPadding = pad) {
+fun BigButton(
+    label: String, onClick: () -> Unit, modifier: Modifier = Modifier, outlined: Boolean = false,
+    enabled: Boolean = true, compact: Boolean = false, leading: (@Composable () -> Unit)? = null,
+) {
+    val c = Sehat.colors
+    val src = remember { MutableInteractionSource() }
+    val pressed by src.collectIsPressedAsState()
+    val fill = when {
+        outlined -> if (pressed) c.pressed else Color.Transparent
+        !enabled -> c.chip
+        pressed -> c.accentPressed
+        else -> c.accent
+    }
+    val ink = when { !enabled -> c.muted; outlined -> c.heading; else -> c.onAccent }
+    Surface(
+        onClick = onClick, enabled = enabled, interactionSource = src,
+        modifier = modifier.fillMaxWidth().heightIn(min = 64.dp).pressScale(pressed),
+        shape = Pill, color = fill, contentColor = ink,
+        border = if (outlined) BorderStroke(2.dp, if (enabled) c.heading else c.outline) else null,
+    ) {
+        Row(
+            Modifier.padding(horizontal = if (compact) 4.dp else 20.dp, vertical = 8.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            leading?.invoke()
             // One line only for compact rows (short labels like "−½"); normal buttons wrap so long Hindi labels are never cut.
             Text(label, style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center, maxLines = if (compact) 1 else Int.MAX_VALUE)
-        }
-    } else {
-        Button(onClick, m, enabled = enabled, shape = shape, colors = ButtonDefaults.buttonColors(containerColor = Brand.Navy), contentPadding = pad) {
-            Text(label, style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center)
         }
     }
 }
 
-/** A large selectable tile for picking one of a few options (language, mode, yes/no). */
+/** Tertiary action ("Not now", "Cancel"): bold underlined text, still a 64dp target. */
+@Composable
+fun ElderLink(label: String, onClick: () -> Unit, modifier: Modifier = Modifier, underline: Boolean = true) {
+    val src = remember { MutableInteractionSource() }
+    val pressed by src.collectIsPressedAsState()
+    Surface(
+        onClick = onClick, interactionSource = src, shape = Pill,
+        color = if (pressed) Sehat.colors.pressed else Color.Transparent, contentColor = Sehat.colors.heading,
+        modifier = modifier.heightIn(min = 64.dp),
+    ) {
+        Box(Modifier.padding(horizontal = 12.dp), contentAlignment = Alignment.Center) {
+            Text(
+                label, style = MaterialTheme.typography.labelLarge,
+                textDecoration = if (underline) TextDecoration.Underline else null,
+            )
+        }
+    }
+}
+
+/** A large selectable tile for picking one of a few options (language, mode, yes/no). Selected = coral. */
 @Composable
 fun ChoiceTile(label: String, selected: Boolean, onClick: () -> Unit, sub: String? = null) {
+    val c = Sehat.colors
+    val src = remember { MutableInteractionSource() }
+    val pressed by src.collectIsPressedAsState()
     Surface(
-        onClick = onClick,
-        modifier = Modifier.fillMaxWidth().heightIn(min = 80.dp),
-        shape = RoundedCornerShape(20.dp),
-        color = if (selected) Brand.Navy else Brand.Glacier,
-        contentColor = if (selected) Brand.Snow else Brand.Navy,
-        border = BorderStroke(2.dp, if (selected) Brand.Navy else Brand.GlacierDeep),
+        onClick = onClick, interactionSource = src,
+        modifier = Modifier.fillMaxWidth().heightIn(min = 72.dp).pressScale(pressed)
+            .semantics { this.selected = selected },
+        shape = Card,
+        color = when { selected -> c.accent; pressed -> c.pressed; else -> c.surface },
+        contentColor = if (selected) c.onAccent else c.heading,
+        border = BorderStroke(2.dp, if (selected) c.accent else c.outline),
     ) {
-        Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.Center) {
+        Column(Modifier.padding(horizontal = 20.dp, vertical = 16.dp), verticalArrangement = Arrangement.Center) {
             Text(label, style = MaterialTheme.typography.titleLarge)
-            sub?.let { Text(it, style = MaterialTheme.typography.bodyLarge) }
+            sub?.let { Text(it, style = MaterialTheme.typography.bodyLarge, color = if (selected) c.onAccent else c.muted) }
         }
     }
 }
@@ -142,14 +186,9 @@ fun ChoiceTile(label: String, selected: Boolean, onClick: () -> Unit, sub: Strin
 /** Shown on every screen while demo data is on (COMPLIANCE §4). */
 @Composable
 fun DemoBanner(modifier: Modifier = Modifier) {
-    Box(Modifier.fillMaxWidth().background(Brand.Lemon).then(modifier)) {
-        Surface(color = Brand.Lemon, contentColor = Brand.Navy, modifier = Modifier.fillMaxWidth()) {
-            Text(
-                stringResource(R.string.demo_banner),
-                style = MaterialTheme.typography.titleMedium,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.padding(8.dp),
-            )
+    Surface(color = Sehat.colors.chip, contentColor = Sehat.colors.heading, modifier = Modifier.fillMaxWidth().then(modifier)) {
+        Box(Modifier.heightIn(min = 48.dp).padding(horizontal = 20.dp, vertical = 8.dp), contentAlignment = Alignment.Center) {
+            Text(stringResource(R.string.demo_banner), style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
         }
     }
 }
@@ -166,17 +205,33 @@ fun ElderTextField(
     keyboard: androidx.compose.ui.text.input.KeyboardType = androidx.compose.ui.text.input.KeyboardType.Text,
 ) {
     val focus = androidx.compose.ui.platform.LocalFocusManager.current
-    androidx.compose.material3.OutlinedTextField(
-        value = value,
-        onValueChange = onChange,
-        label = { Text(label, style = MaterialTheme.typography.bodyMedium) },
-        textStyle = MaterialTheme.typography.titleLarge,
-        singleLine = true,
-        keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
-            keyboardType = keyboard,
-            imeAction = androidx.compose.ui.text.input.ImeAction.Done,
-        ),
-        keyboardActions = androidx.compose.foundation.text.KeyboardActions(onDone = { focus.clearFocus() }),
-        modifier = Modifier.fillMaxWidth().heightIn(min = 72.dp),
-    )
+    val c = Sehat.colors
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(label, style = MaterialTheme.typography.labelLarge, color = c.heading)
+        androidx.compose.material3.OutlinedTextField(
+            value = value,
+            onValueChange = onChange,
+            textStyle = MaterialTheme.typography.bodyLarge,
+            singleLine = true,
+            shape = Card,
+            colors = androidx.compose.material3.OutlinedTextFieldDefaults.colors(
+                focusedContainerColor = c.surface, unfocusedContainerColor = c.surface,
+                focusedBorderColor = c.progress, unfocusedBorderColor = c.outline,
+                focusedTextColor = c.onBackground, unfocusedTextColor = c.onBackground, cursorColor = c.heading,
+            ),
+            keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
+                keyboardType = keyboard,
+                imeAction = androidx.compose.ui.text.input.ImeAction.Done,
+            ),
+            keyboardActions = androidx.compose.foundation.text.KeyboardActions(onDone = { focus.clearFocus() }),
+            modifier = Modifier.fillMaxWidth().heightIn(min = 64.dp).semantics { contentDescription = label },
+        )
+    }
 }
+
+/** Pill for buttons, badges, chips and STOP; 24dp corners for cards, tiles and fields (UI_HANDOFF "Shape"). */
+val Pill = RoundedCornerShape(50)
+val Card = RoundedCornerShape(24.dp)
+
+/** Pressed feedback on everything tappable: scale to 0.98. */
+fun Modifier.pressScale(pressed: Boolean) = graphicsLayer { val k = if (pressed) 0.98f else 1f; scaleX = k; scaleY = k }

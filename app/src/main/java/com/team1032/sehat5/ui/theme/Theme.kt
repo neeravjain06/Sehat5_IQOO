@@ -3,6 +3,13 @@ package com.team1032.sehat5.ui.theme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Typography
 import androidx.compose.material3.lightColorScheme
+import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.Shapes
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.unit.dp
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
@@ -15,18 +22,26 @@ import androidx.compose.ui.unit.sp
 import com.team1032.sehat5.R
 import com.team1032.sehat5.core.voice.Speaker
 
-// Brand palette (CLAUDE.md). Lemon is an accent only.
+/**
+ * Bridge for screens not yet reskinned: the old Brand names now read the live light/dark
+ * [SehatColors], so every screen follows the theme. Each area drops these as it is reskinned.
+ */
 object Brand {
-    val Navy = Color(0xFF0F2340)
-    val Glacier = Color(0xFFEAF3F9)
-    val GlacierDeep = Color(0xFFD4E6F2)
-    val Steel = Color(0xFF2E6290)
-    val Slate = Color(0xFF34465F)
-    val Snow = Color(0xFFF7FBFE)
-    val Lemon = Color(0xFFF2E85C)
-    val Watch = Color(0xFFB26B00)
-    val Attention = Color(0xFFB3261E)
-    val Ok = Color(0xFF1E6B3A)
+    val Navy @Composable get() = LocalSehatColors.current.heading
+    val Glacier @Composable get() = LocalSehatColors.current.surface
+    val GlacierDeep @Composable get() = LocalSehatColors.current.outline
+    val Steel @Composable get() = LocalSehatColors.current.progress
+    val Slate @Composable get() = LocalSehatColors.current.muted
+    val Snow @Composable get() = LocalSehatColors.current.background
+    val Lemon @Composable get() = LocalSehatColors.current.note
+    val Watch @Composable get() = LocalSehatColors.current.accentPressed
+    val Attention @Composable get() = LocalSehatColors.current.stop
+    val Ok @Composable get() = LocalSehatColors.current.ok
+}
+
+/** Shorthand for the live colour set: `Sehat.colors.accent`. */
+object Sehat {
+    val colors: SehatColors @Composable get() = LocalSehatColors.current
 }
 
 // Variable fonts (bundled, OFL). Neither has Devanagari, so Hindi falls back to the system's Noto font.
@@ -34,40 +49,50 @@ private fun domine(w: Int) = Font(R.font.domine, FontWeight(w), variationSetting
 private fun nunito(w: Int) = Font(R.font.nunito_sans, FontWeight(w), variationSettings = FontVariation.Settings(FontVariation.weight(w)))
 
 val Domine = FontFamily(domine(400), domine(700))
-val NunitoSans = FontFamily(nunito(400), nunito(600), nunito(700))
+val NunitoSans = FontFamily(nunito(400), nunito(600), nunito(700), nunito(800))
 
-// Elder sizes: nothing a user must read is under 24sp (rule 7).
+// Three sizes only (UI_HANDOFF): key number 48, heading 32, everything else 24 (rule 7: never under 24sp).
+private val Heading = TextStyle(fontFamily = Domine, fontWeight = FontWeight.Bold, fontSize = 32.sp, lineHeight = 40.sp, letterSpacing = (-0.3).sp)
+private val Body = TextStyle(fontFamily = NunitoSans, fontWeight = FontWeight.Normal, fontSize = 24.sp, lineHeight = 32.sp)
+private val Strong = Body.copy(fontWeight = FontWeight.ExtraBold)
 private val ElderType = Typography(
     displayLarge = TextStyle(fontFamily = Domine, fontWeight = FontWeight.Bold, fontSize = 48.sp, lineHeight = 56.sp),
-    headlineLarge = TextStyle(fontFamily = Domine, fontWeight = FontWeight.Bold, fontSize = 34.sp, lineHeight = 44.sp),
-    headlineMedium = TextStyle(fontFamily = Domine, fontWeight = FontWeight.Bold, fontSize = 30.sp, lineHeight = 38.sp),
-    titleLarge = TextStyle(fontFamily = NunitoSans, fontWeight = FontWeight.Bold, fontSize = 26.sp, lineHeight = 34.sp),
-    titleMedium = TextStyle(fontFamily = NunitoSans, fontWeight = FontWeight.SemiBold, fontSize = 24.sp, lineHeight = 32.sp),
-    bodyLarge = TextStyle(fontFamily = NunitoSans, fontWeight = FontWeight.Normal, fontSize = 24.sp, lineHeight = 34.sp),
-    bodyMedium = TextStyle(fontFamily = NunitoSans, fontWeight = FontWeight.Normal, fontSize = 24.sp, lineHeight = 32.sp),
-    labelLarge = TextStyle(fontFamily = NunitoSans, fontWeight = FontWeight.SemiBold, fontSize = 24.sp, lineHeight = 30.sp),
+    headlineLarge = Heading,
+    headlineMedium = Heading,
+    titleLarge = Strong,
+    titleMedium = Strong,
+    bodyLarge = Body,
+    bodyMedium = Body,
+    labelLarge = Strong,
 )
 
-private val Colors = lightColorScheme(
-    primary = Brand.Navy,
-    onPrimary = Brand.Snow,
-    secondary = Brand.Steel,
-    onSecondary = Brand.Snow,
-    tertiary = Brand.Lemon,
-    onTertiary = Brand.Navy,
-    background = Brand.Snow,
-    onBackground = Brand.Navy,
-    surface = Brand.Glacier,
-    onSurface = Brand.Navy,
-    surfaceVariant = Brand.GlacierDeep,
-    onSurfaceVariant = Brand.Slate,
-    error = Brand.Attention,
+private fun scheme(c: SehatColors, dark: Boolean) = (if (dark) darkColorScheme() else lightColorScheme()).copy(
+    primary = c.heading, onPrimary = c.background,
+    secondary = c.panel, onSecondary = c.onPanel,
+    tertiary = c.accent, onTertiary = c.onAccent,
+    background = c.background, onBackground = c.onBackground,
+    surface = c.surface, onSurface = c.onBackground,
+    surfaceVariant = c.chip, onSurfaceVariant = c.muted,
+    surfaceContainerHigh = c.surface, surfaceContainerHighest = c.surface, surfaceContainer = c.surface,
+    outline = c.outline, outlineVariant = c.outline,
+    error = c.stop, onError = Color.White,
+    scrim = c.scrim,
 )
+
+private val CardShape = RoundedCornerShape(24.dp)
+private val ElderShapes = Shapes(small = CardShape, medium = CardShape, large = CardShape, extraLarge = CardShape)
 
 /** The app's voice, available to every screen. Null in previews. */
 val LocalSpeaker = staticCompositionLocalOf<Speaker?> { null }
 
+/** [dark]: null follows the system; the pull cord on Home saves true/false (AppSettings.darkTheme). */
 @Composable
-fun Sehat5Theme(content: @Composable () -> Unit) {
-    MaterialTheme(colorScheme = Colors, typography = ElderType, content = content)
+fun SehatTheme(dark: Boolean? = null, content: @Composable () -> Unit) {
+    val isDark = dark ?: isSystemInDarkTheme()
+    val c = if (isDark) DarkSehatColors else LightSehatColors
+    CompositionLocalProvider(LocalSehatColors provides c) {
+        MaterialTheme(colorScheme = scheme(c, isDark), typography = ElderType, shapes = ElderShapes) {
+            CompositionLocalProvider(LocalContentColor provides c.onBackground, content = content)
+        }
+    }
 }

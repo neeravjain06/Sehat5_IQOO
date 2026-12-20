@@ -69,7 +69,7 @@ Read the relevant section before writing code:
 ## Code style
 - Kotlin, Jetpack Compose (Material 3), single activity, MVVM (ViewModel plus StateFlow), coroutines. Manual DI through `AppContainer`; no Hilt. Files under about 300 lines.
 - Log tag `Sehat5`. Every check step reports to `PerfSink`.
-- Brand theme: navy #0F2340, glacier #EAF3F9, glacier-deep #D4E6F2, steel #2E6290, slate #34465F, snow #F7FBFE, and lemon #F2E85C as an accent only. Fonts are Domine (headings) and Nunito Sans (body), bundled in `res/font/`.
+- Theme: `ui/theme/Color.kt` light + dark `SehatColors` from `sehat5-ui-handoff/UI_HANDOFF.md` (read through `Sehat.colors`); coral accent only for things you tap, red only for STOP/destructive. Follows the phone's dark mode unless the Home pull cord overrides it (`AppSettings.darkTheme`). Type: 48 / 32 / 24 sp only. Fonts are Domine (headings) and Nunito Sans (body), bundled in `res/font/`.
 
 ## Demo mode
 Settings → Demo mode seeds 3 weeks of checks for "Amma, 72" (chair-rise time slipping over the last 10 days), so the sustained-decline alert fires on the next check. It shows a permanent "Demo data" banner. A unit test (`DemoSeedTriggersAlertTest`) guards it, because the video depends on it.
