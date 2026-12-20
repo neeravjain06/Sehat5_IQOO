@@ -63,7 +63,11 @@ fun HomeScreen(
     ElderScreen(
         title = hello,
         speak = listOfNotNull(hello, next?.let { "${it.label} ${it.key}. ${it.sub}" }).joinToString(". "),
-        headerExtra = { ThemeCord(onToggleTheme) },
+        // Settings sits beside the speaker as a square, not a full-width bar.
+        headerExtra = {
+            com.team1032.sehat5.ui.components.SquareButton(stringResource(R.string.home_settings), onSettings, size = 48.dp) { com.team1032.sehat5.ui.components.GearIcon() }
+            ThemeCord(onToggleTheme)
+        },
         primary = stringResource(R.string.home_start) to onStart,
         primaryModifier = Modifier.guideTarget(GuideTarget.START_CHECK),
         secondary = stringResource(R.string.home_results) to onResults,
@@ -73,7 +77,6 @@ fun HomeScreen(
         BigButton(stringResource(R.string.home_medicines), onMedicines, outlined = true)
         if (asha) BigButton(stringResource(R.string.people_switch), onPeople, outlined = true)
         if (asha) BigButton(stringResource(R.string.referral_title), onReferrals, outlined = true)
-        BigButton(stringResource(R.string.home_settings), onSettings, outlined = true)
     }
 }
 

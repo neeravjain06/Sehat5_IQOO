@@ -52,3 +52,18 @@ fun TickIcon(size: Dp = 20.dp, ink: Color = LocalContentColor.current) = Canvas(
     val tick = Path().apply { moveTo(w * .12f, h * .52f); lineTo(w * .4f, h * .78f); lineTo(w * .88f, h * .24f) }
     drawPath(tick, ink, style = Stroke(width = 2.5.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
 }
+
+/** Gear ("Settings"): a ring with eight teeth and a hub. */
+@Composable
+fun GearIcon(size: Dp = 24.dp, ink: Color = LocalContentColor.current) = Canvas(Modifier.size(size)) {
+    val w = this.size.width
+    val c = Offset(w / 2, this.size.height / 2)
+    val line = Stroke(width = 2.dp.toPx(), cap = StrokeCap.Round)
+    drawCircle(ink, w * .27f, c, style = line)
+    drawCircle(ink, w * .1f, c, style = line)
+    for (i in 0 until 8) {
+        val a = Math.toRadians(i * 45.0)
+        val dx = kotlin.math.cos(a).toFloat(); val dy = kotlin.math.sin(a).toFloat()
+        drawLine(ink, c + Offset(dx, dy) * (w * .3f), c + Offset(dx, dy) * (w * .44f), 3.dp.toPx(), StrokeCap.Round)
+    }
+}
