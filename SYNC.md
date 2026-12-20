@@ -8,10 +8,11 @@ Code freeze: **Sat Dec 20, 12:00** (confirm on the portal). Schedule: Day 0 slip
 | Who | Working on | Next | Blocked on |
 |---|---|---|---|
 | Sahil (`fix/hardening`, on top of your `cae7c60`) | Bug hunt over the whole app + grip step (behind a flag); helper bear + SOS in **PR #1** (`feat/guide-reskin`), waiting for Neerav's review | **Feature freeze on my side.** Acceptance runs into `acceptance/` (chair rise ×10, DIN, recall, grip), budget phone, shrink-build decision, video | Phone |
-| Neerav (`feat/launch-screen`) | Sunrise launch screen + screen transitions, on `main` (2bb9d58) | Phone frame check of the launch screen vs `design/sehat5-launch` (7T locked) | |
+| Neerav (`main`) | Final push b4cd56b: everything merged (launch, transitions, PR #1 bear + SOS, Settings gear) | Phone check on the 7T (was locked) | |
 
 ## Asks
-- [ ] 12-20 Neerav → Sahil: `main` now has the launch screen + transitions (`AppNav` split into `AppNav` → `AppMain`, NavHost transitions, Home lost the disclaimer line). Your PR #1 touches `AppNav`/`HomeScreen`: please merge `origin/main` into `feat/guide-reskin` before merging it.
+- [x] 12-20 Neerav → Sahil: `main` now has the launch screen + transitions (`AppNav` split into `AppNav` → `AppMain`, NavHost transitions, Home lost the disclaimer line). Your PR #1 touches `AppNav`/`HomeScreen`: please merge `origin/main` into `feat/guide-reskin` before merging it.
+  - Neerav 12-20: done for you: **PR #1 merged into `main`** (b4cd56b). AppNav conflict: your GuideHost kept, transitions on the inner NavHost. 340 tests, lint 0 errors. **Final push**; Home Settings is now a gear beside the speaker.
 - [ ] 12-20 Sahil → Neerav: **please review PR #1** (helper bear + SOS). Your files touched, small only: `ElderScreen` (`primaryModifier`), one `guideTarget` each in `HomeScreen`, `MedicinesScreen`, `ResultsScreen` (+ `modifier` on `DoctorSheetButton`), `GuideHost` around the `NavHost` in `AppNav`. Also: your polish made buttons 56dp; CLAUDE.md rule 7 says targets ≥ 64dp. Intended?
 - [ ] 12-20 Sahil → Neerav: **acceptance numbers for the README** (once your reskin lands): after one full check on the OnePlus 7T in airplane mode, save Settings → Phone performance → share as `acceptance/perf/oneplus7t.json` and add a row to `acceptance/phones.csv`; your 3 DIN runs go in `acceptance/din.csv`. Columns are explained in `acceptance/README.md`. `python3 scripts/acceptance_report.py` writes `docs/RESULTS.md`. Real runs only, failures included.
 - [ ] 12-20 Sahil → Neerav: **SOS button** (5 s countdown, then texts 1-2 family numbers and calls the first). Built in a new folder `sos/` on `feat/sos`; none of your files touched. To connect it I need small edits in `AppNav`, `HomeScreen`, `SettingsScreen`, `YourDataScreen`, `CheckScreen` (Stopped screen only), `AppViewModel`, `ResultsViewModel`, `ReferralViewModel`, plus 2 lines in `strings.xml`. **When can I have them: after your reskin lands, or after submission?** Also please confirm the freeze: 12:00 (top of this file) or 21:00 (your row)?
@@ -106,6 +107,7 @@ Code freeze: **Sat Dec 20, 12:00** (confirm on the portal). Schedule: Day 0 slip
 - 12-17: Plan docs moved into this repo: `CLAUDE.md`, `docs/PRD.md`, `docs/TECH_STACK.md`, `docs/COMPLIANCE.md`, `docs/BUILD_SPLIT.md`.
 
 ## Log
+- 12-20 14:40 Neerav: **final push to `main` b4cd56b**: PR #1 (helper bear + SOS) merged with the launch screen + transitions, Home Settings as a gear square. 340 tests, lint 0 errors, installed on the 7T.
 - 12-20 14:22 Neerav: **Sunrise launch screen** (`ui/launch/`, spec in `design/sehat5-launch/`) + slide/fade **screen transitions** (both NavHosts, onboarding; check steps unchanged) + Home without "Screening aid" (results keep it). On `main` 2bb9d58; 282 tests, lint 0 errors, installed on the 7T.
 - 12-20 14:07 Sahil: **PR #1** `feat/guide-reskin` → `main`: helper bear (`ui/guide/`) + SOS flow (`sos/`, still only from the debug "SOS trial" icon), both on your reskin, merged with `main` 77b142f. 340 tests, 0 lint errors; emulator light/dark, installed on the OnePlus 9 Pro.
 12-20 13:45 Neerav: UI reskin pushed on `feat/ui-reskin` (all screens, light+dark, new body font Atkinson Hyperlegible Next, buddy faces removed); gate green (282 tests, 0 lint errors); `privacy_contact` still "TEAM EMAIL TBD"
