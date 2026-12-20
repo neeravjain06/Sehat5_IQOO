@@ -503,4 +503,13 @@
     <string name="reminders_label">याद दिलाना</string>
     <string name="time_earlier">15 मिनट पहले</string>
     <string name="time_later">15 मिनट बाद</string>
+    <string name="settings_lang_label">भाषा</string>
+    <string name="lang_name_en">English</string>
+    <string name="lang_name_hi">हिन्दी</string>
+    <string name="settings_mode_label">मोड</string>
+    <string name="mode_short_asha">आशा</string>
+    <string name="mode_short_family">परिवार</string>
+    <string name="settings_check_reminder_label">हफ़्ते की जाँच की याद</string>
+    <string name="settings_demo_label">डेमो डेटा</string>
+    <string name="settings_privacy_line">निजता के सवाल: %1$s</string>
 </resources>

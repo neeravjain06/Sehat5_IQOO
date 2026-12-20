@@ -308,3 +308,25 @@ fun ElderDialog(title: String, onDismiss: () -> Unit, subtitle: String? = null, 
         }
     }
 }
+
+/** Label left, switch right; the whole 72dp row is the target (the 32dp thumb is only a picture). */
+@Composable
+fun SwitchRow(label: String, on: Boolean, divider: Boolean = false, onToggle: () -> Unit) {
+    val c = Sehat.colors
+    if (divider) HorizontalDivider(thickness = 2.dp, color = c.outline)
+    Row(
+        Modifier.fillMaxWidth().heightIn(min = 72.dp)
+            .toggleable(on, role = androidx.compose.ui.semantics.Role.Switch) { onToggle() }
+            .padding(horizontal = 20.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Text(label, Modifier.weight(1f), style = MaterialTheme.typography.titleLarge, color = c.heading)
+        androidx.compose.material3.Switch(
+            checked = on, onCheckedChange = null,
+            colors = androidx.compose.material3.SwitchDefaults.colors(
+                checkedTrackColor = c.accent, checkedThumbColor = Color.White, checkedBorderColor = c.accent,
+                uncheckedTrackColor = c.chip, uncheckedThumbColor = c.muted, uncheckedBorderColor = c.outline,
+            ),
+        )
+    }
+}

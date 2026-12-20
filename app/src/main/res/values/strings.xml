@@ -523,4 +523,13 @@
     <string name="reminders_label">Reminders</string>
     <string name="time_earlier">15 minutes earlier</string>
     <string name="time_later">15 minutes later</string>
+    <string name="settings_lang_label">Language</string>
+    <string name="lang_name_en">English</string>
+    <string name="lang_name_hi">हिन्दी</string>
+    <string name="settings_mode_label">Mode</string>
+    <string name="mode_short_asha">ASHA</string>
+    <string name="mode_short_family">Family</string>
+    <string name="settings_check_reminder_label">Weekly check reminder</string>
+    <string name="settings_demo_label">Demo data</string>
+    <string name="settings_privacy_line">Privacy questions: %1$s</string>
 </resources>

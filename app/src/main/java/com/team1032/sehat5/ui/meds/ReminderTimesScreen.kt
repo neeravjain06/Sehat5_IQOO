@@ -25,6 +25,7 @@ import com.team1032.sehat5.R
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import com.team1032.sehat5.ui.components.ElderCard
+import com.team1032.sehat5.ui.components.SwitchRow
 import com.team1032.sehat5.ui.components.RoundStepButton
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.selection.toggleable
@@ -57,24 +58,7 @@ fun ReminderTimesScreen(c: AppContainer, onBack: () -> Unit) {
                 ContextCompat.checkSelfPermission(ctx, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
             if (needAsk) ask.launch(Manifest.permission.POST_NOTIFICATIONS) else save(on = !settings.remindersOn)
         }
-        ElderCard {
-            // The whole 72dp row is the switch, so the target is never the small 32dp thumb.
-            Row(
-                Modifier.fillMaxWidth().heightIn(min = 72.dp)
-                    .toggleable(settings.remindersOn, role = androidx.compose.ui.semantics.Role.Switch) { toggle() }
-                    .padding(horizontal = 20.dp),
-                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween,
-            ) {
-                Text(stringResource(R.string.reminders_label), style = MaterialTheme.typography.titleLarge, color = Sehat.colors.heading)
-                androidx.compose.material3.Switch(
-                    checked = settings.remindersOn, onCheckedChange = null,
-                    colors = androidx.compose.material3.SwitchDefaults.colors(
-                        checkedTrackColor = Sehat.colors.accent, checkedThumbColor = Color.White, checkedBorderColor = Sehat.colors.accent,
-                        uncheckedTrackColor = Sehat.colors.chip, uncheckedThumbColor = Sehat.colors.muted, uncheckedBorderColor = Sehat.colors.outline,
-                    ),
-                )
-            }
-        }
+        ElderCard { SwitchRow(stringResource(R.string.reminders_label), settings.remindersOn) { toggle() } }
         ElderCard {
             Slots.ALL.forEachIndexed { i, slot ->
                 val m = minutes.getValue(slot)

@@ -62,17 +62,20 @@ fun BigButton(
     /** false: as wide as the label (small buttons inside card rows). */
     fill: Boolean = true,
     shape: androidx.compose.ui.graphics.Shape = Pill,
+    /** Destructive action (withdraw, delete): red, white text. Red is used for nothing else but STOP. */
+    danger: Boolean = false,
 ) {
     val c = Sehat.colors
     val src = remember { MutableInteractionSource() }
     val pressed by src.collectIsPressedAsState()
     val bg = when {
+        danger -> if (pressed) c.stopPressed else c.stop
         outlined -> if (pressed) c.pressed else Color.Transparent
         !enabled -> c.chip
         pressed -> c.accentPressed
         else -> c.accent
     }
-    val ink = when { !enabled -> c.muted; outlined -> c.heading; else -> c.onAccent }
+    val ink = when { danger -> Color.White; !enabled -> c.muted; outlined -> c.heading; else -> c.onAccent }
     Surface(
         onClick = onClick, enabled = enabled, interactionSource = src,
         modifier = modifier.then(if (fill) Modifier.fillMaxWidth() else Modifier).heightIn(min = 64.dp).pressScale(pressed),
