@@ -2,68 +2,92 @@
 
 **Catch the decline, not the fall.**
 
-Sehat5 turns any Android phone into the WHO ICOPE Step 1 screen for older adults. In about five minutes, guided by voice in Hindi, it checks all six capacities ICOPE looks at (mobility, memory, hearing, vision, mood, vitality), using only the phone's own sensors. It runs fully offline, keeps everything encrypted on the phone, and tells the family only when a decline persists against the person's own usual level, never after one bad day.
+Sehat5 is an Android app that turns a phone into the WHO ICOPE Step 1 screen for older adults. The check takes about five minutes and is guided by voice in Hindi. It looks at all six capacities ICOPE covers (mobility, memory, hearing, vision, mood and vitality) using only the phone's own camera, microphone and speaker. The app has no internet permission, so everything stays encrypted on the phone. The family hears about a decline only when it lasts, measured against the person's own usual level, never after one bad day.
 
-Team Agentic Chaos (1032), iQOO Builders Cup 2026, HealthTech. Round 2 prototype.
+**Team Agentic Chaos (1032)** · iQOO Builders Cup 2026 · HealthTech · Round 2 prototype
+
+| | |
+|---|---|
+| **Download the APK** | [Releases → `sehat5-round2.apk`](https://github.com/neeravjain06/Sehat5_IQOO/releases/latest) (Android 9+, 64-bit ARM, ~137 MB) |
+| **Round 1 web demo** | [sehat5.vercel.app](https://sehat5.vercel.app) |
+| **Try it in 1 minute** | Install → finish the short setup → Settings → Demo data → open results for "Amma, 72" |
 
 > Sehat5 is a screening aid, not a diagnosis. Anything it flags is a reason to see a doctor or the local ASHA.
 
+<p align="center">
+  <img src="docs/images/home.jpg" width="15%" alt="Home screen with next check and today's medicines">
+  <img src="docs/images/check-step-hindi.jpg" width="15%" alt="Chair-rise safety gate in Hindi with the STOP button">
+  <img src="docs/images/results.jpg" width="15%" alt="Results: standing up needs attention, with a trend against the usual level">
+  <img src="docs/images/alert-preview.jpg" width="15%" alt="Message to the family, previewed before sending">
+  <img src="docs/images/asha-referrals.jpg" width="15%" alt="ASHA referral list with counts for the last 30 days">
+  <img src="docs/images/your-data-hindi.jpg" width="15%" alt="Your data screen in Hindi showing that the app cannot use the internet">
+</p>
+<p align="center"><sub>Real app screens recorded on an emulator with demo data (hence the "Demo data" banner): Home · a check step in Hindi with STOP · Results · family message preview · ASHA referral list · Your data</sub></p>
+
+---
+
+## Contents
+- [The problem](#the-problem)
+- [What the check does](#what-the-check-does)
+- [Beyond the check](#beyond-the-check)
+- [Privacy and safety](#privacy-and-safety)
+- [How it works](#how-it-works)
+- [Install and try it](#install-and-try-it)
+- [Build from source](#build-from-source)
+- [Repository layout](#repository-layout)
+- [Testing and results](#testing-and-results)
+- [Limitations](#limitations)
+- [Business](#business)
+- [Docs](#docs) · [Team](#team) · [Sources](#sources)
+
+## The problem
+In India, older people usually reach a doctor after a fall, but the decline starts months earlier: standing up gets slower, memory slips, and speech gets harder to follow in a noisy room. WHO's ICOPE Step 1 screen is designed to catch exactly this. On paper, though, a health worker has to administer it, and one visit is a single snapshot with nothing to compare against. India has 149 million people aged 60+ (2022), and that number is projected to reach 347 million by 2050 (UNFPA, *India Ageing Report 2023*).
+
+Sehat5 measures what the paper screen only asks about, repeats the check weekly on the phone the family already has, and compares each person with their own usual level.
+
 ## What the check does
-| Step | Capacity | How the phone measures it |
-|---|---|---|
-| Quiet room | (setup) | 2 s of mic level, nothing stored |
-| Three words | Memory | Three new words each check (one plant, one household thing, one food), to remember for later |
-| Standing up | Mobility | Camera pose counts and times 5 chair rises; leg power from the published Alcázar equation |
-| Hearing | Hearing | Hindi digits-in-noise test on earphones, adaptive |
-| Mood | Mood | The two ICOPE questions, answered हां / नहीं by voice or tap |
-| Appetite and weight | Vitality | A weekly weight (tap +/-; WHO flag on > 3 kg lost in 3 months) and the two ICOPE questions |
-| Eyesight | Vision | The ICOPE eye question, answered हां / नहीं by voice or tap |
-| Remembering | Memory | Recall of the three words, plus month, weekday and place |
+There are eight spoken steps, and every one has a caption and a tap answer on screen. A STOP button is always visible.
 
-Results are compared with WHO ICOPE cut-offs and with the person's own baseline (the median of their first 3 valid checks). Status per capacity is OK, Watch, Needs attention or Not done (PRD §6).
+| # | Step | Capacity | How the phone measures it |
+|---|---|---|---|
+| 1 | Quiet room | (setup) | 2 s of microphone level; nothing is stored |
+| 2 | Three words | Memory | Three new words each check (a plant, a household thing, a food) to remember for later |
+| 3 | Standing up | Mobility | After a safety gate, the camera tracks pose, then counts and times 5 chair rises; leg power comes from the published Alcázar equation |
+| 4 | Hearing | Hearing | Hindi digits-in-noise test on earphones with an adaptive staircase; shown as a trend, never a grade |
+| 5 | Mood | Mood | The two ICOPE questions, answered हां / नहीं by voice or tap |
+| 6 | Appetite and weight | Vitality | The two ICOPE questions, plus a weekly weight (WHO flag if more than 3 kg is lost in 3 months) |
+| 7 | Eyesight | Vision | The ICOPE eye question |
+| 8 | Remembering | Memory | Recall of the three words, plus the month, weekday and place |
 
-**Medicines.** Family or the ASHA lists the medicine names and times once. The elder then hears a spoken reminder and taps "ले ली" or says हां. Holding the back of a strip to the camera reads its printed expiry date aloud (expired → "ask the chemist"). With 5 or more medicines a day, Sehat5 suggests a medicine review with the doctor. It never gives medicine advice.
+**Scoring.** Each result is compared with the WHO ICOPE cut-offs and with the person's own baseline: the median of their first 3 valid checks, which then stays fixed rather than rolling. Each capacity is marked **OK**, **Watch**, **Needs attention** or **Not done**. "Needs attention" fires only when a change has lasted across checks at least a week apart, so one bad day never raises an alarm. A deliberate stop is saved as "not done", never as a decline.
 
-**For the doctor.** One tap makes a one-page PDF, in English or Hindi, to show at a clinic: each capacity's status and last three results, any WHO flag, the medicine list, and a suggested ICOPE Step 2 assessment for what was flagged. Nothing leaves the phone unless you send it.
-
-**Easy for the elder.** Every step of the check has a "फिर से सुनें" (hear again) button (not during the room and hearing tests, which use the mic and earphones), and the app ignores its own voice so a replayed question can't answer itself. In Family mode a gentle reminder rings on the morning the weekly check is due, and Home shows "next check in N days".
-
-**Two modes.** Family mode alerts a relative only on a sustained decline, through a message the user previews and sends (SMS to the saved contact, or any app). ASHA mode holds many elders on one phone, each with their own consent, and puts anyone with a WHO flag on the referral list straight away, because ASHA visits are infrequent. The ASHA marks "saw the doctor" to close a referral, and the list shows what the phone has done (elders checked, checks done, minutes per check, referrals sent and completed) for the last 30 days and all time, with demo people never counted.
+## Beyond the check
+- **Two modes.** *Family mode* tells one relative, and only about a sustained decline, through a message the user reads first and sends themselves (SMS to the saved contact, or any app). *ASHA mode* holds many elders on one phone, each with their own consent. Because ASHA visits are infrequent, anyone with a WHO flag goes on the referral list straight away. The ASHA taps "saw the doctor" to close a referral, and the list counts checks, minutes per check and referrals sent and completed, with demo people never counted.
+- **Family link without a server.** A one-time code (a 128-bit AES key) pairs a family member's phone. The elder's phone then shares sealed AES-GCM update files through any chat app, and the family phone opens them read-only. An ASHA's phone can import the same files.
+- **Doctor sheet.** One tap makes a one-page PDF in English or Hindi. It lists each capacity's status and last three results, any WHO flag, the medicine list and a suggested ICOPE Step 2 assessment.
+- **Medicines.** Family or the ASHA enters names and times once. The elder hears a spoken reminder and taps "ले ली" or says हां. Holding a strip up to the camera reads its printed expiry date aloud. With five or more medicines a day, the app suggests a medicine review with the doctor. It never gives dosing advice.
+- **Helper bear and SOS.** "Need help?" opens a short menu and then points at the right button. SOS counts down from 5 s, texts one or two family numbers and calls the first. It is the only message the app ever sends by itself, so it has its own notice and its own unticked consent.
+- **Easy for elders.** Text is 24 sp or larger and buttons are at least 56 dp. There is one action per screen, and every step has "फिर से सुनें" (hear again). The app ignores its own voice, so a replayed question can't answer itself. Hindi is the default; English is available from Settings. The app also handles portrait-only use, a screen that stays on during the check, pausing on a phone call and a warning when the battery is low.
 
 ## Privacy and safety
-Built to India's Digital Personal Data Protection Act 2023 and DPDP Rules 2025 (details in [`docs/COMPLIANCE.md`](docs/COMPLIANCE.md)).
-- **No internet.** The app removes the `INTERNET` permission, so nothing can leave the phone except a message the user sends themselves. Its full permission list is: camera, microphone, vibration, high-rate motion sensors (grip, P1), notifications, and "run at startup" (so medicine and weekly check reminders survive a phone restart).
-- **Notice before consent, before any data.** A spoken and written notice lists each item kept and why, what is never kept, and the user's rights. Agreeing is a clear tap; sharing alerts is a separate, unticked choice. If someone else is helping, only a legally appointed guardian can agree on the elder's behalf.
-- **Never stored:** camera frames, audio, location, the contact list. Only derived numbers and answers.
-- **Encrypted:** SQLCipher database whose key is wrapped by the Android Keystore. Cloud backup and device transfer are turned off.
-- **See it yourself:** Settings → Your data shows, live from the phone, what is kept (counts per kind), where, what is never kept, every permission the app holds, and that it cannot use the internet.
-- **Rights in two taps:** stop data use, delete everything (database, key and settings at once), or save a copy of everything held (JSON).
-- **Physical safety:** a safety gate before the chair test, a STOP button always on screen, and a stop is saved as "not done", never as a decline. Nobody is pushed to retry.
-- **No diagnosis language:** an automated test (`NoDiagnosisLanguageTest`) fails the build if any Hindi or English string names a condition or claims to diagnose.
-- **Honest demo:** demo data ("Amma, 72") carries a "Demo data" banner on every screen.
+Built for India's Digital Personal Data Protection Act 2023 and the DPDP Rules 2025 (details in [`docs/COMPLIANCE.md`](docs/COMPLIANCE.md)).
 
-## Run it
-Needs JDK 17+ and the Android SDK with platform 37.2.
-```bash
-./scripts/fetch_models.sh        # first time: pose model + Vosk Hindi into app/src/main/assets/models/
-./gradlew testDebugUnitTest assembleDebug
-./gradlew installDebug           # use a real phone: the emulator has no usable camera, mic or sensors
-adb logcat -s Sehat5
-```
-To try the alert flow without doing checks: Settings → Turn on demo mode.
+- **No internet.** The manifest *removes* the `INTERNET` permission, including any copy a library merges in. Nothing leaves the phone unless the user sends a message or file themselves.
+- **Notice, then consent, then data.** A spoken and written notice lists what is kept and why, what is never kept, and the user's rights. Sharing alerts is a separate, unticked choice. Only a legally appointed guardian can agree on an elder's behalf.
+- **Never stored:** camera frames, audio, location or contacts. Only derived numbers and answers are kept.
+- **Encrypted at rest:** a SQLCipher database whose key is wrapped by the Android Keystore, with `allowBackup=false`.
+- **See it yourself:** Settings → Your data shows live counts of what is kept, every permission the app holds, and that it cannot use the internet.
+- **Rights in two taps:** stop data use, delete everything (database, key and settings at once), or export a copy as JSON.
+- **Physical safety:** a safety gate before the chair test, STOP always on screen, and no pressure to retry.
+- **No diagnosis language:** a unit test (`NoDiagnosisLanguageTest`) fails the build if any Hindi or English string names a condition or claims to diagnose.
+- **Honest demo:** demo data carries a "Demo data" banner on every screen, and any message sent from it starts with "[DEMO, not a real person]".
 
-## Business
-- **Scale:** India had 149 million people aged 60+ in 2022, projected to reach 347 million by 2050 (UNFPA, *India Ageing Report 2023*).
-- **Who pays:** families (a monthly subscription), public-health programmes (per screen or per ASHA device, on phones ASHAs already carry), and insurers or CSR programmes funding early-risk screening.
-- **Cost per check:** about ₹0 at the margin. No extra hardware and no cloud inference.
-- Price points are hypotheses we will test with family interviews before quoting them.
-
-## Architecture
-Everything runs on the phone. There is no server and no INTERNET permission.
+## How it works
+Everything runs on the phone: there is no backend, account or analytics.
 
 ```mermaid
 flowchart LR
-    subgraph Check["Guided check (check/, 8 steps, STOP always on screen)"]
+    subgraph Check["Guided check (8 steps, STOP always on screen)"]
         R[Room noise<br/>mic RMS, 2 s] --> ML[Memory: learn]
         ML --> CR[Chair rise<br/>CameraX + MediaPipe pose]
         CR --> H[Hearing<br/>digits in noise, earphones]
@@ -83,34 +107,102 @@ flowchart LR
     Check -.-> P[PerfLogger<br/>battery, heat, memory, FPS]
 ```
 
-| Piece | Where | Notes |
+| Piece | Where | How |
 |---|---|---|
-| Chair rise | `sensing/pose/` | Seated calibration, hip rise relative to thigh length, counts side-on stands; `t_stand5` gives the WHO flag (> 14 s), `t_full5` gives leg power (Alcázar 2018); helper-tap fallback |
-| Hearing | `sensing/hearing/` | Speech-shaped noise fixed at −24 dBFS, digits move; weighted staircase (2 dB down, 6 dB up); volume locked and restored |
-| Voice | `core/voice/` | Vosk small Hindi model, one grammar per question, confidence ≥ 0.6, ignores the app's own voice; a tap answer is always on screen |
-| Scoring | `scoring/` | PRD §6: baseline = median of the first 3 valid checks (fixed, not rolling); NEEDS ATTENTION only when a change is sustained |
-| Contracts | `core/model/` | `Measurement`, `MeasurementTest`, `ScoringEngine`, frozen on Day 0 |
+| Chair rise | `sensing/pose/` | MediaPipe PoseLandmarker (GPU, CPU fallback) on CameraX frames at 15 FPS. Calibrates while seated, tracks hip rise relative to thigh length and counts side-on stands. `t_stand5` gives the WHO flag (> 14 s) and leg power (Alcázar 2018). A helper-tap counter is the fallback |
+| Hearing | `sensing/hearing/` | Speech-shaped noise fixed at −24 dBFS while the digits move. Weighted staircase (2 dB down, 6 dB up) over 10 triplets. Volume is locked during the test and restored afterwards |
+| Voice | `core/voice/` | Vosk small Hindi model with one grammar per question and confidence ≥ 0.6. Ignores the app's own speech. A tap answer is always on screen |
+| Scoring | `scoring/` | Pure Kotlin rules from PRD §6: WHO flags, a fixed own baseline, sustained-change detection and baseline resets |
+| Storage | `core/data/` | Room on SQLCipher, Keystore-wrapped key, JSON export, delete-all, migrations tested v1 → v3 |
+| Contracts | `core/model/` | `Measurement`, `MeasurementTest`, `ScoringEngine`: the interface between the two builders, frozen on Day 0 |
 
-## Acceptance and performance
-Results from real phones are in [`docs/RESULTS.md`](docs/RESULTS.md). They are generated by `scripts/acceptance_report.py` from the raw runs in [`acceptance/`](acceptance/), failures included.
+## Install and try it
+1. Download `sehat5-round2.apk` from [Releases](https://github.com/neeravjain06/Sehat5_IQOO/releases/latest) on an Android 9+ phone (64-bit ARM).
+2. Open it and allow "install unknown apps" for your browser or file manager.
+3. The app opens in Hindi. Go through the setup: language, who is using it, consent, profile. To switch to English, use Settings → Language.
+4. **To see the alert flow straight away:** Settings → Demo data. This loads three weeks of checks for "Amma, 72", whose chair-rise time has been slipping, so Results shows "Needs attention" and "Tell family" drafts a message. Turn demo data off to return to the real person.
+5. **To run a real check:** tap "Start check" in a quiet room, with a chair against a wall and earphones for the hearing step.
 
-Checked so far:
-- **16 KB pages:** all 9 native libraries (MediaPipe, Vosk, JNA, SQLCipher, ML Kit OCR and AndroidX) pass, both in the zip (`zipalign -c -P 16`) and in their ELF LOAD segments (16384). The app loads on Android 15+ phones that use 16 KB pages.
+## Build from source
+Needs JDK 17+ and the Android SDK with platform 37.2. Toolchain: AGP 9.5, Kotlin 2.5 and Gradle 9.9, pinned in `gradle/libs.versions.toml`.
 
-## Limitations (Round 2)
-- **Hearing** is shown only as a trend against the person's own usual level. There is no pass/fail cut-off until pilot data sets one. The test uses 10 triplets (PRD said 20) and Hindi digits rendered by the phone's TTS, not studio recordings.
-- **Grip** is experimental and off by default. It stays off until the 10-trial check in PRD §5.6 passes.
-- **English** answers are tap-only. Voice answers are Hindi only, because an English model adds about 40 MB.
-- **Validation** so far is the team's own phone runs ([`docs/RESULTS.md`](docs/RESULTS.md)), not a clinical study. Sehat5 is a screening aid, not a diagnosis.
-- **Phones:** 64-bit ARM (`arm64-v8a`), Android 9 or later. A 32-bit-only phone (some Android Go models) cannot install it.
+```bash
+./scripts/fetch_models.sh                   # first time: pose model + Vosk Hindi into app/src/main/assets/models/
+./gradlew testDebugUnitTest assembleDebug   # unit tests + debug APK
+./gradlew installDebug                      # use a real phone: the emulator has no usable camera, mic or sensors
+adb logcat -s Sehat5
+```
+
+| Task | Command |
+|---|---|
+| Release APK (signed with `keystore.properties`, git-ignored) | `./gradlew assembleRelease` |
+| Smaller release, R8 with keep rules (115 → 82 MB, opt-in) | `./gradlew assembleRelease -Psehat5.shrink=true` |
+| Device tests on an emulator (they wipe app data) | `ANDROID_SERIAL=emulator-5554 ./gradlew connectedDebugAndroidTest` |
+| Lint | `./gradlew lintDebug` |
+| Build, install and tail logs on a phone | `scripts/phone.sh` |
+| Experimental grip step | add `-Psehat5.grip=true` |
+
+## Repository layout
+```
+app/src/main/java/com/team1032/sehat5/
+├── check/          CheckOrchestrator: 8-step plan, progress, STOP, pause on interruptions
+├── steps/          memory (learn, recall) and question steps (mood, vitality, vision)
+├── sensing/        pose/ chair rise · hearing/ digits in noise · room/ noise level · grip/ (experimental)
+├── scoring/        RulesScoringEngine: WHO flags, own baseline, sustained change
+├── core/model/     shared contracts (Measurement, ScoringEngine)
+├── core/data/      encrypted Room DB, settings, export, delete-all, family-link merge
+├── core/voice/     Vosk ASR, TTS speaker, grammars, self-voice gate
+├── alerts/         family alert + ASHA referral wording and sending
+├── link/           family link: one-time key, sealed update files
+├── meds/           medicine reminders, strip expiry reader, weekly check reminder
+├── sos/            SOS countdown, texts and call
+├── demo/           "Amma, 72" demo seed
+├── perf/           PerfLogger: step times, battery, heat, memory, FPS
+└── ui/             Compose screens (onboarding, consent, home, check, results, trends, ASHA, meds, link, guide, settings, theme)
+app/src/test/       unit tests (pure Kotlin logic, scoring, demo alert, wording rules)
+app/src/androidTest/ device tests (migrations, reminders, full check flow)
+acceptance/         raw phone runs (CSV + perf JSON), failures included
+design/             UI handoff (colours, artwork, screenshots) and launch-screen spec
+docs/               product, technical and compliance docs; images/ for this README; team/ for how we worked
+scripts/            fetch_models.sh, phone.sh, acceptance_report.py, sync.sh, voice/ grammar tools
+tools/dev/          laptop-only dev helper, not in the APK
+```
+
+## Testing and results
+- **Unit tests:** 355 tests (`./gradlew testDebugUnitTest`) cover scoring rules, the sit-to-stand detector, the hearing staircase, expiry parsing, consent and data rights, wording rules (no diagnosis words in either language) and `DemoSeedTriggersAlertTest`, which guards the demo alert. There are also random walks over the check flow and 10,000 random histories run through the scoring engine.
+- **Chair-rise detector:** Monte Carlo on 120 synthetic elders (jitter, dropout, 8 to 15 FPS, up to 45° off side-on). Every rep was counted correctly; the worst `t_stand5` error was 0.37 s against a ±0.5 s target.
+- **Phones:** OnePlus 7T (Snapdragon 855+, Android 12) ran 2 full checks with 5 of 5 chair rises counted each time, about 30 ms per pose frame on the GPU, peak memory 435 MB and no thermal throttling. OnePlus 9 Pro (Android 14) ran a full check in airplane mode.
+- **16 KB pages:** all 9 native libraries pass the zip and ELF alignment checks, so the app loads on Android 15+ phones with 16 KB pages.
+- **Acceptance tables:** [`docs/RESULTS.md`](docs/RESULTS.md) is generated by `scripts/acceptance_report.py` from the raw runs in [`acceptance/`](acceptance/). It includes the failures: grip 0 of 10 (FAIL, so grip stays off) and the APK at 137 MB against a 120 MB target.
+
+## Limitations
+- **Not clinically validated.** So far the only testing is the team's own phone runs. Sehat5 is a screening aid, not a diagnosis.
+- **Hearing** is shown only as a trend against the person's own usual level, with no pass/fail cut-off until pilot data sets one. The test uses 10 triplets and Hindi digits rendered by the phone's TTS, not studio recordings.
+- **Grip** is experimental and off by default. It failed the 10-trial check (PRD §5.6).
+- **English** answers are tap-only, because voice is Hindi only (an English model would add about 40 MB).
+- **APK size** is 137 MB with models. The R8 build is 82 MB but needs a full chair-rise run on a phone before it ships.
+- **Phones:** 64-bit ARM (`arm64-v8a`), Android 9 or later. No budget phone has been tested yet.
+
+## Business
+- **Who pays:** families through a monthly subscription; public-health programmes per screen or per ASHA device (on phones ASHAs already carry); insurers and CSR programmes funding early-risk screening.
+- **Cost per check:** about ₹0 at the margin, with no extra hardware and no cloud inference.
+- Price points are hypotheses, to be tested with family interviews before quoting them. See [`docs/POSITIONING.md`](docs/POSITIONING.md).
 
 ## Docs
-- [`docs/PRD.md`](docs/PRD.md): scope, acceptance criteria, scoring and alert rules
-- [`docs/TECH_STACK.md`](docs/TECH_STACK.md): architecture, contracts, algorithms
-- [`docs/COMPLIANCE.md`](docs/COMPLIANCE.md): DPDP privacy, physical safety, claims wording
-- [`docs/BUILD_SPLIT.md`](docs/BUILD_SPLIT.md): who owns what, day plan
-- [`SYNC.md`](SYNC.md): live status between the two builders
-- [`THIRD_PARTY.md`](THIRD_PARTY.md): libraries, models and licences
+| Doc | What's in it |
+|---|---|
+| [`docs/PRD.md`](docs/PRD.md) | Scope (P0/P1/P2), acceptance criteria, scoring and alert rules |
+| [`docs/TECH_STACK.md`](docs/TECH_STACK.md) | Libraries, architecture, contracts, algorithms, build gotchas |
+| [`docs/COMPLIANCE.md`](docs/COMPLIANCE.md) | DPDP privacy, physical safety, claims wording |
+| [`docs/RESULTS.md`](docs/RESULTS.md) | Acceptance and performance results from real phones |
+| [`docs/UI_SCREEN_MAP.md`](docs/UI_SCREEN_MAP.md) | Every screen and feature, from the code |
+| [`docs/POSITIONING.md`](docs/POSITIONING.md) | Where Sehat5 fits against paper ICOPE, apps, wearables and clinics |
+| [`docs/team/`](docs/team/) | How we built it: folder ownership and day plan, video plan |
+| [`THIRD_PARTY.md`](THIRD_PARTY.md) | Libraries, models, fonts and their licences |
+| [`SYNC.md`](SYNC.md) | Live notebook between the two builders (log, decisions) |
+
+## Team
+**Team Agentic Chaos (1032):** Sahil Sadhwani (team lead) and Neerav Jain. All app code was written during the iQOO Builders Cup (16 to 20 December 2026). Privacy questions: sahilsadhwani25@gmail.com.
 
 ## Sources
 - WHO. *Integrated care for older people (ICOPE): guidance for person-centred assessment and pathways in primary care.* 2019. Step 1 screening, adapted.

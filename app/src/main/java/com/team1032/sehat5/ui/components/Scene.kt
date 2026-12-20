@@ -43,7 +43,7 @@ import com.team1032.sehat5.R
 import com.team1032.sehat5.ui.theme.Sehat
 import kotlinx.coroutines.launch
 
-// Artwork from sehat5-ui-handoff/assets/*.svg, drawn with Canvas so the scene takes the live theme colours.
+// Artwork from design/ui-handoff/assets/*.svg, drawn with Canvas so the scene takes the live theme colours.
 
 private fun svg(d: String): Path = PathParser().parsePathString(d).toPath()
 

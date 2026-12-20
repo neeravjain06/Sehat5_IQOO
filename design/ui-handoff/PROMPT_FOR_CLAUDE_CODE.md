@@ -1,6 +1,6 @@
-Read `design/sehat5-ui-handoff/UI_HANDOFF.md` and `UI_SCREEN_MAP.md` first.
+Read `design/ui-handoff/UI_HANDOFF.md` and `UI_SCREEN_MAP.md` first.
 
-Goal: reskin the existing Sehat5 Compose app so every screen matches the screenshots in `design/sehat5-ui-handoff/screenshots/` (light and dark), without changing app logic, navigation, scoring, DPDP flows or string rules.
+Goal: reskin the existing Sehat5 Compose app so every screen matches the screenshots in `design/ui-handoff/screenshots/` (light and dark), without changing app logic, navigation, scoring, DPDP flows or string rules.
 
 Work in this order, and stop after each step for me to review:
 1. Theme: add `Color.kt` from the handoff, create `SehatTheme` with light/dark `SehatColors`, the 3-size type scale and the shapes. Remove the old Brand colours.

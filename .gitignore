@@ -28,7 +28,3 @@ phone-shots/
 .env
 .venv/
 __pycache__/
-
-.env
-.venv/
-__pycache__/

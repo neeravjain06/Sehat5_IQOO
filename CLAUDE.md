@@ -18,7 +18,7 @@ Read the relevant section before writing code:
 - `docs/PRD.md`: scope (P0/P1/P2), acceptance criteria, scoring and alert rules
 - `docs/TECH_STACK.md`: libraries, architecture, contracts, algorithms, build gotchas
 - `docs/COMPLIANCE.md`: DPDP privacy, physical safety, claims wording (non-negotiable)
-- `docs/BUILD_SPLIT.md`: folder ownership and the day plan (two people in parallel)
+- `docs/team/BUILD_SPLIT.md`: folder ownership and the day plan (two people in parallel)
 
 ## Workflow for every task
 1. Plan first: read the doc section, list the files you'll touch (only in your owner's folders) and the tests you'll add.
@@ -69,7 +69,7 @@ Read the relevant section before writing code:
 ## Code style
 - Kotlin, Jetpack Compose (Material 3), single activity, MVVM (ViewModel plus StateFlow), coroutines. Manual DI through `AppContainer`; no Hilt. Files under about 300 lines.
 - Log tag `Sehat5`. Every check step reports to `PerfSink`.
-- Theme: `ui/theme/Color.kt` light + dark `SehatColors` from `sehat5-ui-handoff/UI_HANDOFF.md` (read through `Sehat.colors`); coral accent only for things you tap, red only for STOP/destructive. Follows the phone's dark mode unless the Home pull cord overrides it (`AppSettings.darkTheme`). Type: 48 / 32 / 24 sp only. Fonts are Domine (headings) and Atkinson Hyperlegible Next (body), bundled in `res/font/`.
+- Theme: `ui/theme/Color.kt` light + dark `SehatColors` from `design/ui-handoff/UI_HANDOFF.md` (read through `Sehat.colors`); coral accent only for things you tap, red only for STOP/destructive. Follows the phone's dark mode unless the Home pull cord overrides it (`AppSettings.darkTheme`). Type: 48 / 32 / 24 sp only. Fonts are Domine (headings) and Atkinson Hyperlegible Next (body), bundled in `res/font/`.
 
 ## Demo mode
 Settings → Demo mode seeds 3 weeks of checks for "Amma, 72" (chair-rise time slipping over the last 10 days), so the sustained-decline alert fires on the next check. It shows a permanent "Demo data" banner. A unit test (`DemoSeedTriggersAlertTest`) guards it, because the video depends on it.
