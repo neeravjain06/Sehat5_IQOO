@@ -84,7 +84,7 @@ Code freeze: **Sat Dec 20, 12:00** (confirm on the portal). Schedule: Day 0 slip
 | Budget | | | | | |
 
 ## Decisions
-- 12-20 Sahil: `HIGH_SAMPLING_RATE_SENSORS` only in debug and grip release builds; the shipped APK has camera, mic, vibrate, notifications, boot only.
+- 12-20 Sahil: **grip ships in the check** (default `sehat5.grip` on; `-Psehat5.grip=false` drops the step and `HIGH_SAMPLING_RATE_SENSORS`). Failed PRD §5.6 trial, so it stays unscored: no number on results, alerts or doctor sheet. PRD §5.6 has the note.
 - 12-20 Sahil: **16 KB pages OK**: all 9 `.so` (MediaPipe, Vosk, JNA, SQLCipher, ML Kit OCR, AndroidX) pass `zipalign -c -P 16` and have ELF LOAD align 16384. `arm64-v8a` only stays, so the budget phone must be 64-bit (`adb shell getprop ro.product.cpu.abilist`).
 - 12-20 Sahil: **SOS is the one message Sehat5 sends by itself**, an exception to "every alert is previewed" (COMPLIANCE §1): own notice and unticked box, own numbers (contact role `sos`), no location or health data, demo people never text or call. It adds `SEND_SMS` and `CALL_PHONE` once connected; `INTERNET` stays removed. No DB change, `core/model` unchanged.
 - 12-19 Sahil: check steps report through `vm.onResult(stepId, rows)`; a late or repeated answer from a step that is no longer on screen is dropped. A check ended early is saved with `completed = 0` (its rows still count for scoring, not for ASHA "checks done").
@@ -111,6 +111,7 @@ Code freeze: **Sat Dec 20, 12:00** (confirm on the portal). Schedule: Day 0 slip
 - 12-17: Plan docs moved into this repo: `CLAUDE.md`, `docs/PRD.md`, `docs/TECH_STACK.md`, `docs/COMPLIANCE.md`, `docs/BUILD_SPLIT.md`.
 
 ## Log
+- 12-20 21:00 Sahil: **grip back in the APK** as an experimental, unscored step (step 7 of 9, skippable; rows stay below scoring quality, `VALIDATED = false`). `main` 350da94, tag `v1.0-round2` moved there, release asset replaced. Deck slides 4/5/11 + PDF updated ("Nine spoken steps", grip "runs without a score"). 355 tests green. Not on a phone yet.
 - 12-20 20:50 Sahil: release APK no longer asks for `HIGH_SAMPLING_RATE_SENSORS` (grip is off): permission moved to `src/debug` + `src/grip/` (merged only with `-Psehat5.grip=true`). `main` 6fba97e, tag `v1.0-round2` moved there, release asset replaced (137.2 MB). 355 tests green. Not on a phone yet.
 - 12-20 19:15 Sahil: **final on `main` aaf3829, tag `v1.0-round2`**: `feat/link-open-with` merged, privacy contact = sahilsadhwani25@gmail.com, README rewritten (real app screens in `docs/images/`), `sehat5-ui-handoff/` → `design/ui-handoff/`, BUILD_SPLIT + VIDEO → `docs/team/`. 355 tests green. Signed release APK (137.2 MB, no R8) on GitHub Release `v1.0-round2`; deck PDF in `Sehat5_submission/deck/`. Not installed on a phone yet.
 - 12-20 18:37 Sahil: **final deck** `Sehat5_Round2.pptx` (14 slides, picture per slide + speaker notes) in `Sehat5_submission/deck/`: 355 tests, grip 0 of 10 (off), APK 137 MB vs 120 target (82 MB build next), Family and ASHA phones, helper bear, 9 Pro check in airplane mode, text at 130%.
