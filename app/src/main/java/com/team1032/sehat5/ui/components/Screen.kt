@@ -59,6 +59,10 @@ fun ElderScreen(
     subtitle: String? = null,
     step: Pair<Int, Int>? = null,
     hero: BuddyKind? = null,
+    /** Extra item in the header row, before the speaker (Home: the theme pull cord). */
+    headerExtra: (@Composable () -> Unit)? = null,
+    /** Drawn left of the heading (Home: the blob). */
+    titleLeading: (@Composable () -> Unit)? = null,
     body: @Composable ColumnScope.() -> Unit,
 ) {
     val speaker = LocalSpeaker.current
@@ -77,8 +81,11 @@ fun ElderScreen(
                             .padding(start = 20.dp, end = 20.dp, top = 12.dp),
                         verticalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
-                        HeaderRow(onBack, step, speak)
-                        Text(title, style = MaterialTheme.typography.headlineLarge, color = c.heading, modifier = Modifier.semantics { heading() })
+                        HeaderRow(onBack, step, speak, headerExtra)
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                            titleLeading?.invoke()
+                            Text(title, style = MaterialTheme.typography.headlineLarge, color = c.heading, modifier = Modifier.semantics { heading() })
+                        }
                     }
                 }
                 if (hero != null) {
@@ -111,15 +118,16 @@ fun ElderScreen(
 
 /** Back square, setup counter, and a speaker square that repeats the screen (rule 7: every screen speakable). */
 @Composable
-private fun HeaderRow(onBack: (() -> Unit)?, step: Pair<Int, Int>?, speak: String?) {
-    if (onBack == null && step == null && speak == null) return
+private fun HeaderRow(onBack: (() -> Unit)?, step: Pair<Int, Int>?, speak: String?, extra: (@Composable () -> Unit)?) {
+    if (onBack == null && step == null && speak == null && extra == null) return
     val speaker = LocalSpeaker.current
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
         if (onBack != null) SquareButton(stringResource(R.string.back), onBack) { Chevron() }
         Text(
             step?.let { stringResource(R.string.setup_step, it.first, it.second) } ?: "",
-            Modifier.weight(1f), style = MaterialTheme.typography.titleMedium, color = Sehat.colors.muted,
+            Modifier.weight(1f).align(Alignment.CenterVertically), style = MaterialTheme.typography.titleMedium, color = Sehat.colors.muted,
         )
+        extra?.invoke()
         if (speak != null) SquareButton(stringResource(R.string.hear_again), { speaker?.say(speak) }) {
             Text("🔊", style = MaterialTheme.typography.bodyLarge)
         }

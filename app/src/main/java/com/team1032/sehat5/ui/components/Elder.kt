@@ -59,11 +59,13 @@ import com.team1032.sehat5.ui.theme.LocalSpeaker
 fun BigButton(
     label: String, onClick: () -> Unit, modifier: Modifier = Modifier, outlined: Boolean = false,
     enabled: Boolean = true, compact: Boolean = false, leading: (@Composable () -> Unit)? = null,
+    /** false: as wide as the label (small buttons inside card rows). */
+    fill: Boolean = true,
 ) {
     val c = Sehat.colors
     val src = remember { MutableInteractionSource() }
     val pressed by src.collectIsPressedAsState()
-    val fill = when {
+    val bg = when {
         outlined -> if (pressed) c.pressed else Color.Transparent
         !enabled -> c.chip
         pressed -> c.accentPressed
@@ -72,8 +74,8 @@ fun BigButton(
     val ink = when { !enabled -> c.muted; outlined -> c.heading; else -> c.onAccent }
     Surface(
         onClick = onClick, enabled = enabled, interactionSource = src,
-        modifier = modifier.fillMaxWidth().heightIn(min = 64.dp).pressScale(pressed),
-        shape = Pill, color = fill, contentColor = ink,
+        modifier = modifier.then(if (fill) Modifier.fillMaxWidth() else Modifier).heightIn(min = 64.dp).pressScale(pressed),
+        shape = Pill, color = bg, contentColor = ink,
         border = if (outlined) BorderStroke(2.dp, if (enabled) c.heading else c.outline) else null,
     ) {
         Row(
@@ -137,8 +139,9 @@ fun ChoiceTile(label: String, selected: Boolean, onClick: () -> Unit, sub: Strin
 /** Shown on every screen while demo data is on (COMPLIANCE §4). */
 @Composable
 fun DemoBanner(modifier: Modifier = Modifier) {
-    Surface(color = Sehat.colors.chip, contentColor = Sehat.colors.heading, modifier = Modifier.fillMaxWidth().then(modifier)) {
-        Box(Modifier.heightIn(min = 48.dp).padding(horizontal = 20.dp, vertical = 8.dp), contentAlignment = Alignment.Center) {
+    // [modifier] goes inside the fill, so statusBarsPadding() keeps the banner colour behind the clock.
+    Surface(color = Sehat.colors.chip, contentColor = Sehat.colors.heading, modifier = Modifier.fillMaxWidth()) {
+        Box(modifier.fillMaxWidth().heightIn(min = 48.dp).padding(horizontal = 20.dp, vertical = 8.dp), contentAlignment = Alignment.Center) {
             Text(stringResource(R.string.demo_banner), style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
         }
     }

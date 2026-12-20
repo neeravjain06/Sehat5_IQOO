@@ -479,4 +479,21 @@
     <string name="unit_cm">सेमी</string>
     <string name="chair_less">कम करें</string>
     <string name="chair_more">बढ़ाएँ</string>
+    <string name="home_hello_plain">नमस्ते</string>
+    <string name="home_next_in">अगली जाँच</string>
+    <string name="home_next_label">अगली जाँच</string>
+    <string name="home_today_key">आज</string>
+    <string name="home_since_today">आज जाँच हो चुकी है</string>
+    <string name="home_checking_now">अभी जाँच</string>
+    <string name="home_never_short">अभी तक कोई जाँच नहीं</string>
+    <string name="meds_taken">ले ली</string>
+    <string name="meds_mark">ले ली, दर्ज करें</string>
+    <plurals name="home_days_key">
+        <item quantity="one">%1$d दिन में</item>
+        <item quantity="other">%1$d दिन में</item>
+    </plurals>
+    <plurals name="home_since">
+        <item quantity="one">पिछली जाँच को %1$d दिन हुए</item>
+        <item quantity="other">पिछली जाँच को %1$d दिन हुए</item>
+    </plurals>
 </resources>

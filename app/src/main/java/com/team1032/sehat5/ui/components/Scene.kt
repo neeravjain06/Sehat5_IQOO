@@ -67,7 +67,8 @@ private object Scene {
  * The bottom edge melts into the screen background.
  */
 @Composable
-fun MountainHeader(modifier: Modifier = Modifier) {
+/** [ground]: false leaves out the curved strip in the screen colour (scene inside a card). */
+fun MountainHeader(modifier: Modifier = Modifier, ground: Boolean = true) {
     val c = Sehat.colors
     Canvas(modifier.fillMaxWidth().aspectRatio(390f / 300f)) {
         scale(size.width / 390f, pivot = Offset.Zero) {
@@ -79,9 +80,9 @@ fun MountainHeader(modifier: Modifier = Modifier) {
             drawPath(Scene.near, c.sceneMountainNear)
             Scene.trees.forEach { drawPath(it, c.sceneTree) }
             drawPath(Scene.river, c.sceneRiver)
-            drawPath(Scene.ground, c.background)
+            if (ground) drawPath(Scene.ground, c.background)
             // Solid strip under the curve so the anti-aliased bottom edge never shows the sky through.
-            drawRect(c.background, Offset(0f, 276f), Size(390f, 30f))
+            if (ground) drawRect(c.background, Offset(0f, 276f), Size(390f, 30f))
         }
     }
 }

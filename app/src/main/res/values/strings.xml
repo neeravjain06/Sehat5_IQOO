@@ -499,4 +499,21 @@
     <string name="unit_cm">cm</string>
     <string name="chair_less">Lower</string>
     <string name="chair_more">Higher</string>
+    <string name="home_hello_plain">Namaste</string>
+    <string name="home_next_in">Next check in</string>
+    <string name="home_next_label">Next check</string>
+    <string name="home_today_key">Today</string>
+    <string name="home_since_today">Last check was today</string>
+    <string name="home_checking_now">Checking now</string>
+    <string name="home_never_short">No check yet</string>
+    <string name="meds_taken">Taken</string>
+    <string name="meds_mark">Mark taken</string>
+    <plurals name="home_days_key">
+        <item quantity="one">%1$d day</item>
+        <item quantity="other">%1$d days</item>
+    </plurals>
+    <plurals name="home_since">
+        <item quantity="one">%1$d day since last check</item>
+        <item quantity="other">%1$d days since last check</item>
+    </plurals>
 </resources>

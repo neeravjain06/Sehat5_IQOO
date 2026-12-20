@@ -106,6 +106,7 @@ fun AppNav(pendingMed: Pair<Int, Int>? = null, onMedHandled: () -> Unit = {}) {
     if (demo) DemoBanner(Modifier.statusBarsPadding())
     NavHost(nav, startDestination = "home", modifier = Modifier.weight(1f).then(if (demo) Modifier.consumeWindowInsets(WindowInsets.statusBars) else Modifier)) {
         composable("home") {
+            val isSystemDark = androidx.compose.foundation.isSystemInDarkTheme()
             if (withdrawn) WithdrawnHome(
                 asha = s.mode == Mode.ASHA,
                 onAgree = { optIn -> app.reconsent(optIn) },
@@ -121,6 +122,11 @@ fun AppNav(pendingMed: Pair<Int, Int>? = null, onMedHandled: () -> Unit = {}) {
                 onPeople = { nav.go("people") },
                 onMedicines = { nav.go("meds") },
                 today = { if (s.mode != Mode.ASHA) TodayMeds(c, p.id) },
+                onToggleTheme = {
+                    // The cord saves the opposite of what is showing now (system default or an earlier pull).
+                    val darkNow = s.darkTheme ?: isSystemDark
+                    scope.launch { c.settings.update { it.copy(darkTheme = !darkNow) } }
+                },
                 onStart = { nav.go("check") },
                 onResults = { nav.go("results") },
                 onSettings = { nav.go("settings") },
