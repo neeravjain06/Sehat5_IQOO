@@ -1,6 +1,6 @@
 # Sehat5: Product Requirements (Round 2 prototype), final
 
-Team 1032 (Sahil Sadhwani, lead · Neerav Jain) · iQOO Builders Cup, HealthTech · Round 2: Dec 16 to 20, 2026
+Team Agentic Chaos, 1032 (Sahil Sadhwani, lead · Neerav Jain) · iQOO Builders Cup, HealthTech · Round 2: Dec 16 to 20, 2026
 *Catch the decline, not the crisis.*
 
 ## 1. Summary

@@ -4,7 +4,7 @@
 
 Sehat5 turns any Android phone into the WHO ICOPE Step 1 screen for older adults. In about five minutes, guided by voice in Hindi, it checks all six capacities ICOPE looks at (mobility, memory, hearing, vision, mood, vitality), using only the phone's own sensors. It runs fully offline, keeps everything encrypted on the phone, and tells the family only when a decline persists against the person's own usual level, never after one bad day.
 
-Team 1032, iQOO Builders Cup 2026, HealthTech. Round 2 prototype.
+Team Agentic Chaos (1032), iQOO Builders Cup 2026, HealthTech. Round 2 prototype.
 
 > Sehat5 is a screening aid, not a diagnosis. Anything it flags is a reason to see a doctor or the local ASHA.
 
