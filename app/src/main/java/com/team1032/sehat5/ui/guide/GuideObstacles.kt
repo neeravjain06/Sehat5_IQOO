@@ -19,9 +19,11 @@ internal fun Modifier.guideOwn(): Modifier = semantics { set(GuideOwn, true) }
 /**
  * The buttons and texts now on the screen, from the same tree TalkBack reads. This way the bear keeps clear
  * of every screen's buttons without those screens knowing about it. Empty if the tree can't be read.
+ * The unmerged tree, so a card read out as one (mergeDescendants) counts its text lines, not its whole
+ * area with the picture; a card you can tap still counts whole, since the tap sits on the card itself.
  */
 internal fun View.guideObstacles(): List<GuideObstacle> {
-    val root = runCatching { (this as? RootForTest)?.semanticsOwner?.rootSemanticsNode }.getOrNull() ?: return emptyList()
+    val root = runCatching { (this as? RootForTest)?.semanticsOwner?.unmergedRootSemanticsNode }.getOrNull() ?: return emptyList()
     val out = mutableListOf<GuideObstacle>()
     fun visit(n: SemanticsNode) {
         if (n.config.getOrNull(GuideOwn) == true) return
