@@ -146,7 +146,7 @@ class HearingTest(private val now: () -> Long = System::currentTimeMillis) : Mea
                 Keypad(enabled = !playing && entered.size < 3) { d -> entered = entered + d }
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     BigButton(stringResource(R.string.din_erase), { entered = entered.dropLast(1) }, Modifier.weight(1f),
-                        outlined = true, enabled = entered.isNotEmpty() && !playing)
+                        outlined = true, enabled = entered.isNotEmpty() && !playing, leading = { com.team1032.sehat5.ui.components.EraseIcon() })
                     BigButton(stringResource(R.string.din_ok), {
                         stair.answer(entered == current)
                         triplet++
@@ -202,7 +202,7 @@ private fun Keypad(enabled: Boolean, onDigit: (Int) -> Unit) {
                 row.forEach { d ->
                     Surface(
                         onClick = { onDigit(d) }, enabled = enabled,
-                        modifier = Modifier.weight(1f).heightIn(min = 72.dp),
+                        modifier = Modifier.weight(1f).heightIn(min = 64.dp),
                         shape = Card,
                         color = if (enabled) c.surface else c.chip,
                         contentColor = if (enabled) c.heading else c.muted,

@@ -60,7 +60,7 @@ fun ElderScreen(
     step: Pair<Int, Int>? = null,
     /** Draw the mountain scene even without a character (Saving). */
     scene: Boolean = false,
-    /** Extra item in the header row, before the speaker (Home: the theme pull cord). */
+    /** Home only: the theme pull cord. Its presence also moves the title up into the header row. */
     headerExtra: (@Composable () -> Unit)? = null,
     /** Drawn left of the heading (Home: the blob). */
     titleLeading: (@Composable () -> Unit)? = null,
@@ -82,10 +82,22 @@ fun ElderScreen(
                             .padding(start = 20.dp, end = 20.dp, top = 12.dp),
                         verticalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
-                        HeaderRow(onBack, step, speak, headerExtra)
-                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                            titleLeading?.invoke()
-                            Text(title, style = MaterialTheme.typography.headlineLarge, color = c.heading, modifier = Modifier.semantics { heading() })
+                        if (headerExtra != null) {
+                            // Home: the title shares the top row with the cord and speaker instead of dropping below the cord.
+                            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Row(Modifier.weight(1f).padding(top = 4.dp), verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                                    titleLeading?.invoke()
+                                    Text(title, style = MaterialTheme.typography.headlineLarge, color = c.heading, modifier = Modifier.semantics { heading() })
+                                }
+                                if (speak != null) SpeakButton(speak)
+                                headerExtra()
+                            }
+                        } else {
+                            HeaderRow(onBack, step, speak)
+                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                                titleLeading?.invoke()
+                                Text(title, style = MaterialTheme.typography.headlineLarge, color = c.heading, modifier = Modifier.semantics { heading() })
+                            }
                         }
                     }
                 }
@@ -117,29 +129,32 @@ fun ElderScreen(
 
 /** Back square, setup counter, and a speaker square that repeats the screen (rule 7: every screen speakable). */
 @Composable
-private fun HeaderRow(onBack: (() -> Unit)?, step: Pair<Int, Int>?, speak: String?, extra: (@Composable () -> Unit)?) {
-    if (onBack == null && step == null && speak == null && extra == null) return
-    val speaker = LocalSpeaker.current
+private fun HeaderRow(onBack: (() -> Unit)?, step: Pair<Int, Int>?, speak: String?) {
+    if (onBack == null && step == null && speak == null) return
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
         if (onBack != null) SquareButton(stringResource(R.string.back), onBack) { Chevron() }
         Text(
             step?.let { stringResource(R.string.setup_step, it.first, it.second) } ?: "",
             Modifier.weight(1f).align(Alignment.CenterVertically), style = MaterialTheme.typography.titleMedium, color = Sehat.colors.muted,
         )
-        extra?.invoke()
-        if (speak != null) SquareButton(stringResource(R.string.hear_again), { speaker?.say(speak) }) {
-            Text("🔊", style = MaterialTheme.typography.bodyLarge)
-        }
+        if (speak != null) SpeakButton(speak)
     }
+}
+
+/** "Hear again": a smaller square than Back, since it sits beside the title. */
+@Composable
+private fun SpeakButton(speak: String) {
+    val speaker = LocalSpeaker.current
+    SquareButton(stringResource(R.string.hear_again), { speaker?.say(speak) }, size = 48.dp) { SpeakerIcon() }
 }
 
 /** 64dp outlined square for icon-only actions; [label] is what TalkBack reads. */
 @Composable
-fun SquareButton(label: String, onClick: () -> Unit, icon: @Composable () -> Unit) {
+fun SquareButton(label: String, onClick: () -> Unit, size: androidx.compose.ui.unit.Dp = 52.dp, icon: @Composable () -> Unit) {
     Surface(
         onClick = onClick, shape = Card, color = Sehat.colors.surface, contentColor = Sehat.colors.heading,
         border = BorderStroke(2.dp, Sehat.colors.outline),
-        modifier = Modifier.size(64.dp).semantics { contentDescription = label },
+        modifier = Modifier.size(size).semantics { contentDescription = label },
     ) { Box(contentAlignment = Alignment.Center) { icon() } }
 }
 

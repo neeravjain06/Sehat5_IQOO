@@ -32,17 +32,17 @@ object Sehat {
 private fun domine(w: Int) = Font(R.font.domine, FontWeight(w), variationSettings = FontVariation.Settings(FontVariation.weight(w)))
 private fun atkinson(w: Int) = Font(R.font.atkinson_next, FontWeight(w), variationSettings = FontVariation.Settings(FontVariation.weight(w)))
 
-val Domine = FontFamily(domine(400), domine(700))
+val Domine = FontFamily(domine(400), domine(600), domine(700))
 val Atkinson = FontFamily(atkinson(400), atkinson(700))
 
 // Three sizes only (UI_HANDOFF): key number 48, heading 32, everything else 24 (rule 7: never under 24sp).
-private val Heading = TextStyle(fontFamily = Domine, fontWeight = FontWeight.Bold, fontSize = 32.sp, lineHeight = 40.sp, letterSpacing = (-0.01).em)
+private val Heading = TextStyle(fontFamily = Domine, fontWeight = FontWeight.SemiBold, fontSize = 32.sp, lineHeight = 40.sp, letterSpacing = (-0.01).em)
 // Body wraps to 3+ lines on a 360dp phone, so line-height stays at 1.45 (35/24).
 private val Body = TextStyle(fontFamily = Atkinson, fontWeight = FontWeight.Normal, fontSize = 24.sp, lineHeight = 35.sp)
 // Bold labels carry the step counters and values: tabular figures keep them from shifting.
 private val Strong = Body.copy(fontWeight = FontWeight.Bold, lineHeight = 32.sp, fontFeatureSettings = "tnum")
 private val ElderType = Typography(
-    displayLarge = TextStyle(fontFamily = Domine, fontWeight = FontWeight.Bold, fontSize = 48.sp, lineHeight = 56.sp, letterSpacing = (-0.01).em),
+    displayLarge = TextStyle(fontFamily = Domine, fontWeight = FontWeight.SemiBold, fontSize = 48.sp, lineHeight = 56.sp, letterSpacing = (-0.01).em),
     headlineLarge = Heading,
     headlineMedium = Heading,
     titleLarge = Strong,
@@ -51,7 +51,7 @@ private val ElderType = Typography(
     bodyMedium = Body,
     labelLarge = Strong,
     // Never let a Material default (e.g. dialog titles use headlineSmall) fall back to a size under 24sp.
-    displayMedium = TextStyle(fontFamily = Domine, fontWeight = FontWeight.Bold, fontSize = 48.sp, lineHeight = 56.sp, letterSpacing = (-0.01).em),
+    displayMedium = TextStyle(fontFamily = Domine, fontWeight = FontWeight.SemiBold, fontSize = 48.sp, lineHeight = 56.sp, letterSpacing = (-0.01).em),
     displaySmall = Heading,
     headlineSmall = Heading,
     titleSmall = Strong,
